@@ -7,6 +7,7 @@ create table if not exists public.tasks (
   title       text not null default '',
   date        text not null,                       -- ГГГГ-ММ-ДД, 'inbox' или 'someday'
   time        text not null default '',            -- ЧЧ:ММ или пусто
+  time_to     text not null default '',            -- конец интервала ЧЧ:ММ или пусто (время начала — в time)
   prio        boolean not null default false,
   done        boolean not null default false,
   done_at     timestamptz,

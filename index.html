@@ -12,7 +12,7 @@
 <script>try{var t=localStorage.getItem("takt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 // автообновление: iPhone держит старую страницу в кэше — сверяем версию и открываем свежую
-var APP_V = "50";
+var APP_V = "51";
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.v || d.v === APP_V) return;
@@ -1004,6 +1004,12 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
     <div class="pop-act"><button class="ghost" id="timeClear">Без времени</button><button class="ok" id="timeOk">Готово</button></div>
   </div>
 
+  <button class="frow" id="edTimeToRow"><span>До</span><b id="edTimeToVal"></b></button>
+  <div class="pop" id="edTimeToPop" hidden>
+    <div class="wheels"><div class="band"></div><div class="wheel" id="whH2"></div><div class="colon">:</div><div class="wheel" id="whM2"></div></div>
+    <div class="pop-act"><button class="ghost" id="timeToClear">Без «до»</button><button class="ok" id="timeToOk">Готово</button></div>
+  </div>
+
   <button class="frow" id="edPrioRow"><span>Приоритетная</span><span class="sw" id="edPrio"></span></button>
   <div class="hint">Приоритетные стоят выше остальных и выделены крупнее. Остальные выстраиваются по времени.</div>
   <button class="frow" id="edToStore"><span>В хранилище</span><b>›</b></button>
@@ -1114,7 +1120,7 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
 <div class="drag-badge" id="dragBadge" aria-hidden="true"><b>1</b></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="sync.js?v=6"></script>
+<script src="sync.js?v=7"></script>
 <script>
 const LS = "takt-mock-v1";
 const pad = n => String(n).padStart(2, "0");
@@ -1269,7 +1275,7 @@ const sideCal = picker($("sideCal"), {
 
 /* ---------- отрисовка ---------- */
 function taskHTML(x, compact) {
-  const time = x.time ? `<span class="time">${x.time}</span>` : "";
+  const time = x.time ? `<span class="time">${x.time}${x.timeTo ? "–" + x.timeTo : ""}</span>` : "";
   const drag = !x.done && !isMobile() ? ` draggable="true"${x.time ? "" : " data-free"}` : "";
   const bad = x.done && x.failed;
   return `<div class="task${x.done ? " done" : ""}${bad ? " failed" : ""}${x.prio ? " prio" : ""}" data-id="${x.id}"${drag}>
@@ -1465,7 +1471,7 @@ const q15 = m => pad(Math.floor(Number(m) / 15) * 15);
 function openCard(id, prefill = "") {
   editId = id;
   const x = id ? tasks.find(k => k.id === id) : null;
-  draft = x ? { ...x } : { title: prefill, date: addDate(), time: "", prio: false };
+  draft = x ? { ...x, timeTo: x.timeTo || "" } : { title: prefill, date: addDate(), time: "", timeTo: "", prio: false };
   $("drawerTitle").textContent = x ? "Задача" : "Новая задача";
   $("edTitle").value = draft.title;
   $("edNote").value = x?.note || "";
@@ -1484,12 +1490,16 @@ function drawCard() {
   $("edTimeVal").textContent = draft.time || "Без времени";
   const nb = isBucket(draft.date);
   $("edTimeRow").hidden = nb; if (nb) { $("edTimePop").hidden = true; $("edTimeRow").classList.remove("open"); }
+  if (!draft.time) draft.timeTo = "";
+  const nt = nb || !draft.time;
+  $("edTimeToVal").textContent = draft.timeTo || "Не задано";
+  $("edTimeToRow").hidden = nt; if (nt) { $("edTimeToPop").hidden = true; $("edTimeToRow").classList.remove("open"); }
   $("edPrio").classList.toggle("on", draft.prio);
   $("edSave").disabled = !$("edTitle").value.trim();
 }
 function closePops() {
-  $("edDatePop").hidden = true; $("edTimePop").hidden = true;
-  $("edDateRow").classList.remove("open"); $("edTimeRow").classList.remove("open");
+  $("edDatePop").hidden = true; $("edTimePop").hidden = true; $("edTimeToPop").hidden = true;
+  $("edDateRow").classList.remove("open"); $("edTimeRow").classList.remove("open"); $("edTimeToRow").classList.remove("open");
 }
 $("edTitle").addEventListener("input", drawCard);
 $("edTitle").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); saveCard(); } });
@@ -1513,9 +1523,9 @@ function fillWheel(el, vals, cur) {
 const wheelIdx = el => Math.round(el.scrollTop / ITEM);
 let wheelTouched = false;
 function markWheel(el) { const i = wheelIdx(el); [...el.querySelectorAll(".it")].forEach((it, k) => it.classList.toggle("cur", k === i)); }
-for (const [id, vals] of [["whH", HOURS], ["whM", MINS]]) {
+for (const [id, vals, sfx] of [["whH", HOURS, ""], ["whM", MINS, ""], ["whH2", HOURS, "2"], ["whM2", MINS, "2"]]) {
   const el = $(id);
-  el.addEventListener("scroll", () => { markWheel(el); if (wheelTouched && draft && !$("edTimePop").hidden) { $("edTimeVal").textContent = wheelTime(); } });
+  el.addEventListener("scroll", () => { markWheel(el); if (wheelTouched && draft && !$("edTimePop"+(sfx ? "To" : "")).hidden) { $(sfx ? "edTimeToVal" : "edTimeVal").textContent = wheelTime(sfx); } });
   // пальцем крутим сами: на iPhone вложенная прокрутка внутри листа иногда не срабатывает
   let drag = null;
   el.addEventListener("touchstart", e => { drag = { y: e.touches[0].clientY, top: el.scrollTop, t: Date.now(), v: 0, ly: e.touches[0].clientY }; el.style.scrollSnapType = "none"; }, { passive: true });
@@ -1531,14 +1541,14 @@ for (const [id, vals] of [["whH", HOURS], ["whM", MINS]]) {
     const target = Math.max(0, Math.min(vals.length - 1, Math.round((el.scrollTop + drag.v * 120) / ITEM)));
     drag = null;
     el.scrollTo({ top: target * ITEM, behavior: "smooth" });
-    setTimeout(() => { el.style.scrollSnapType = ""; markWheel(el); if (draft) $("edTimeVal").textContent = wheelTime(); }, 320);
+    setTimeout(() => { el.style.scrollSnapType = ""; markWheel(el); if (draft) $(sfx ? "edTimeToVal" : "edTimeVal").textContent = wheelTime(sfx); }, 320);
   };
   el.addEventListener("touchend", release, { passive: true });
   el.addEventListener("touchcancel", release, { passive: true });
   ["pointerdown", "wheel", "touchstart", "keydown"].forEach(ev => el.addEventListener(ev, () => { wheelTouched = true; }, { passive: true }));
   el.addEventListener("click", e => { const it = e.target.closest(".it"); if (it) el.scrollTo({ top: vals.indexOf(it.dataset.v) * ITEM, behavior: "smooth" }); });
 }
-const wheelTime = () => `${HOURS[Math.min(23, wheelIdx($("whH")))]}:${MINS[Math.min(3, wheelIdx($("whM")))]}`;
+const wheelTime = (sfx = "") => `${HOURS[Math.min(23, wheelIdx($("whH" + sfx)))]}:${MINS[Math.min(3, wheelIdx($("whM" + sfx)))]}`;
 
 $("edTimeRow").onclick = () => {
   const open = $("edTimePop").hidden;
@@ -1552,8 +1562,22 @@ $("edTimeRow").onclick = () => {
   requestAnimationFrame(() => { fillWheel($("whH"), HOURS, h); fillWheel($("whM"), MINS, m); });
   if (!draft.time) $("edTimeVal").textContent = `${h}:${m}`;
 };
-$("timeOk").onclick = () => { draft.time = wheelTime(); drawCard(); closePops(); };
-$("timeClear").onclick = () => { draft.time = ""; wheelTouched = false; drawCard(); closePops(); };
+$("timeOk").onclick = () => { draft.time = wheelTime(); if (draft.timeTo && draft.timeTo <= draft.time) draft.timeTo = ""; drawCard(); closePops(); };
+$("timeClear").onclick = () => { draft.time = ""; draft.timeTo = ""; wheelTouched = false; drawCard(); closePops(); };
+$("edTimeToRow").onclick = () => {
+  const open = $("edTimeToPop").hidden;
+  closePops();
+  if (!open) return;
+  $("edTimeToPop").hidden = false; $("edTimeToRow").classList.add("open");
+  let h, m;
+  if (draft.timeTo) { [h, m] = draft.timeTo.split(":"); m = q15(m); }
+  else { const [sh, sm] = draft.time.split(":").map(Number); const t = Math.min(23 * 60 + 45, sh * 60 + sm + 60); h = pad(Math.floor(t / 60)); m = q15(t % 60); }
+  wheelTouched = false;
+  requestAnimationFrame(() => { fillWheel($("whH2"), HOURS, h); fillWheel($("whM2"), MINS, m); });
+  if (!draft.timeTo) $("edTimeToVal").textContent = `${h}:${m}`;
+};
+$("timeToOk").onclick = () => { const v = wheelTime("2"); if (v <= draft.time) { toast("«До» должно быть позже начала"); return; } draft.timeTo = v; drawCard(); closePops(); };
+$("timeToClear").onclick = () => { draft.timeTo = ""; wheelTouched = false; drawCard(); closePops(); };
 $("edPrioRow").onclick = () => { draft.prio = !draft.prio; drawCard(); };
 
 function saveCard() {
@@ -1561,13 +1585,15 @@ function saveCard() {
   const note = $("edNote").value.trim();
   if (!title) return;
   if (!$("edTimePop").hidden) draft.time = wheelTime();
-  if (isBucket(draft.date)) draft.time = "";
+  if (!$("edTimeToPop").hidden) { const v = wheelTime("2"); if (v > draft.time) draft.timeTo = v; }
+  if (isBucket(draft.date)) { draft.time = ""; draft.timeTo = ""; }
+  if (!draft.time || (draft.timeTo && draft.timeTo <= draft.time)) draft.timeTo = "";
   if (editId) {
     const x = tasks.find(k => k.id === editId);
     if (x.date !== draft.date) x.pos = Math.max(-1, ...onDate(draft.date).map(k => k.pos)) + 1;
-    Object.assign(x, { title, date: draft.date, time: draft.time, prio: draft.prio, note });
+    Object.assign(x, { title, date: draft.date, time: draft.time, timeTo: draft.timeTo, prio: draft.prio, note });
   } else {
-    tasks.push({ id: uid(), title, date: draft.date, time: draft.time, prio: draft.prio, note, done: false, doneAt: null, pos: Math.max(-1, ...onDate(draft.date).map(k => k.pos)) + 1, carry: 0 });
+    tasks.push({ id: uid(), title, date: draft.date, time: draft.time, timeTo: draft.timeTo, prio: draft.prio, note, done: false, doneAt: null, pos: Math.max(-1, ...onDate(draft.date).map(k => k.pos)) + 1, carry: 0 });
   }
   const wasNew = !editId, to = draft.date;
   save(); closeAll(); render();
@@ -1695,9 +1721,9 @@ document.addEventListener("drop", e => {
 /* ---------- перенос одной задачи: общий для перетаскивания и долгого нажатия ---------- */
 function moveTask(x, to) {
   if (!x || x.date === to) return;
-  const prev = { date: x.date, time: x.time, pos: x.pos };
+  const prev = { date: x.date, time: x.time, timeTo: x.timeTo || "", pos: x.pos };
   x.date = to;
-  if (isBucket(to)) x.time = "";
+  if (isBucket(to)) { x.time = ""; x.timeTo = ""; }
   x.pos = Math.max(-1, ...onDate(to).filter(k => k.id !== x.id).map(k => k.pos)) + 1;
   save(); render();
   toastUndo(to === INBOX ? "Перенесено во входящие" : to === SOMEDAY ? "Перенесено в «Когда-нибудь»" : `Перенесено на ${rel(to)}`, () => {
@@ -1775,7 +1801,7 @@ let copyId = null, copySel = new Set(), copyWeek = [], copyPad = 0;
 function copyTaskTo(task, dates) {
   const stamp = new Date().toISOString(), made = [];
   for (const date of dates) {
-    made.push({ id: uid(), title: task.title, date, time: task.time || "", prio: !!task.prio, note: task.note || "", done: false, doneAt: null, pos: Math.max(-1, ...onDate(date).map(k => k.pos)) + 1, carry: 0, updatedAt: stamp });
+    made.push({ id: uid(), title: task.title, date, time: task.time || "", timeTo: task.timeTo || "", prio: !!task.prio, note: task.note || "", done: false, doneAt: null, pos: Math.max(-1, ...onDate(date).map(k => k.pos)) + 1, carry: 0, updatedAt: stamp });
     tasks.push(made[made.length - 1]);
   }
   const ids = new Set(made.map(k => k.id));
@@ -1791,7 +1817,7 @@ function openCopy(id) {
   const ws = isBucket(view.date) || view.date < TODAY ? weekStart(TODAY) : weekStart(view.date); // прошедшие недели не показываем: список начинается с текущей
   copyWeek = Array.from({ length: 14 }, (_, i) => addDays(ws, i));
   $("copyTitle").textContent = `Копировать «${x.title.length > 50 ? x.title.slice(0, 48) + "…" : x.title}»`;
-  $("copySub").textContent = !isBucket(x.date) && x.time ? x.time : "без времени";
+  $("copySub").textContent = !isBucket(x.date) && x.time ? x.time + (x.timeTo ? "–" + x.timeTo : "") : "без времени";
   paintCopy();
   $("scrim").hidden = false; $("copySheet").hidden = false;
   const first = copyWeek.find(d => d >= TODAY), L = $("copyList");
@@ -1953,8 +1979,9 @@ function dismiss() {
   const title = $("edTitle").value.trim();
   if (!title) return closeAll();
   const time = !$("edTimePop").hidden ? wheelTime() : draft.time;
+  const timeTo = !$("edTimeToPop").hidden ? wheelTime("2") : draft.timeTo;
   const x = editId ? tasks.find(k => k.id === editId) : null;
-  const changed = !x || x.title !== title || x.date !== draft.date || (x.time || "") !== (isBucket(draft.date) ? "" : time) || !!x.prio !== !!draft.prio;
+  const changed = !x || x.title !== title || x.date !== draft.date || (x.time || "") !== (isBucket(draft.date) ? "" : time) || (x.timeTo || "") !== (isBucket(draft.date) || !time ? "" : timeTo || "") || !!x.prio !== !!draft.prio;
   changed ? saveCard() : closeAll();
 }
 
