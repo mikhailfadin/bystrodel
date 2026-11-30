@@ -12,7 +12,7 @@
 <script>try{var t=localStorage.getItem("takt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 // автообновление: iPhone держит старую страницу в кэше — сверяем версию и открываем свежую
-var APP_V = "52";
+var APP_V = "53";
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.v || d.v === APP_V) return;
@@ -1333,7 +1333,7 @@ function progress(list) {
 }
 
 function render() {
-  const nav = [["Входящие", "day", INBOX], null, ["Сегодня", "day", TODAY], ["Завтра", "day", addDays(TODAY, 1)], ["Неделя", "week", TODAY], null, ["Хранилище", "quick", "quick"], null, ["Когда-нибудь", "day", SOMEDAY], ["Архив", "day", ARCHIVE]];
+  const nav = [["Входящие", "day", INBOX], null, ["Сегодня", "day", TODAY], ["Завтра", "day", addDays(TODAY, 1)], ["Неделя", "week", TODAY], ["Горизонт", "horizont", "hz"], null, ["Хранилище", "quick", "quick"], null, ["Когда-нибудь", "day", SOMEDAY], ["Архив", "day", ARCHIVE]];
   $("nav").innerHTML = nav.map(it => {
     if (!it) return '<div class="sep"></div>';
     const [l, m, d] = it;
@@ -1444,6 +1444,7 @@ document.addEventListener("click", e => {
   const t = e.target;
   if (lpFired) { const k = lpFired; lpFired = null; if (k === "fail" || t.closest(".task")) return; }
   const navB = t.closest("[data-mode]");
+  if (navB && navB.dataset.mode === "horizont") { location.href = "horizont/"; return; }
   if (navB) return go(navB.dataset.mode, navB.dataset.date);
   const openB = t.closest("[data-open]");
   if (openB) return go("day", openB.dataset.open);
@@ -1498,6 +1499,7 @@ $("period").addEventListener("click", e => {
   m.innerHTML = `<button class="opt" data-mode="day" data-date="${TODAY}">Сегодня <span class="k">${parse(TODAY).getDate()}</span></button>
     <button class="opt" data-mode="day" data-date="${addDays(TODAY, 1)}">Завтра <span class="k">${parse(addDays(TODAY, 1)).getDate()}</span></button>
     <button class="opt" data-mode="week" data-date="${TODAY}">Неделя</button>
+    <button class="opt" data-mode="horizont" data-date="hz">Горизонт</button>
     <div class="pk" id="menuCal"></div>`;
   m.hidden = false;
   picker($("menuCal"), { selected: () => view.mode === "day" ? view.date : null, marks: () => new Set(tasks.filter(x => !x.done).map(x => x.date)), onPick: d => go("day", d) });
