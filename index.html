@@ -12,7 +12,7 @@
 <script>try{var t=localStorage.getItem("takt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 // автообновление: iPhone держит старую страницу в кэше — сверяем версию и открываем свежую
-var APP_V = "51";
+var APP_V = "52";
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.v || d.v === APP_V) return;
@@ -933,6 +933,28 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
 .q-text .q-img-pic{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;cursor:zoom-in;background:var(--line)}
 .q-lightbox{position:fixed;inset:0;z-index:70;background:rgba(8,5,12,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));cursor:zoom-out}
 .q-lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;box-shadow:var(--shadow-lg)}
+/* ---------- десктоп: скрываемая панель, число дней, растяжение под ширину (мобильная версия не затронута) ---------- */
+.wk-sel{display:none}
+.side-toggle{display:none}
+@media (min-width:761px){
+  .app{transition:grid-template-columns .2s ease}
+  .app.side-hidden{grid-template-columns:minmax(0,1fr)}
+  .app.side-hidden .side{display:none}
+  .side-toggle{display:grid}
+  .wk-sel{display:inline-flex;vertical-align:middle;margin:-6px 0 0 14px;padding:3px;gap:2px;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);font-size:14px;font-weight:500;letter-spacing:0;line-height:1;text-decoration:none}
+  .wk-sel button{height:34px;padding:0 12px;border-radius:9px;color:var(--dim);white-space:nowrap}
+  .wk-sel button:hover{color:var(--accent)}
+  .wk-sel button.on{background:var(--accent);color:var(--on-accent)}
+  .wk-sel[hidden]{display:none!important}
+  .week .day{container-type:inline-size;--fs:clamp(13px,6.4cqw,17px)}
+  .week .day .task{font-size:var(--fs);padding:calc(var(--fs)*.62) calc(var(--fs)*.7);gap:calc(var(--fs)*.6);grid-template-columns:20px minmax(0,1fr)}
+  .week .day .task.prio .title{font-size:calc(var(--fs)*1.12)}
+  .week .day .task.done .title{font-size:calc(var(--fs)*1.04)}
+  .week .day .title{-webkit-line-clamp:4}
+  .week .day-h{font-size:clamp(15px,6.4cqw,19px)}
+  .week .day-add input{font-size:clamp(13px,5.6cqw,15px)}
+  .board.week-mode.wide{padding-left:16px;padding-right:16px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -952,10 +974,11 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
     <div class="grab" aria-hidden="true"></div>
     <header class="head">
       <div>
-        <h1><span id="h1Plain" hidden></span><span id="h1Lead">Задачи на </span><span class="period" id="period"><span id="periodText"></span><i>⌄</i><div class="menu" id="periodMenu" hidden></div></span><span class="steps" id="steps"><button class="aim step" id="stepPrev" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button><button class="aim step" id="stepNext" aria-label="Вперёд"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 5 5-5 5"/></svg></button></span><button class="aim aim-inline" id="aimInline" title="Сегодня" aria-label="Вернуться к сегодня" hidden><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><circle cx="11" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="M11 1.5v3M11 17.5v3M1.5 11h3M17.5 11h3"/></svg></button></h1>
+        <h1><span id="h1Plain" hidden></span><span id="h1Lead">Задачи на </span><span class="period" id="period"><span id="periodText"></span><i>⌄</i><div class="menu" id="periodMenu" hidden></div></span><span class="wk-sel" id="wkSel" role="group" aria-label="Сколько дней показывать" hidden><button data-n="3">3 дня</button><button data-n="5">5 дней</button><button data-n="7">Неделя</button></span><span class="steps" id="steps"><button class="aim step" id="stepPrev" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button><button class="aim step" id="stepNext" aria-label="Вперёд"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 5 5-5 5"/></svg></button></span><button class="aim aim-inline" id="aimInline" title="Сегодня" aria-label="Вернуться к сегодня" hidden><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><circle cx="11" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="M11 1.5v3M11 17.5v3M1.5 11h3M17.5 11h3"/></svg></button></h1>
         <div class="sub"><span id="dateLine"></span><div class="bar"><div id="barFill"></div></div><span class="pct" id="pct"></span><span class="prog" id="prog"></span></div>
       </div>
       <div class="head-actions">
+      <button class="aim side-toggle" id="sideToggle" title="Скрыть/показать левую панель" aria-label="Левая панель"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 3.5v13"/></svg></button>
       <button class="aim to-tasks" id="toTasks" hidden aria-label="К задачам"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="13" r="1.2" fill="currentColor" stroke="none"/><path d="M7.5 5h7M7.5 9h7M7.5 13h7"/></svg><span>Задачи</span></button>
       <button class="aim" id="collapse" title="Свернуть" aria-label="Свернуть" hidden><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5h-4v-4M9.5 6.5l4-4M2.5 9.5h4v4M6.5 9.5l-4 4"/></svg></button>
       <button class="aim" id="aim" title="Сегодня" aria-label="Вернуться к сегодня" hidden>
@@ -1176,6 +1199,11 @@ function save() { try { localStorage.setItem(LS, JSON.stringify(tasks)); } catch
 
 let tasks = load() || seed();
 let view = { mode: "day", date: TODAY };
+// десктоп: сколько дней в недельном виде (3 / 5 / 7) и скрыта ли левая панель — запоминаем; на телефоне всегда неделя из 7 дней
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let wkN = [3, 5, 7].includes(+lsGet("bd-wk-n", "7")) ? +lsGet("bd-wk-n", "7") : 7;
+const weekN = () => isMobile() ? 7 : wkN;
 
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1342,13 +1370,14 @@ function render() {
       <div class="col"><h2>Сделано <span>${doneHead(d)}</span></h2><div class="list">${d.map(x => taskHTML(x)).join("") || '<div class="empty">Пока ничего.</div>'}</div></div>
     </div>`;
   } else {
-    const s = weekStart(view.date), e = addDays(s, 6);
+    const N = weekN();
+    const s = N === 7 ? weekStart(view.date) : view.date, e = addDays(s, N - 1);
     const fmt = d => parse(d).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
-    $("periodText").textContent = "неделю";
+    $("periodText").textContent = N === 7 ? "неделю" : N === 5 ? "5 дней" : "3 дня";
     $("dateLine").textContent = `${fmt(s)} — ${fmt(e)}`;
-    const days = [...Array(7)].map((_, i) => addDays(s, i));
+    const days = [...Array(N)].map((_, i) => addDays(s, i));
     progress(days.flatMap(onDate));
-    $("board").innerHTML = `<div class="week">${days.map(d => {
+    $("board").innerHTML = `<div class="week"${N === 7 ? "" : ` style="grid-template-columns:repeat(${N},minmax(0,1fr))"`}>${days.map(d => {
       const p = parse(d);
       return `<div class="day${d === TODAY ? " today" : ""}">
         <div class="day-h" data-open="${d}"><b>${p.toLocaleDateString("ru-RU", { weekday: "short" })}</b><span>${daySum(d)}${p.getDate()}</span></div>
@@ -1361,8 +1390,11 @@ function render() {
   $("aim").hidden = (view.mode === "day" && view.date === TODAY) || (bucket && isMobile());
   $("aimInline").hidden = view.mode === "day" && view.date === TODAY;
   $("steps").hidden = bucket;
-  $("stepPrev").title = view.mode === "week" ? "Предыдущая неделя" : "Предыдущий день";
-  $("stepNext").title = view.mode === "week" ? "Следующая неделя" : "Следующий день";
+  $("wkSel").hidden = view.mode !== "week" || isMobile();
+  $("wkSel").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.n === wkN));
+  $("board").classList.toggle("wide", view.mode === "week" && document.querySelector(".app").classList.contains("side-hidden"));
+  $("stepPrev").title = view.mode === "week" ? (weekN() === 7 ? "Предыдущая неделя" : `Назад на ${weekN()} дн.`) : "Предыдущий день";
+  $("stepNext").title = view.mode === "week" ? (weekN() === 7 ? "Следующая неделя" : `Вперёд на ${weekN()} дн.`) : "Следующий день";
   $("collapse").hidden = !(bucket && isMobile());
   $("toTasks").hidden = true;
   document.querySelector(".main").classList.toggle("bucket-view", bucket);
@@ -1446,6 +1478,16 @@ function markFailed(x) {
   toastUndo(x.date === INBOX ? "Не выполнено, в архиве" : "Не выполнено", () => { Object.assign(x, prev); save(); render(); });
   return true;
 }
+
+/* ---------- десктоп: число дней и левая панель ---------- */
+$("wkSel").addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  wkN = +b.dataset.n; lsSet("bd-wk-n", String(wkN)); render();
+});
+const appEl = document.querySelector(".app");
+const setSide = hide => { appEl.classList.toggle("side-hidden", hide); lsSet("bd-side-hidden", hide ? "1" : "0"); $("sideToggle").setAttribute("aria-pressed", hide ? "true" : "false"); };
+setSide(lsGet("bd-side-hidden", "0") === "1");
+$("sideToggle").onclick = () => { setSide(!appEl.classList.contains("side-hidden")); render(); };
 
 /* ---------- выбор периода ---------- */
 $("period").addEventListener("click", e => {
@@ -2015,7 +2057,7 @@ function step(n) { view.mode === "week" ? shiftDay(n, true) : shiftDay(n); }
 $("stepPrev").onclick = () => step(-1);
 $("stepNext").onclick = () => step(1);
 function shiftDay(n, week = false) {
-  go(week ? "week" : "day", addDays(view.date, week ? 7 * n : n));
+  go(week ? "week" : "day", addDays(view.date, week ? weekN() * n : n));
   const b = $("board"); b.classList.remove("slide-l", "slide-r"); void b.offsetWidth; b.classList.add(n > 0 ? "slide-l" : "slide-r");
 }
 
