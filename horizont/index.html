@@ -461,7 +461,13 @@ function setTitle(){
   $("title").textContent=t;
   $("viewName").textContent=VIEWS.find(v=>v[0]===mode)[1];
 }
-function render(){const na=$("noauth");setTitle();lsSet("hz-mode",mode);({day:weekView,"3days":weekView,week:weekView,month:monthView,year:yearView,list:listView,stats:statsView})[mode]();if(na&&!user&&!DEMO)$("stage").appendChild(na);paintSide()}
+// перерисовка на том же экране (отметка, правка, синхронизация) не сбрасывает прокрутку; «Сегодня», стрелки и смена вида — сбрасывают
+let lastView="";const SCROLLERS=".ls,#sc,.mo-b,.yr";
+function render(){const k=mode+"|"+cur+"|"+wkN+"|"+showWe,old=$("stage").querySelector(SCROLLERS),top=old?old.scrollTop:0;
+  render0();
+  if(k===lastView){const n=$("stage").querySelector(SCROLLERS);if(n)n.scrollTop=top}
+  lastView=mode+"|"+cur+"|"+wkN+"|"+showWe}
+function render0(){const na=$("noauth");setTitle();lsSet("hz-mode",mode);({day:weekView,"3days":weekView,week:weekView,month:monthView,year:yearView,list:listView,stats:statsView})[mode]();if(na&&!user&&!DEMO)$("stage").appendChild(na);paintSide()}
 
 /* ===== левая панель: календарик и проекты ===== */
 function picker(el,opt){
