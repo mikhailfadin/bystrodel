@@ -21,7 +21,12 @@ a{color:inherit;text-decoration:none}
 .top{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
 .back{display:flex;align-items:center;gap:4px;color:var(--dim);font-weight:600;padding:6px 8px;border-radius:8px}
 .back:hover{background:var(--accent-soft)}
-.brand{font-weight:800;color:var(--accent);font-size:17px}
+.brand{font-weight:800;color:var(--accent);font-size:17px;padding:5px 8px;border-radius:9px;display:flex;align-items:center;gap:4px}
+.brand i{font-style:normal;font-size:12px;opacity:.8}.brand:hover,.brand.on{background:var(--accent-soft)}
+.appmenu{position:fixed;z-index:75;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;min-width:230px}
+.appmenu a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;font-size:15px;font-weight:600}
+.appmenu a:hover{background:var(--accent-soft)}.appmenu a b{width:26px;text-align:center;font-size:17px}.appmenu a span{margin-left:auto;color:var(--accent)}
+.appmenu a.cur{color:var(--accent)}
 .title{font-size:16px;font-weight:700;flex:1;min-width:110px}
 .nav{display:flex;gap:4px}.nav button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-weight:600}
 .seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
@@ -30,7 +35,7 @@ a{color:inherit;text-decoration:none}
 .ibtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--dim);flex:none}
 .ibtn:hover,.ibtn.on{color:var(--accent);background:var(--accent-soft)}
 .sync{font-size:11px;color:var(--mute)}.sync.err{color:var(--warn)}
-@media(max-width:760px){.top{gap:6px}.sync,.bt{display:none}.nav{margin-left:auto}.brk{order:2;flex-basis:100%;height:0}.vsel{order:3}.title{order:4;flex:1 1 0;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:760px){.top{gap:6px}.sync,.back{display:none}.nav{margin-left:auto}.brk{order:2;flex-basis:100%;height:0}.vsel{order:3}.title{order:4;flex:1 1 0;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* панель слева */
 .app{flex:1;display:flex;min-height:0;position:relative}
 .side{width:256px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:14px 12px;overflow:auto;display:flex;flex-direction:column;gap:16px}
@@ -270,7 +275,7 @@ a{color:inherit;text-decoration:none}
 <div class="top">
   <button class="ibtn" id="sideToggle" title="Календарь и проекты"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 3.5v13"/></svg></button>
   <a class="back" href="../" title="Назад в Быстродел">‹<span class="bt"> Быстродел</span></a>
-  <div class="brand">Горизонт</div>
+  <button class="brand" id="appSw">Горизонт <i>▾</i></button>
   <div class="title" id="title"></div>
   <div class="nav"><button id="prev">‹</button><button id="today">Сегодня</button><button id="next">›</button></div>
   <i class="brk"></i>
@@ -374,7 +379,7 @@ async function pullAll(){
   }catch(e){console.warn("горизонт: загрузка",e);setSync("error")}
 }
 async function initCloud(){
-  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
+  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
   loadLocal();render();
   if(!window.supabase){setSync("error");return}
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -862,6 +867,11 @@ function askScope(title,cb){
 $("addBtn").onclick=()=>{const d=isGrid()||mode==="list"?(cur<TODAY?TODAY:cur):TODAY;openSheet({it:null,d,d2:d,title:"",allDay:false,time:"10:00",timeTo:"11:00"})};
 $("prev").onclick=()=>{cur=step(-1);render()};$("next").onclick=()=>{cur=step(1);render()};$("today").onclick=()=>{cur=TODAY;render()};
 function step(k){const d=P(cur);if(mode==="list")return add(cur,30*k);if(mode==="day")return add(cur,k);if(mode==="3days")return add(cur,3*k);if(mode==="week")return add(cur,7*k);if(mode==="month"){d.setDate(1);d.setMonth(d.getMonth()+k);return iso(d)}d.setFullYear(d.getFullYear()+k);return iso(d)}
+$("appSw").onclick=e=>{e.stopPropagation();if($("appmenu")){$("appmenu").remove();$("appSw").classList.remove("on");return}
+  const m=document.createElement("div");m.className="appmenu";m.id="appmenu";
+  m.innerHTML=`<a href="../"><b>⚡</b>Быстродел</a><a class="cur" href="#" onclick="return false"><b>◎</b>Горизонт<span>✓</span></a>`;
+  document.body.appendChild(m);const r=$("appSw").getBoundingClientRect();m.style.top=r.bottom+6+"px";m.style.left=Math.max(6,r.left)+"px";$("appSw").classList.add("on")};
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#appmenu,#appSw")){$("appmenu")?.remove();$("appSw").classList.remove("on")}});
 function setMode(m){mode=m;$("vmenu")?.remove();render()}
 $("viewBtn").onclick=e=>{e.stopPropagation();if($("vmenu")){$("vmenu").remove();return}
   const m=document.createElement("div");m.className="vmenu";m.id="vmenu";

@@ -956,6 +956,12 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
   .board.week-mode.wide{padding-left:16px;padding-right:16px}
 }
 [hidden]{display:none!important}
+/* переключатель Быстродел ⇄ Горизонт на телефоне */
+.app-sw{display:none}
+@media (max-width:760px){.app-sw{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--sans);color:var(--accent);padding:5px 11px;border-radius:999px;background:var(--accent-soft);margin-bottom:6px}.app-sw i{font-style:normal;font-size:10px}}
+.app-menu{position:fixed;z-index:90;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;min-width:230px}
+.app-menu a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;font-size:15px;font-weight:600;color:var(--text);text-decoration:none}
+.app-menu a:hover{background:var(--hover)}.app-menu a b{width:26px;text-align:center;font-size:17px}.app-menu a span{margin-left:auto;color:var(--accent)}.app-menu a.cur{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -974,6 +980,7 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
     <div class="grab" aria-hidden="true"></div>
     <header class="head">
       <div>
+        <button class="app-sw" id="appSw" aria-label="Быстродел или Горизонт">⚡ Быстродел <i>▾</i></button>
         <h1><span id="h1Plain" hidden></span><span id="h1Lead">Задачи на </span><span class="period" id="period"><span id="periodText"></span><i>⌄</i><div class="menu" id="periodMenu" hidden></div></span><span class="wk-sel" id="wkSel" role="group" aria-label="Сколько дней показывать" hidden><button data-n="3">3 дня</button><button data-n="5">5 дней</button><button data-n="7">Неделя</button></span><span class="steps" id="steps"><button class="aim step" id="stepPrev" aria-label="Назад"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button><button class="aim step" id="stepNext" aria-label="Вперёд"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 5 5-5 5"/></svg></button></span><button class="aim aim-inline" id="aimInline" title="Сегодня" aria-label="Вернуться к сегодня" hidden><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><circle cx="11" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="M11 1.5v3M11 17.5v3M1.5 11h3M17.5 11h3"/></svg></button></h1>
         <div class="sub"><span id="dateLine"></span><div class="bar"><div id="barFill"></div></div><span class="pct" id="pct"></span><span class="prog" id="prog"></span></div>
       </div>
@@ -1648,6 +1655,15 @@ function saveCard() {
 $("edSave").onclick = saveCard;
 $("edDel").onclick = () => { tasks = tasks.filter(k => k.id !== editId); save(); closeAll(); render(); toast("Задача удалена"); };
 // перенос в Горизонт: дело появляется в hz_items на свой день и час, из Быстродела уходит (копии не остаётся)
+$("appSw").onclick = e => {
+  e.stopPropagation();
+  if ($("appMenu")) { $("appMenu").remove(); return; }
+  const m = document.createElement("div"); m.className = "app-menu"; m.id = "appMenu";
+  m.innerHTML = `<a class="cur" href="#" onclick="return false"><b>⚡</b>Быстродел<span>✓</span></a><a href="horizont/"><b>◎</b>Горизонт</a>`;
+  document.body.appendChild(m);
+  const r = $("appSw").getBoundingClientRect(); m.style.top = r.bottom + 6 + "px"; m.style.left = Math.max(6, r.left) + "px";
+};
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#appMenu,#appSw")) $("appMenu")?.remove(); });
 $("edToHz").onclick = async () => {
   const x = tasks.find(k => k.id === editId);
   if (!x) return;
