@@ -95,7 +95,7 @@ a{color:inherit;text-decoration:none}
 .hrs div:first-child{transform:none}
 .dc{flex:1;min-width:0;position:relative;border-left:1px solid var(--line);touch-action:pan-y;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% var(--hh)}
 .dc.today{background-color:var(--accent-soft)}
-.ev{position:absolute;border-radius:6px;background:var(--c);color:var(--fg);padding:3px 4px 2px 21px;font-size:12px;font-weight:600;overflow:hidden;cursor:grab;user-select:none;touch-action:none;line-height:1.2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.ev{position:absolute;border-radius:6px;background:var(--c);color:var(--fg);padding:3px 4px 2px 21px;font-size:12px;font-weight:600;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;line-height:1.2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 .ev .cb{position:absolute;left:4px;top:4px}
 .ev small{display:block;font:400 10.5px var(--mono);opacity:.85;margin-top:1px}
 .ev.it-done{background:color-mix(in srgb,var(--c) 28%,var(--surface));color:var(--text)}
@@ -245,6 +245,12 @@ a{color:inherit;text-decoration:none}
 .mv button small{display:block;font-weight:500;font-size:12px;opacity:.8}
 .mv button:hover{filter:brightness(1.05)}
 @media(max-width:760px){#themeBtn{order:6}}
+.toast{display:flex;gap:16px;align-items:center}.toast[hidden]{display:none}
+.toast .undo{color:var(--check);font-weight:700}
+.cb{position:relative}.cb::before{content:"";position:absolute;inset:-9px}
+.lrow.it-done .tt{text-decoration-thickness:1px;text-decoration-color:var(--mute);color:var(--dim)}
+.lrow.it-done .cb,.it-done .cb{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media(max-width:760px){.it-done .tt{text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--text) 45%,transparent)}.ev.it-done,.adbar.it-done,.chip.it-done{color:color-mix(in srgb,var(--text) 75%,transparent)}}
 .soon{display:grid;place-items:center;height:100%;color:var(--dim);text-align:center;padding:30px}
 </style>
 </head>
@@ -410,12 +416,13 @@ function occs(a,b){
   return out;
 }
 const isBar=o=>o.allDay||o.d!==o.d2;
-function toggleDone(o){
-  if(!o)return;
-  if(o.rep)setDay(o.it.id,o.d,{done:!o.done,doneAt:!o.done?nowIso():null});
-  else{o.it.done=!o.it.done;o.it.doneAt=o.it.done?nowIso():null;touch(o.it)}
+let dragLock=false;document.addEventListener("touchmove",e=>{if(dragLock)e.preventDefault()},{passive:false});
+function setDone(o,v){
+  if(o.rep)setDay(o.it.id,o.d,{done:v,doneAt:v?nowIso():null});
+  else{o.it.done=v;o.it.doneAt=v?nowIso():null;touch(o.it)}
   render();
 }
+function toggleDone(o){if(!o)return;const v=!o.done;setDone(o,v);toast(v?"Сделано":"Отметка снята",()=>setDone(o,!v))}
 const cbHTML=o=>`<span class="cb" data-cb="1">${o.done?"✓":""}</span>`;
 
 /* ===== состояние ===== */
@@ -550,11 +557,11 @@ function bindWeek(){
       const paint=()=>{const a=Math.min(startM,endM),b=Math.max(startM,endM);ghost.style.top=(a-H0*60)/60*HH+"px";ghost.style.height=Math.max(11,(b-a)/60*HH)+"px";ghost.style.left="1px";ghost.style.right="1px";ghost.innerHTML=`Новое<small>${hm(a)}–${hm(b)}</small>`};
       paint();
       let active=!e.pointerType||e.pointerType==="mouse";
-      if(!active)hold=setTimeout(()=>{active=true;navigator.vibrate&&navigator.vibrate(10);try{col.setPointerCapture(e.pointerId)}catch{}col.style.touchAction="none"},250);
+      if(!active)hold=setTimeout(()=>{active=true;dragLock=true;navigator.vibrate&&navigator.vibrate(10);try{col.setPointerCapture(e.pointerId)}catch{}},350);
       else col.setPointerCapture(e.pointerId);
       const mv=ev=>{if(!active){if(Math.abs(ev.clientY-y0)>8){clearTimeout(hold);cancel()}return}endM=Math.min(H1*60,snap((ev.clientY-r.top)/HH*60+H0*60));if(endM===startM)endM=startM+15;paint()};
-      const cancel=()=>{ghost.remove();col.removeEventListener("pointermove",mv);col.removeEventListener("pointerup",up);col.removeEventListener("pointercancel",cancel)};
-      const up=()=>{clearTimeout(hold);col.style.touchAction="";if(!active){cancel();return}
+      const cancel=()=>{clearTimeout(hold);dragLock=false;ghost.remove();col.removeEventListener("pointermove",mv);col.removeEventListener("pointerup",up);col.removeEventListener("pointercancel",cancel)};
+      const up=()=>{clearTimeout(hold);dragLock=false;if(!active){cancel();return}
         const a=Math.min(startM,endM),b=Math.max(startM,endM);const day=col.dataset.day;cancel();
         openSheet({it:null,d:day,d2:day,title:"",allDay:false,time:hm(a),timeTo:hm(Math.min(H1*60-1,Math.max(b,a+30)))})};
       col.addEventListener("pointermove",mv);col.addEventListener("pointerup",up);col.addEventListener("pointercancel",cancel);
@@ -565,25 +572,30 @@ function bindWeek(){
     el.addEventListener("pointerdown",e=>{
       e.stopPropagation();
       if(e.target.closest("[data-cb]")){toggleDone(o);return}
-      const resize=e.target.classList.contains("rs");
+      const resize=e.target.classList.contains("rs"),touch=e.pointerType&&e.pointerType!=="mouse";
       const y0=e.clientY,x0=e.clientX,s0=mins(o.time),e0=mins(o.timeTo||o.time);
-      let moved=false,s=s0,en=e0,d=o.d;
-      el.setPointerCapture(e.pointerId);
+      let moved=false,s=s0,en=e0,d=o.d,armed=!touch,dead=false,hold=null;
+      if(touch)hold=setTimeout(()=>{armed=true;dragLock=true;navigator.vibrate&&navigator.vibrate(12);el.classList.add("ghost");try{el.setPointerCapture(e.pointerId)}catch{}},420);
+      else el.setPointerCapture(e.pointerId);
       const cols=[...document.querySelectorAll(".dc")];
       const mv=ev=>{
+        if(!armed){if(Math.abs(ev.clientY-y0)>8||Math.abs(ev.clientX-x0)>8){dead=true;clearTimeout(hold)}return}
         moved=moved||Math.abs(ev.clientY-y0)>4||Math.abs(ev.clientX-x0)>4;if(!moved)return;el.classList.add("ghost");
         const dm=snap((ev.clientY-y0)/HH*60);
         if(resize){en=Math.min(H1*60,Math.max(s0+15,e0+dm))}
         else{s=Math.max(H0*60,Math.min(H1*60-(e0-s0),s0+dm));en=s+(e0-s0);const c=cols.find(c=>{const r=c.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<r.right});if(c&&c.dataset.day!==d){d=c.dataset.day;c.appendChild(el)}}
         el.style.top=(s-H0*60)/60*HH+"px";el.style.height=(en-s)/60*HH-1+"px";const sm=el.querySelector("small");if(sm)sm.textContent=`${hm(s)}–${hm(en)}`;
       };
-      const up=()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);
-        if(!moved){openSheet(o);return}
+      const end=()=>{clearTimeout(hold);dragLock=false;el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel)};
+      const cancel=()=>{end();if(moved)render();else el.classList.remove("ghost")};
+      const up=()=>{end();
+        if(dead)return;
+        if(!moved){el.classList.remove("ghost");openSheet(o);return}
         applyMove(o,d,hm(s),hm(Math.min(en,H1*60-1)));render()};
-      el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);
+      el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",cancel);
     });
   });
-  if(!SHOT&&!lsGet("hz-hint2","")){lsSet("hz-hint2","1");const f=document.createElement("div");f.className="hint";f.textContent=mobile()?"Зажми пустое место и протяни — слот":"Протяни по пустому месту — слот. Квадратик — отметить сделанным";$("stage").appendChild(f);setTimeout(()=>f.remove(),5000)}
+  if(!SHOT&&!lsGet("hz-hint3","")){lsSet("hz-hint3","1");const f=document.createElement("div");f.className="hint";f.textContent=mobile()?"Палец листает. Подержи дело — перетащить, подержи пустое место — новый слот":"Протяни по пустому месту — слот. Квадратик — отметить сделанным";$("stage").appendChild(f);setTimeout(()=>f.remove(),5000)}
 }
 
 /* ===== правки дел и повторов ===== */
@@ -734,9 +746,16 @@ function openSheet(o){
     repeat:it.repeat||"",repeatUntil:it.repeatUntil||"",project:it.project||lsGet("hz-last-prj",""),done:!!o.done};
   if(!n&&!o.rep){f.date=it.date;f.dateTo=it.dateTo||""}
   if(f.project&&!projects.find(p=>p.id===f.project))f.project="";
-  let open="",newPrj=null;
+  let open="",newPrj=null;const snap0=JSON.stringify(f);
   const read=()=>{const t=$("f-title"),nt=$("f-note");if(t)f.title=t.value;if(nt)f.note=nt.value};
   const close=()=>{L.innerHTML=""};
+  // сохраняем и по кнопке, и по клику мимо карточки или по ×
+  const commit=()=>{read();const now=JSON.stringify(f);
+    if(now===snap0){close();return}
+    if(!f.title.trim()){if(n){close();return}$("f-title").focus();return}
+    const onlyDone=JSON.stringify({...f,done:0})===JSON.stringify({...JSON.parse(snap0),done:0});
+    if(o.rep&&!onlyDone)askScope("Сохранить",s=>{saveFields(o,f,s);close();render()});
+    else{saveFields(o,f,"all");close();render()}};
   const draw=()=>{
     const pr=projects.find(p=>p.id===f.project);
     const row=(k,label,val,extra="")=>`<button class="frow ${open===k?"open":""}" data-row="${k}"><span>${label}</span><b>${extra}${val}</b></button>`;
@@ -763,7 +782,7 @@ function openSheet(o){
     const sc=$("scr");
     sc.onclick=e=>{
       const t=e.target;
-      if(t.id==="scr"||t.closest("[data-close]")){close();return}
+      if(t.id==="scr"||t.closest("[data-close]")){commit();return}
       const r=t.closest("[data-row]");
       if(r){read();const k=r.dataset.row;if(k==="allday"){f.allDay=!f.allDay;open=""}else open=open===k?"":k;newPrj=null;draw();return}
       const q=t.closest("[data-q]");if(q){read();f.date=q.dataset.q;if(f.dateTo&&f.dateTo<f.date)f.dateTo="";open="";draw();return}
@@ -790,16 +809,14 @@ function openSheet(o){
     const mv=async(to)=>{read();if(!f.title.trim()){$("f-title").focus();return}if(await moveToBd(o,f,to)){close();render()}};
     if($("f-tobd"))$("f-tobd").onclick=()=>mv(o.rep?o.d:f.date);
     if($("f-toin"))$("f-toin").onclick=()=>mv("inbox");
-    $("f-ok").onclick=()=>{read();if(!f.title.trim()){$("f-title").focus();return}
-      if(o.rep)askScope("Сохранить",s=>{saveFields(o,f,s);close();render()});
-      else{saveFields(o,f,"all");close();render()}};
+    $("f-ok").onclick=commit;
     if($("f-del"))$("f-del").onclick=()=>{if(o.rep)askScope("Удалить",s=>{deleteOcc(o,s);close();render()});else{deleteOcc(o,"all");close();render()}};
     $("f-title").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("f-ok").click()}};
   };
   draw();
   if(n&&!mobile())setTimeout(()=>$("f-title")&&$("f-title").focus(),0);
 }
-function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2600)}
+function toast(t,undo){const el=$("toast");el.innerHTML=`<span>${esc(t)}</span>${undo?'<button class="undo">Вернуть</button>':""}`;if(undo)el.querySelector(".undo").onclick=()=>{el.hidden=true;undo()};el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2600)}
 // перенос в Быстродел: дело появляется в его таблице tasks, из Горизонта уходит (у повтора — только этот день)
 async function moveToBd(o,f,date){
   const timed=date!=="inbox"&&!f.allDay&&f.time;
