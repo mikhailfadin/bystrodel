@@ -527,7 +527,7 @@ function paintSide(){
   if(!mini)mini=picker($("miniCal"),{value:cur,selected:()=>null,range:viewRange,marks:()=>{const s=new Set();const m=cur.slice(0,7);occs(add(m+"-01",-7),add(m+"-01",42)).forEach(o=>s.add(o.d));return s},onPick:d=>{cur=d;if(mode==="year"||mode==="stats")mode="week";if(mobile())setSideOpen(false);render()}});
   mini._show(cur);
   const ib=inboxItems();$("inbN").textContent=ib.length||"";
-  $("inbList").innerHTML=ib.length?ib.map(x=>`<div class="irow" draggable="${!mobile()}" data-inb="${x.id}"><i style="background:${colorOf(x)}"></i><span>${esc(x.title)}</span></div>`).join(""):`<div class="inb-empty">Пусто. Сюда попадают дела без даты: из Быстродела или отсюда.</div>`;
+  $("inbList").innerHTML=ib.length?ib.map(x=>`<div class="irow" draggable="${!mobile()}" data-inb="${x.id}"><i style="background:${colorOf(x)}"></i><span>${esc(x.title)}</span></div>`).join(""):`<div class="inb-empty">Здесь копятся дела из Быстродела без даты и времени.</div>`;
   $("prjList").innerHTML=projects.map(p=>`<button class="prow" data-prj="${p.id}"><i style="background:${p.color}"></i><span>${esc(p.name)}</span></button>`).join("");
 }
 $("prjList").onclick=e=>{const b=e.target.closest("[data-prj]");if(b){if(mobile())setSideOpen(false);openProjects()}};
