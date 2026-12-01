@@ -12,7 +12,7 @@
 <script>try{var t=localStorage.getItem("takt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 // автообновление: iPhone держит старую страницу в кэше — сверяем версию и открываем свежую
-var APP_V = "53";
+var APP_V = "54";
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.v || d.v === APP_V) return;
@@ -1036,6 +1036,7 @@ button.q-pick.studied:hover{background:var(--accent);color:var(--on-accent)}
   <button class="frow" id="edPrioRow"><span>Приоритетная</span><span class="sw" id="edPrio"></span></button>
   <div class="hint">Приоритетные стоят выше остальных и выделены крупнее. Остальные выстраиваются по времени.</div>
   <button class="frow" id="edToStore"><span>В хранилище</span><b>›</b></button>
+  <button class="frow" id="edToHz"><span>В Горизонт</span><b>›</b></button>
   <button class="frow" id="edCopy"><span>Копировать на другие дни</span><b>›</b></button>
   <div class="spent" id="edSpent" hidden><span>Потрачено</span><b id="edSpentVal"></b></div>
 
@@ -1521,6 +1522,7 @@ function openCard(id, prefill = "") {
   $("edNote").value = x?.note || "";
   $("edDel").hidden = !x;
   $("edToStore").hidden = !x;
+  $("edToHz").hidden = !x;
   $("edCopy").hidden = !x;
   const spent = x ? spentOn(x.id) : 0;
   $("edSpent").hidden = !spent; $("edSpentVal").textContent = spent ? dur(spent) : "";
@@ -1645,6 +1647,21 @@ function saveCard() {
 }
 $("edSave").onclick = saveCard;
 $("edDel").onclick = () => { tasks = tasks.filter(k => k.id !== editId); save(); closeAll(); render(); toast("Задача удалена"); };
+// перенос в Горизонт: дело появляется в hz_items на свой день и час, из Быстродела уходит (копии не остаётся)
+$("edToHz").onclick = async () => {
+  const x = tasks.find(k => k.id === editId);
+  if (!x) return;
+  const title = $("edTitle").value.trim();
+  if (!title) return;
+  if (typeof sb === "undefined" || !sb || typeof user === "undefined" || !user || !navigator.onLine) { toast("Нужны сеть и вход, чтобы перенести в Горизонт"); return; }
+  const d = isBucket(draft.date) ? TODAY : draft.date;
+  let to = "";
+  if (draft.time) { to = draft.timeTo; if (!to) { const [h, m] = draft.time.split(":").map(Number); const t = Math.min(23 * 60 + 59, h * 60 + m + 60); to = pad(Math.floor(t / 60)) + ":" + pad(t % 60); } }
+  const row = { id: "h" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4), user_id: user.id, title, kind: "task", date: d, date_to: "", all_day: !draft.time, time: draft.time || "", time_to: to, note: $("edNote").value.trim(), done: false, repeat: "", repeat_until: "", sphere: "", project: "", deleted: false, updated_at: new Date().toISOString() };
+  const { error } = await sb.from("hz_items").insert(row);
+  if (error) { toast("Не удалось перенести: " + error.message); return; }
+  tasks = tasks.filter(k => k.id !== editId); save(); closeAll(); render(); toast("Перенесено в Горизонт");
+};
 $("edToStore").onclick = () => {
   const x = tasks.find(k => k.id === editId);
   if (!x) return;
