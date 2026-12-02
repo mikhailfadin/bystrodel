@@ -442,6 +442,16 @@ const TEMPLATES={
   off:[["09:00","10:00","Пробуждение"]]};
 // свои дела агентом: #add=ГГГГ-ММ-ДД|ЧЧ:ММ|ЧЧ:ММ|Название;... (без времени — на весь день)
 function hashId(str){let h=5381;for(const c of str)h=(h*33^c.charCodeAt(0))>>>0;return"a"+h.toString(36)}
+// агент снимает СВОИ слоты шаблона с дня: #remove=ГГГГ-ММ-ДД:шаблон,... (только id t<шаблон><дата><n>, дела Майка не трогает)
+function removeTemplates(spec){
+  const gone=[];
+  for(const part of (spec||"").split(",")){
+    const[d,t]=part.split(":"),tp=TEMPLATES[t];if(!tp||!/^\d{4}-\d\d-\d\d$/.test(d))continue;
+    tp.forEach((_,i)=>{const x=items.find(k=>k.id===`t${t}${d.replace(/-/g,"")}${i}`);if(x&&!x.deleted){x.deleted=true;touch(x);gone.push(x)}});
+  }
+  history.replaceState(null,"",location.pathname+location.search);render();
+  toast(gone.length?`Убрано из календаря: ${gone.length}`:"Убирать нечего",gone.length?()=>{gone.forEach(x=>{x.deleted=false;touch(x)});render()}:null);
+}
 function applyTemplates(spec,addSpec){
   const made=[];
   for(const part of (addSpec||"").split(";")){
@@ -465,7 +475,7 @@ function applyTemplates(spec,addSpec){
   toast(made.length?`Поставлено в календарь: ${made.length}`:"Это уже стоит в календаре",made.length?()=>{made.forEach(x=>{x.deleted=true;touch(x)});render()}:null);
 }
 async function initCloud(){
-  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"));if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
+  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.get("remove"))removeTemplates(HP.get("remove"));if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"));if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
   loadLocal();render();
   if(!window.supabase){setSync("error");return}
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -473,7 +483,7 @@ async function initCloud(){
   if(!user){
     $("stage").insertAdjacentHTML("beforeend",`<div class="empty" id="noauth"><div><b>Нужно войти</b><br><br>Горизонт использует тот же вход, что и Быстродел.<br><br><a href="../">Открыть Быстродел и войти</a></div></div>`);
     sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)location.reload()});return}
-  if(await pullAll()){seedRitual();if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"))}await push();render();
+  if(await pullAll()){seedRitual();if(HP.get("remove"))removeTemplates(HP.get("remove"));if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"))}await push();render();
   sb.channel("hz-live").on("postgres_changes",{event:"*",schema:"public",table:"hz_items",filter:`user_id=eq.${user.id}`},()=>pullAll()).on("postgres_changes",{event:"*",schema:"public",table:"task_days",filter:`user_id=eq.${user.id}`},()=>pullAll()).subscribe();
   window.addEventListener("online",()=>{push();pullAll()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pullAll()}});
