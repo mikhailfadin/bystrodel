@@ -1163,6 +1163,10 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   document.body.appendChild(d);
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
+// автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
+const HZ_V="7";
+async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){push();setTimeout(()=>location.reload(),300)}}catch{}}
+if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
 </script>
 </body>
