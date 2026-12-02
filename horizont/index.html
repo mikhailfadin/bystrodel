@@ -440,9 +440,17 @@ const TEMPLATES={
   sport:[["07:00","08:00","Пробуждение"],["08:00","09:00","Утренние практики и зарядка"],["09:00","11:00","Тренировка"],["11:00","11:30","Дорога домой"],...WORK3],
   walk:[["07:00","08:00","Пробуждение"],["08:00","09:00","Утренние практики и зарядка"],["09:00","11:00","Выход из дома и прогулка"],...WORK3],
   off:[["09:00","10:00","Пробуждение"]]};
-function applyTemplates(spec){
+// свои дела агентом: #add=ГГГГ-ММ-ДД|ЧЧ:ММ|ЧЧ:ММ|Название;... (без времени — на весь день)
+function hashId(str){let h=5381;for(const c of str)h=(h*33^c.charCodeAt(0))>>>0;return"a"+h.toString(36)}
+function applyTemplates(spec,addSpec){
   const made=[];
-  for(const part of spec.split(",")){
+  for(const part of (addSpec||"").split(";")){
+    const[d,s,e,...t]=part.split("|"),title=t.join("|").trim();if(!title||!/^\d{4}-\d\d-\d\d$/.test(d||""))continue;
+    const id=hashId(part.trim());let x=items.find(k=>k.id===id);if(x&&!x.deleted)continue;
+    if(x)Object.assign(x,{deleted:false,done:false,failed:false});else{x=newItem({title,date:d,allDay:!s,time:s||"",timeTo:e||(s?hm(Math.min(23*60+59,mins(s)+60)):"")});x.id=id;items.push(x)}
+    touch(x);made.push(x);
+  }
+  for(const part of (spec||"").split(",")){
     const[d,t]=part.split(":"),tp=TEMPLATES[t];if(!tp||!/^\d{4}-\d\d-\d\d$/.test(d))continue;
     const rp=(projects.find(p=>p.ritual)||{}).id||"";
     tp.forEach(([s,e,title,r],i)=>{const id=`t${t}${d.replace(/-/g,"")}${i}`;let x=items.find(k=>k.id===id);
@@ -452,12 +460,12 @@ function applyTemplates(spec){
       touch(x);made.push(x)});
   }
   history.replaceState(null,"",location.pathname+location.search);
-  const first=spec.split(",").map(p=>p.split(":")[0]).sort()[0];if(first){cur=first;if(!isGrid())mode="week"}
+  const first=[...(spec||"").split(",").map(p=>p.split(":")[0]),...(addSpec||"").split(";").map(p=>p.split("|")[0])].filter(Boolean).sort()[0];if(first){cur=first;if(!isGrid())mode="week"}
   render();
-  toast(made.length?`Расписание поставлено: ${made.length} слотов`:"Эти слоты уже стоят",made.length?()=>{made.forEach(x=>{x.deleted=true;touch(x)});render()}:null);
+  toast(made.length?`Поставлено в календарь: ${made.length}`:"Это уже стоит в календаре",made.length?()=>{made.forEach(x=>{x.deleted=true;touch(x)});render()}:null);
 }
 async function initCloud(){
-  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.get("apply"))applyTemplates(HP.get("apply"));if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
+  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"));if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
   loadLocal();render();
   if(!window.supabase){setSync("error");return}
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -465,7 +473,7 @@ async function initCloud(){
   if(!user){
     $("stage").insertAdjacentHTML("beforeend",`<div class="empty" id="noauth"><div><b>Нужно войти</b><br><br>Горизонт использует тот же вход, что и Быстродел.<br><br><a href="../">Открыть Быстродел и войти</a></div></div>`);
     sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)location.reload()});return}
-  if(await pullAll()){seedRitual();if(HP.get("apply"))applyTemplates(HP.get("apply"))}await push();render();
+  if(await pullAll()){seedRitual();if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"))}await push();render();
   sb.channel("hz-live").on("postgres_changes",{event:"*",schema:"public",table:"hz_items",filter:`user_id=eq.${user.id}`},()=>pullAll()).on("postgres_changes",{event:"*",schema:"public",table:"task_days",filter:`user_id=eq.${user.id}`},()=>pullAll()).subscribe();
   window.addEventListener("online",()=>{push();pullAll()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pullAll()}});
