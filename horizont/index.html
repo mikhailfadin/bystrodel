@@ -388,9 +388,9 @@ const dotOf=o=>ritOf(o.it)&&o.failed?RIT_RED:o.done&&ritOf(o.it)?RIT_GREEN:color
 function loadLocal(){try{items=JSON.parse(lsGet("hz-items-v1","[]"));days=JSON.parse(lsGet("hz-days-v1","{}"));const d=JSON.parse(lsGet("hz-dirty-v1","{}"));dirtyI=new Set(d.i||[]);dirtyD=new Set(d.d||[]);projDirty=!!d.p;const p=JSON.parse(lsGet("hz-projects-v1","null"));if(p)projects=p}catch{}if(!projects.length)seedProjects()}
 function persist(){if(DEMO)return;lsSet("hz-items-v1",JSON.stringify(items));lsSet("hz-days-v1",JSON.stringify(days));lsSet("hz-projects-v1",JSON.stringify(projects));lsSet("hz-dirty-v1",JSON.stringify({i:[...dirtyI],d:[...dirtyD],p:projDirty}))}
 const fromRow=r=>({id:r.id,title:r.title,date:r.date,dateTo:r.date_to||"",allDay:!!r.all_day,time:r.time||"",timeTo:r.time_to||"",note:r.note||"",done:!!r.done,doneAt:r.done_at,failed:!!r.failed,repeat:r.repeat||"",repeatUntil:r.repeat_until||"",project:r.project||"",deleted:!!r.deleted,updatedAt:r.updated_at});
-const toRow=x=>({id:x.id,user_id:user.id,title:x.title,kind:"task",date:x.date,date_to:x.dateTo||"",all_day:!!x.allDay,time:x.time||"",time_to:x.timeTo||"",note:x.note||"",done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,repeat:x.repeat||"",repeat_until:x.repeatUntil||"",sphere:"",project:x.project||"",deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
+const toRow=x=>(x.updatedAt||(x.updatedAt=nowIso()),{id:x.id,user_id:user.id,title:x.title,kind:"task",date:x.date,date_to:x.dateTo||"",all_day:!!x.allDay,time:x.time||"",time_to:x.timeTo||"",note:x.note||"",done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,repeat:x.repeat||"",repeat_until:x.repeatUntil||"",sphere:"",project:x.project||"",deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
 const dayFromRow=r=>({id:r.id,taskId:r.task_id,day:r.day,done:!!r.done,doneAt:r.done_at,failed:!!r.failed,skipped:!!r.skipped,deleted:!!r.deleted,updatedAt:r.updated_at});
-const dayToRow=x=>({id:x.id,user_id:user.id,task_id:x.taskId,day:x.day,done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,skipped:!!x.skipped,deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
+const dayToRow=x=>(x.updatedAt||(x.updatedAt=nowIso()),{id:x.id,user_id:user.id,task_id:x.taskId,day:x.day,done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,skipped:!!x.skipped,deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
 function touch(it){it.updatedAt=nowIso();dirtyI.add(it.id);persist();schedulePush()}
 function setDay(itemId,day,patch){const key=itemId+":"+day;days[key]={id:key,taskId:itemId,day,done:false,doneAt:null,failed:false,skipped:false,deleted:false,...days[key],...patch,updatedAt:nowIso()};dirtyD.add(key);persist();schedulePush()}
 function saveProjects(){projDirty=true;persist();schedulePush()}
@@ -401,8 +401,9 @@ async function push(){
   const ii=[...dirtyI],dd=[...dirtyD];if(!ii.length&&!dd.length&&!projDirty){setSync("ok");return}
   pushing=true;setSync("syncing");
   try{
-    if(ii.length){const rows=items.filter(x=>ii.includes(x.id)).map(toRow);const{error}=await sb.from("hz_items").upsert(rows,{onConflict:"id"});if(error)throw error;ii.forEach(i=>dirtyI.delete(i))}
-    if(dd.length){const rows=dd.map(k=>days[k]).filter(Boolean).map(dayToRow);const{error}=await sb.from("task_days").upsert(rows,{onConflict:"id"});if(error)throw error;dd.forEach(i=>dirtyD.delete(i))}
+    // снимаем «грязную» метку, только если за время отправки дело не поменяли ещё раз — иначе новая правка терялась
+    if(ii.length){const rows=items.filter(x=>ii.includes(x.id)).map(toRow);const{error}=await sb.from("hz_items").upsert(rows,{onConflict:"id"});if(error)throw error;rows.forEach(r=>{const x=items.find(k=>k.id===r.id);if(!x||x.updatedAt===r.updated_at)dirtyI.delete(r.id)})}
+    if(dd.length){const rows=dd.map(k=>days[k]).filter(Boolean).map(dayToRow);const{error}=await sb.from("task_days").upsert(rows,{onConflict:"id"});if(error)throw error;rows.forEach(r=>{const x=days[r.id];if(!x||x.updatedAt===r.updated_at)dirtyD.delete(r.id)})}
     if(projDirty){const{error}=await sb.from("horizont_lists").upsert({user_id:user.id,projects,updated_at:nowIso()},{onConflict:"user_id"});if(error)throw error;projDirty=false}
     persist();setSync("ok");
   }catch(e){console.warn("горизонт: отправка",e);setSync("error")}
@@ -418,8 +419,9 @@ async function pullAll(){
         if(error)throw error;
         for(const r of data){
           const x=conv(r);
-          if(store==="i"){if(dirtyI.has(x.id))continue;const i=items.findIndex(k=>k.id===x.id);if(i<0)items.push(x);else if(JSON.stringify(items[i])!==JSON.stringify(x))items[i]=x;else continue;changed=true}
-          else{if(dirtyD.has(x.id))continue;if(JSON.stringify(days[x.id])!==JSON.stringify(x)){days[x.id]=x;changed=true}}
+          const older=(a,b)=>a&&b&&Date.parse(a)<Date.parse(b); // строка с сервера старше нашей — пропускаем
+          if(store==="i"){if(dirtyI.has(x.id))continue;const i=items.findIndex(k=>k.id===x.id);if(i>=0&&older(x.updatedAt,items[i].updatedAt))continue;if(i<0)items.push(x);else if(JSON.stringify(items[i])!==JSON.stringify(x))items[i]=x;else continue;changed=true}
+          else{if(dirtyD.has(x.id)||(days[x.id]&&older(x.updatedAt,days[x.id].updatedAt)))continue;if(JSON.stringify(days[x.id])!==JSON.stringify(x)){days[x.id]=x;changed=true}}
         }
         if(data.length<1000)break;
       }
@@ -802,7 +804,7 @@ function bindWeek(){
       e.stopPropagation();
       if(e.target.closest("[data-cb]")){holdCb(o,e,()=>toggleDone(o));return}
       const resize=e.target.classList.contains("rs"),touch=e.pointerType&&e.pointerType!=="mouse";
-      const y0=e.clientY,x0=e.clientX,s0=mins(o.time),e0=mins(o.timeTo||o.time);
+      const y0=e.clientY,x0=e.clientX,s0=mins(o.time),e0=(m=>m===23*60+59?H1*60:m)(mins(o.timeTo||o.time)); // 23:59 = конец дня, иначе «Сон» съезжал на 22:31
       let moved=false,s=s0,en=e0,d=o.d,armed=!touch,dead=false,hold=null;
       if(touch)hold=setTimeout(()=>{armed=true;DL.v=true;navigator.vibrate&&navigator.vibrate(12);el.classList.add("ghost");try{el.setPointerCapture(e.pointerId)}catch{}},420);
       else el.setPointerCapture(e.pointerId);
