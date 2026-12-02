@@ -310,6 +310,14 @@ a{color:inherit;text-decoration:none}
 .lrow.rit-fail .cb{background:#B5544C!important;border-color:#B5544C!important;color:#fff!important}
 .cb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .allday .cols{cursor:pointer}
+.fillb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px}
+.fl-wk{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}.fl-wk b{font-size:16px}
+.fl-wk button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);font-size:16px}
+.fl-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.fl-row .dd{width:62px;flex:none;font-size:13px;color:var(--dim)}.fl-row .dd b{display:block;color:var(--text);font-size:15px}
+.fl-row .chips{margin:0;gap:5px;flex:1}.fl-row .chips button{padding:6px 9px;font-size:13px}
+.fl-row small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px}
+.fl-pre{display:flex;gap:7px;margin-bottom:6px;flex-wrap:wrap}
 .pm-rit{font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px;color:var(--mute);border:1px solid var(--line);flex:none}
 .pm-rit.on{color:#fff;background:#34A853;border-color:#34A853}
 </style>
@@ -452,7 +460,29 @@ function removeTemplates(spec){
   history.replaceState(null,"",location.pathname+location.search);render();
   toast(gone.length?`Убрано из календаря: ${gone.length}`:"Убирать нечего",gone.length?()=>{gone.forEach(x=>{x.deleted=false;touch(x)});render()}:null);
 }
-function applyTemplates(spec,addSpec){
+const TPL_NAMES=[["sport","Спорт"],["walk","Ходьба"],["off","Выходной"]],TPL_WEEK=["sport","walk","sport","walk","sport","off","off"];
+const tplStands=(t,d)=>TEMPLATES[t].some((_,i)=>{const x=items.find(k=>k.id===`t${t}${d.replace(/-/g,"")}${i}`);return x&&!x.deleted});
+function openFill(){
+  const L=$("layer");let ws=wkStart(isGrid()?weekDays()[0]:cur),pick={};
+  const reset=()=>{pick={};for(let i=0;i<7;i++){const d=add(ws,i),had=TPL_NAMES.find(([t])=>tplStands(t,d));pick[d]=had?"":TPL_WEEK[i]}};reset();
+  const draw=()=>{const a=P(ws),b=P(add(ws,6));
+    L.innerHTML=`<div class="scrim" id="fscr"><div class="sheet"><div class="sh-h"><b>Заполнить неделю</b><button class="x" data-close="1">×</button></div>
+     <div class="fl-wk"><button data-wk="-1">‹</button><b>${a.getDate()} ${MG[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MG[b.getMonth()].slice(0,3)}</b><button data-wk="1">›</button></div>
+     <div class="fl-pre chips"><button data-pre="std">Будни как обычно</button><button data-pre="none">Ничего не ставить</button></div>
+     ${[...Array(7)].map((_,i)=>{const d=add(ws,i),p=P(d),had=TPL_NAMES.filter(([t])=>tplStands(t,d)).map(x=>x[1].toLowerCase());
+       return`<div class="fl-row"><div class="dd"><b>${p.getDate()}</b>${WD[i]}</div><div><div class="chips">${TPL_NAMES.map(([t,n])=>`<button data-d="${d}" data-t="${t}" class="${pick[d]===t?"on":""}">${n}</button>`).join("")}<button data-d="${d}" data-t="" class="${pick[d]?"":"on"}">—</button></div>${had.length?`<small>уже стоит: ${had.join(", ")}</small>`:""}</div></div>`}).join("")}
+     <div class="actions" style="margin-top:14px"><button class="save" id="fl-ok">Поставить</button></div></div></div>`};
+  const close=()=>{L.onclick=null;L.innerHTML="";render()};
+  L.onclick=e=>{if(!$("fscr"))return;const t=e.target;
+    if(t.id==="fscr"||t.closest("[data-close]")){close();return}
+    const b=t.closest("button");if(!b)return;const d=b.dataset;
+    if(d.wk){ws=add(ws,7*d.wk);reset();draw();return}
+    if(d.pre){for(let i=0;i<7;i++)pick[add(ws,i)]=d.pre==="std"?TPL_WEEK[i]:"";draw();return}
+    if(d.d){pick[d.d]=d.t;draw();return}
+    if(b.id==="fl-ok"){const spec=Object.entries(pick).filter(([,t])=>t).map(([d,t])=>`${d}:${t}`).join(",");L.onclick=null;L.innerHTML="";if(!spec){render();return}applyTemplates(spec,"",true)}};
+  draw();
+}
+function applyTemplates(spec,addSpec,fromApp){
   const made=[];
   for(const part of (addSpec||"").split(";")){
     const[d,s,e,...t]=part.split("|"),title=t.join("|").trim();if(!title||!/^\d{4}-\d\d-\d\d$/.test(d||""))continue;
@@ -469,13 +499,13 @@ function applyTemplates(spec,addSpec){
       if(r&&rp&&!x.project)x.project=rp;
       touch(x);made.push(x)});
   }
-  history.replaceState(null,"",location.pathname+location.search);
+  if(!fromApp)history.replaceState(null,"",location.pathname+location.search);
   const first=[...(spec||"").split(",").map(p=>p.split(":")[0]),...(addSpec||"").split(";").map(p=>p.split("|")[0])].filter(Boolean).sort()[0];if(first){cur=first;if(!isGrid())mode="week"}
   render();
   toast(made.length?`Поставлено в календарь: ${made.length}`:"Это уже стоит в календаре",made.length?()=>{made.forEach(x=>{x.deleted=true;touch(x)});render()}:null);
 }
 async function initCloud(){
-  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.get("remove"))removeTemplates(HP.get("remove"));if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"));if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
+  if(DEMO){seedProjects();seedDemo();setSync("demo");render();if(HP.has("prj"))openProjects();if(HP.has("fill"))openFill();if(HP.get("remove"))removeTemplates(HP.get("remove"));if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"));if(HP.has("sw"))setTimeout(()=>$("appSw").click(),50);if(HP.has("menu"))setTimeout(()=>$("viewBtn").click(),50);if(HP.get("open")){const o=Object.values(occMap).find(x=>x.title===HP.get("open"));openSheet(o);if(HP.get("pop")){document.querySelector(`[data-row="${HP.get("pop")}"]`).click()}}return}
   loadLocal();render();
   if(!window.supabase){setSync("error");return}
   sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -912,7 +942,7 @@ function listView(){
   const a=cur,b=add(cur,listDays-1),all=occs(a,b);occMap={};all.forEach(o=>occMap[o.key]=o);
   const byDay={};all.forEach(o=>{const d=o.d<a?a:o.d;(byDay[d]=byDay[d]||[]).push(o)});
   const n=new Date(),nowM=n.getHours()*60+n.getMinutes();
-  let h=`<div class="ls" id="ls">`,any=false;
+  let h=`<div class="ls" id="ls"><button class="fillb" id="fillLs">▦ Заполнить неделю шаблонами</button>`,any=false;
   for(let d=a;d<=b;d=add(d,1)){
     const l=(byDay[d]||[]).sort((x,y)=>(isBar(x)?-1:0)-(isBar(y)?-1:0)||(isBar(x)?0:x.time.localeCompare(y.time)));
     if(!l.length&&d!==TODAY)continue;any=true;
@@ -933,6 +963,7 @@ function listView(){
     const nw=e.target.closest("[data-new]");if(nw){openSheet({it:null,d:nw.dataset.new,d2:nw.dataset.new,title:"",allDay:true});return}
     const r=e.target.closest("[data-key]");if(!r)return;const o=occMap[r.dataset.key];
     if(e.target.closest("[data-cb]"))toggleDone(o);else openSheet(o)};
+  $("fillLs").onclick=e=>{e.stopPropagation();openFill()};
   $("lmore").onclick=e=>{e.stopPropagation();const top=$("ls").scrollTop;listDays+=30;render();$("ls").scrollTop=top};
 }
 
@@ -1089,11 +1120,12 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest("#appmenu,#appS
 function setMode(m){mode=m;$("vmenu")?.remove();render()}
 $("viewBtn").onclick=e=>{e.stopPropagation();if($("vmenu")){$("vmenu").remove();return}
   const m=document.createElement("div");m.className="vmenu";m.id="vmenu";
-  const draw=()=>{m.innerHTML=VIEWS.map(([k,l,h])=>`<button data-v="${k}" class="${mode===k?"on":""}">${l}<kbd>${h}</kbd></button>`).join("")+`<hr><button class="opt" data-o="we"><span class="ck">${showWe?"✓":""}</span>Показывать выходные</button><button class="opt" data-o="done"><span class="ck">${showDone?"✓":""}</span>Показывать выполненные</button>`};
+  const draw=()=>{m.innerHTML=VIEWS.map(([k,l,h])=>`<button data-v="${k}" class="${mode===k?"on":""}">${l}<kbd>${h}</kbd></button>`).join("")+`<hr><button class="opt" data-o="fill">▦ Заполнить неделю шаблонами…</button><hr><button class="opt" data-o="we"><span class="ck">${showWe?"✓":""}</span>Показывать выходные</button><button class="opt" data-o="done"><span class="ck">${showDone?"✓":""}</span>Показывать выполненные</button>`};
   draw();document.body.appendChild(m);
   const r=$("viewBtn").getBoundingClientRect();m.style.top=r.bottom+6+"px";m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left))+"px";
   m.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;
     if(b.dataset.v)return setMode(b.dataset.v);
+    if(b.dataset.o==="fill"){m.remove();openFill();return}
     if(b.dataset.o==="we"){showWe=!showWe;lsSet("hz-we",showWe?"1":"0")}else{showDone=!showDone;lsSet("hz-done",showDone?"1":"0")}
     draw();render()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#vmenu,#viewBtn"))$("vmenu")?.remove()});
