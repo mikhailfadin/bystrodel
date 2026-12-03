@@ -1131,7 +1131,7 @@ $("prev").onclick=()=>{cur=step(-1);render()};$("next").onclick=()=>{cur=step(1)
 function step(k){const d=P(cur);if(mode==="stats"){if(statsPer==="week")return add(cur,7*k);if(statsPer==="year"){d.setFullYear(d.getFullYear()+k);return iso(d)}d.setDate(1);d.setMonth(d.getMonth()+k);return iso(d)}if(mode==="list")return add(cur,30*k);if(mode==="day")return add(cur,k);if(mode==="3days")return add(cur,3*k);if(mode==="week")return add(cur,7*k);if(mode==="month"){d.setDate(1);d.setMonth(d.getMonth()+k);return iso(d)}d.setFullYear(d.getFullYear()+k);return iso(d)}
 $("appSw").onclick=e=>{e.stopPropagation();if($("appmenu")){$("appmenu").remove();$("appSw").classList.remove("on");return}
   const m=document.createElement("div");m.className="appmenu";m.id="appmenu";
-  m.innerHTML=`<a href="../"><b>⚡</b>Быстродел</a><a class="cur" href="#" onclick="return false"><b>◎</b>Горизонт<span>✓</span></a>`;
+  m.innerHTML=`<a href="../"><b>⚡</b>Быстродел</a><a class="cur" href="#" onclick="return false"><b>◎</b>Горизонт<span>✓</span></a><a href="../kompas/"><b>✦</b>Компас</a>`;
   document.body.appendChild(m);const r=$("appSw").getBoundingClientRect();m.style.top=r.bottom+6+"px";m.style.left=Math.max(6,r.left)+"px";$("appSw").classList.add("on")};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#appmenu,#appSw")){$("appmenu")?.remove();$("appSw").classList.remove("on")}});
 function setMode(m){mode=m;$("vmenu")?.remove();render()}
@@ -1164,7 +1164,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
-const HZ_V="7";
+const HZ_V="8";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();

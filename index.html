@@ -12,7 +12,7 @@
 <script>try{var t=localStorage.getItem("takt-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 // автообновление: iPhone держит старую страницу в кэше — сверяем версию и открываем свежую
-var APP_V = "55";
+var APP_V = "56";
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d.v || d.v === APP_V) return;
@@ -1344,10 +1344,11 @@ function progress(list) {
 }
 
 function render() {
-  const nav = [["Входящие", "day", INBOX], null, ["Сегодня", "day", TODAY], ["Завтра", "day", addDays(TODAY, 1)], ["Неделя", "week", TODAY], ["Горизонт", "horizont", "hz"], null, ["Хранилище", "quick", "quick"], null, ["Когда-нибудь", "day", SOMEDAY], ["Архив", "day", ARCHIVE]];
+  const nav = [["Входящие", "day", INBOX], null, ["Сегодня", "day", TODAY], ["Завтра", "day", addDays(TODAY, 1)], ["Неделя", "week", TODAY], ["Горизонт", "horizont", "hz"], ["Компас", "kompas", "kp"], null, ["Хранилище", "quick", "quick"], null, ["Когда-нибудь", "day", SOMEDAY], ["Архив", "day", ARCHIVE]];
   $("nav").innerHTML = nav.map(it => {
     if (!it) return '<div class="sep"></div>';
     const [l, m, d] = it;
+    if (m === "kompas") return `<a class="hzlink kplink" href="kompas/" title="Компас — цели, видение, хотелки"><span>${l}</span><span class="n"></span></a>`;
     if (m === "horizont") return `<a class="hzlink" href="horizont/" title="Горизонт — перетащи сюда задачу, чтобы отправить её в Горизонт"><span>${l}</span><span class="n"></span></a>`;
     const on = view.mode === m && (m === "week" || view.date === d);
     const n = m === "quick" ? (typeof quickCount === "function" ? quickCount() : "") : m === "day" && d !== ARCHIVE ? active(d).length : "";
@@ -1512,6 +1513,7 @@ $("period").addEventListener("click", e => {
     <button class="opt" data-mode="day" data-date="${addDays(TODAY, 1)}">Завтра <span class="k">${parse(addDays(TODAY, 1)).getDate()}</span></button>
     <button class="opt" data-mode="week" data-date="${TODAY}">Неделя</button>
     <a class="opt" href="horizont/" style="display:flex;text-decoration:none;color:inherit">Горизонт</a>
+    <a class="opt" href="kompas/" style="display:flex;text-decoration:none;color:inherit">Компас</a>
     <div class="pk" id="menuCal"></div>`;
   m.hidden = false;
   picker($("menuCal"), { selected: () => view.mode === "day" ? view.date : null, marks: () => new Set(tasks.filter(x => !x.done).map(x => x.date)), onPick: d => go("day", d) });
@@ -1663,7 +1665,7 @@ $("appSw").onclick = e => {
   e.stopPropagation();
   if ($("appMenu")) { $("appMenu").remove(); return; }
   const m = document.createElement("div"); m.className = "app-menu"; m.id = "appMenu";
-  m.innerHTML = `<a class="cur" href="#" onclick="return false"><b>⚡</b>Быстродел<span>✓</span></a><a href="horizont/"><b>◎</b>Горизонт</a>`;
+  m.innerHTML = `<a class="cur" href="#" onclick="return false"><b>⚡</b>Быстродел<span>✓</span></a><a href="horizont/"><b>◎</b>Горизонт</a><a href="kompas/"><b>✦</b>Компас</a>`;
   document.body.appendChild(m);
   const r = $("appSw").getBoundingClientRect(); m.style.top = r.bottom + 6 + "px"; m.style.left = Math.max(6, r.left) + "px";
 };
@@ -1762,7 +1764,7 @@ document.addEventListener("dragend", () => { clearDrop(); document.querySelector
 document.addEventListener("dragover", e => {
   if (!dragId) return;
   if (e.target.closest("#fbar")) { e.preventDefault(); clearDrop(); $("fbar").classList.add("drop-target"); return; }
-  if (e.target.closest(".nav a.hzlink")) { e.preventDefault(); clearDrop(); e.target.closest(".nav a.hzlink").classList.add("drop-target"); return; }
+  if (e.target.closest(".nav a.hzlink:not(.kplink)")) { e.preventDefault(); clearDrop(); e.target.closest(".nav a.hzlink").classList.add("drop-target"); return; }
   const bucket = e.target.closest('.nav button[data-mode="day"]');
   if (bucket) {
     const x = tasks.find(k => k.id === dragId);
@@ -1783,7 +1785,7 @@ document.addEventListener("drop", e => {
   if (!dragId) return;
   const x = tasks.find(k => k.id === dragId);
   if (e.target.closest("#fbar")) { e.preventDefault(); clearDrop(); focusStartTask(x); return; }
-  if (e.target.closest(".nav a.hzlink")) { e.preventDefault(); clearDrop(); sendToHz(x, { title: x.title, note: x.note, date: x.date, time: x.time, timeTo: x.timeTo }); return; }
+  if (e.target.closest(".nav a.hzlink:not(.kplink)")) { e.preventDefault(); clearDrop(); sendToHz(x, { title: x.title, note: x.note, date: x.date, time: x.time, timeTo: x.timeTo }); return; }
   const bucket = e.target.closest('.nav button[data-mode="day"]');
   if (bucket) {
     e.preventDefault();
