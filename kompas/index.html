@@ -31,8 +31,8 @@ svg{flex:none}
 .tabs button{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:18px;font-size:14px;font-weight:600;color:var(--dim)}
 .tabs button.on{background:var(--bg);color:var(--ink)}
 .sp{flex:1}
-.yr{display:flex;align-items:center;gap:2px;font-size:18px;font-weight:700}
-.yr button{width:30px;height:30px;border-radius:50%;color:var(--dim)}
+.yr{display:flex;gap:3px;background:var(--card);padding:4px;border-radius:22px}
+.yr button{padding:7px 14px;border-radius:18px;font-size:15px;font-weight:700;color:var(--dim)}.yr button.on{background:var(--ink);color:var(--onink)}
 .btn{height:46px;padding:0 22px;border-radius:23px;background:var(--ink);color:var(--onink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .btn.ghost{background:var(--card);color:var(--ink)}.btn.green{background:var(--green);color:#fff}.btn.sm{height:38px;padding:0 16px;font-size:14px}
 .rb{width:42px;height:42px;border-radius:50%;background:var(--card);display:inline-flex;align-items:center;justify-content:center}
@@ -80,7 +80,9 @@ svg{flex:none}
 .tag{font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;background:var(--bg);white-space:nowrap}
 .empty{background:var(--card);border-radius:28px;padding:34px;text-align:center;color:var(--dim);font-weight:500;line-height:1.5}
 /* хотелки */
-.wl{max-width:720px}
+.wl{max-width:1400px}.wl .wtiles,.wl .wadd{max-width:720px}.wcols{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:28px;align-items:start}.wdone{position:sticky;top:16px}
+.foldall{display:inline-flex;align-items:center;gap:4px;margin-left:auto;text-decoration:none}.fold .chev{display:inline-flex;margin-left:6px;opacity:.55;vertical-align:middle}
+.hist{margin-top:8px;font-size:13px;color:var(--dim)}.hist summary{cursor:pointer;font-weight:600;list-style:none}.hist summary::-webkit-details-marker{display:none}.hrow{display:flex;align-items:center;gap:10px;padding:2px 0;max-width:260px}.hrow b{flex:1;color:var(--ink)}.hrow .x{color:var(--mute);width:26px;height:26px;border-radius:50%}
 .wish{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:26px;min-height:56px;padding:8px 10px 8px 12px;margin-bottom:8px}
 .wish.pin{box-shadow:inset 0 0 0 2px #F2B52C}.wish .x.pn{color:#E8A400}.wish .x.on{opacity:1}
 .thm{width:42px;height:42px;border-radius:50%;background:var(--card);display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
@@ -132,7 +134,10 @@ svg{flex:none}
 /* телефон */
 @media(max-width:860px){
  .app{padding:calc(10px + env(safe-area-inset-top)) 14px 120px}
- .top .tabs,.top .yr,.top .newb{display:none}
+ .top .tabs,.top .newb{display:none}
+ .yr button{padding:6px 10px;font-size:14px}
+ .top{gap:8px}.thm,.yr{flex:none}.brand{white-space:nowrap}
+ @media(max-width:440px){.brand i{display:none}.brand b{font-size:22px}}
  .brand .lg{width:48px;height:48px}.brand b{font-size:24px}
  .h1{font-size:30px}
  .cols{display:block;padding-top:30px}.col{display:contents}
@@ -147,7 +152,7 @@ svg{flex:none}
  .fab{color:var(--onink);display:flex;position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;background:var(--ink);align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(27,27,42,.3);z-index:55}
  .trow{flex-wrap:wrap;gap:12px;padding:16px;border-radius:26px}
  .tname{width:auto;flex:1}.tname b{font-size:17px}.tval{width:auto}.tval b{font-size:28px}
- .trow .tb{flex:1 1 100%!important}.trow .tbtn{flex:1 1 100%}.trow .tbtn form{width:100%}.trow .tbtn input{flex:1;width:auto!important}
+ .trow .tb{flex:1 1 100%!important}.trow .tbtn{flex:1 1 100%;min-width:0}.trow .tbtn form{width:100%;min-width:0}.trow .tbtn input{flex:1;width:auto!important;min-width:0}.trow .tbtn .btn{flex:none}
  .trow .tname{min-width:0}
  .tic{width:40px;height:40px}
  .bar{height:28px}
@@ -158,6 +163,8 @@ svg{flex:none}
  .srow{grid-template-columns:96px 1fr 40px;font-size:13px}
  .drawer{top:auto;left:0;width:100%;max-height:92vh;border-radius:28px 28px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
  .wish .x{opacity:1}
+ .wcols{grid-template-columns:1fr;gap:6px}.wdone{position:static;margin-top:14px}
+ .trow .hist{flex:1 1 100%}
  .toast{bottom:170px}
 }
 </style>
@@ -207,7 +214,7 @@ const nowIso=()=>new Date().toISOString();
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let rows=ls("kp-rows-v1",{}),dirty=new Set(ls("kp-dirty-v1",[])),sb=null,user=null,pushing=false,pushT=null,syncSt="",ready=Object.keys(rows).length>0;
-const UI0={year:2027,open:{},tab:"goals",dark:matchMedia("(prefers-color-scheme: dark)").matches};
+const UI0={year:new Date().getFullYear(),open:{},shut:{},tab:"goals",dark:matchMedia("(prefers-color-scheme: dark)").matches};
 let D={...UI0,...ls("kp-ui-v1",{}),spheres:[],goals:[],wishes:[],scores:{}};
 function setRow(id,kind,data){rows[id]={kind,data,deleted:false,updated_at:nowIso()};dirty.add(id)}
 function fromRows(){const L=k=>Object.entries(rows).filter(([,r])=>r.kind===k&&!r.deleted).map(([,r])=>JSON.parse(JSON.stringify(r.data)));
@@ -216,7 +223,7 @@ function fromRows(){const L=k=>Object.entries(rows).filter(([,r])=>r.kind===k&&!
  D.scores={};L("score").forEach(x=>D.scores[x.ym]=x.v)}
 function toRows(){const o={};D.spheres.forEach((x,i)=>o["s:"+x.id]=["sphere",{...x,pos:i}]);D.goals.forEach(x=>o["g:"+x.id]=["goal",x]);
  D.wishes.forEach((x,i)=>o["w:"+x.id]=["wish",{...x,pos:i}]);Object.entries(D.scores).forEach(([ym,v])=>o["c:"+ym]=["score",{ym,v}]);return o}
-function persist(){lsSet("kp-rows-v1",rows);lsSet("kp-dirty-v1",[...dirty]);lsSet("kp-ui-v1",{year:D.year,open:D.open,tab:D.tab,dark:D.dark})}
+function persist(){lsSet("kp-rows-v1",rows);lsSet("kp-dirty-v1",[...dirty]);lsSet("kp-ui-v1",{year:D.year,open:D.open,shut:D.shut,tab:D.tab,dark:D.dark})}
 function save(){const o=toRows();
  for(const[id,[kind,data]]of Object.entries(o)){const r=rows[id];if(!r||r.deleted||JSON.stringify(r.data)!==JSON.stringify(data))setRow(id,kind,JSON.parse(JSON.stringify(data)))}
  for(const[id,r]of Object.entries(rows))if(!r.deleted&&r.kind!=="meta"&&!o[id]){rows[id]={...r,deleted:true,updated_at:nowIso()};dirty.add(id)}
@@ -256,12 +263,16 @@ async function initCloud(){
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pull()}});
  setInterval(()=>{push();pull()},60e3)}
 // шаг цели → входящие Быстродела (таблица tasks, как перенос из Горизонта)
-async function stepToBd(g,st){
- if(!sb||!user||!navigator.onLine){toast("Нужны сеть и вход, чтобы отправить в Быстродел");return}
- const row={id:Math.random().toString(36).slice(2,10),title:st.t,date:"inbox",time:"",time_to:"",prio:false,done:false,done_at:null,pos:0,carry:0,note:"Компас: "+g.title,failed:false,deleted:false,updated_at:nowIso(),user_id:user.id};
- const{error}=await sb.from("tasks").insert(row);if(error){toast("Не удалось отправить: "+error.message);return}
- st.bd=true;save();render();toast("Шаг во входящих Быстродела")}
+// шаг цели → входящие Горизонта (таблица hz_items); из Горизонта Майк сам переносит в Быстродел
+const HZ_PROJ={biz:"Бизнес",health:"Здоровье",family:"Семья и отношения",growth:"Развитие",bright:"Яркая жизнь"};
+async function stepToHz(g,st){
+ if(!sb||!user||!navigator.onLine){toast("Нужны сеть и вход, чтобы перенести в Горизонт");return}
+ const row={id:"h"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),user_id:user.id,title:st.t,kind:"task",date:"inbox",date_to:"",all_day:true,time:"",time_to:"",note:"Компас: "+g.title,done:false,done_at:null,failed:false,repeat:"",repeat_until:"",sphere:"",project:HZ_PROJ[g.sid]||"",deleted:false,updated_at:nowIso()};
+ const{error}=await sb.from("hz_items").insert(row);if(error){toast("Не удалось перенести: "+error.message);return}
+ st.hz=true;save();render();toast("Шаг во входящих Горизонта")}
 fromRows();
+const YEARS=()=>{const y=new Date().getFullYear();return[y,y+1]};
+if(!YEARS().includes(D.year))D.year=YEARS()[0];
 const sph=id=>D.spheres.find(s=>s.id===id)||{name:"Без сферы",pal:0,icon:"dot",id};
 const P=s=>PAL[s.pal%PAL.length];
 const SF=p=>D.dark?`color-mix(in srgb, ${p.br} 46%, #15161D)`:p.soft, IK=p=>D.dark?p.soft:p.ink;
@@ -281,9 +292,9 @@ function render(){
  const tab=D.tab;
  const TABS=[["goals","target","Цели"],["tracker","track","Трекер"],["wishes","star","Хотелки"],["stats","chart","Аналитика"]];
  let h=`<div class="top"><button class="brand" data-a="menu">${LOGO}<span><b>Компас</b><br><i>цели и видение ▾</i></span></button>
- <div class="tabs">${TABS.map(([k,i,t])=>`<button class="${tab===k&&!ui.doneView?"on":""}" data-a="tab" data-v="${k}">${ic(i,17)}${t}</button>`).join("")}<button class="${ui.doneView?"on":""}" data-a="doneview">${ic("trophy",17)}Выполненные</button></div><div class="sp"></div>
+ <div class="tabs">${TABS.map(([k,i,t])=>`<button class="${tab===k&&!ui.doneView?"on":""}" data-a="tab" data-v="${k}">${ic(i,17)}${t}</button>`).join("")}<button class="${ui.doneView?"on":""}" data-a="doneview">${ic("trophy",17)}Выполненные цели</button></div><div class="sp"></div>
  <button class="thm" data-a="theme" title="Тема">${ic(D.dark?"sun":"moon",19)}</button>
- <div class="yr"><button data-a="year" data-v="-1">${ic("back",16)}</button>${D.year}<button data-a="year" data-v="1">${ic("fwd",16)}</button></div>
+ <div class="yr">${YEARS().map(y=>`<button class="${D.year===y?"on":""}" data-a="year" data-v="${y}">${y}</button>`).join("")}</div>
  <button class="btn newb" data-a="new">${ic("plus",18,"currentColor",2.4)}Новая цель</button>
  ${ui.menu?menuHtml():""}</div>`;
  h+=ui.noauth?`<div class="noauth"><b style="font-size:20px">Нужно войти</b><br><br>Компас использует тот же вход, что Быстродел и Горизонт.<br><a class="btn" href="../">Открыть Быстродел и войти</a></div>`:!ready?`<div class="noauth" style="color:var(--dim)">Загружаю из облака…</div>`:ui.doneView?doneHtml():tab==="goals"?goalsHtml():tab==="tracker"?trackerHtml():tab==="wishes"?wishesHtml():statsHtml();
@@ -302,21 +313,24 @@ function menuHtml(){return `<div class="menu" style="left:0;top:58px"><a href=".
 function counts(list){const a=list.map(status);return{all:list.length,done:a.filter(x=>x==="done").length,go:a.filter(x=>x==="go").length,new:a.filter(x=>x==="new").length,pause:a.filter(x=>x==="pause").length}}
 function goalsHtml(){
  const yg=yearGoals(),c=counts(yg);
- let h=`<div class="h1row"><span class="h1">Цели${mobile()?" "+D.year:""}</span><span class="sub">${c.done} выполнено · ${c.go} в процессе · ${c.new} поставлено${c.pause?` · ${c.pause} отложено`:""}</span>${c.done&&mobile()?`<button class="link" data-a="doneview">Выполненные →</button>`:""}</div>`;
- const fold=s=>{const p=P(s),gs=yg.filter(g=>g.sid===s.id),act=gs.filter(g=>!g.paused),dn=act.filter(g=>g.done).length,open=!mobile()||D.open[s.id];
+ let h=`<div class="h1row"><span class="h1">Цели${mobile()?" "+D.year:""}</span><span class="sub">${c.done} выполнено · ${c.go} в процессе · ${c.new} поставлено${c.pause?` · ${c.pause} отложено`:""}</span>${c.done&&mobile()?`<button class="link" data-a="doneview">Выполненные цели →</button>`:""}${D.spheres.length?`<button class="link foldall" data-a="foldall">${ic(allOpen()?"up":"down",15)}${allOpen()?"Свернуть все":"Развернуть все"}</button>`:""}</div>`;
+ const fold=s=>{const p=P(s),gs=yg.filter(g=>g.sid===s.id),act=gs.filter(g=>!g.paused),dn=act.filter(g=>g.done).length,open=mobile()?!!D.open[s.id]:!D.shut[s.id];
   gs.sort((a,b)=>(a.done-b.done)||(a.paused-b.paused)||String(a.due).localeCompare(String(b.due)));
   return `<div class="fold ${open?"open":""}" style="background:${SF(p)}"><span class="tab" style="background:${SF(p)};color:${IK(p)}">${ic(s.icon,13,IK(p),2.2)}${gs.length} ${plural(gs.length,"цель","цели","целей")}</span>
-  <div class="fh" data-a="fold" data-v="${s.id}"><h2>${esc(s.name)}</h2><span class="cnt">${dn}/${act.length}<small>${mobile()?(open?"⌃":"⌄"):"готово"}</small></span>${mobile()?"":`<button class="rb" style="width:30px;height:30px;background:var(--glass)" data-a="edsph" data-v="${s.id}">${ic("more",16)}</button>`}</div>
+  <div class="fh" data-a="fold" data-v="${s.id}"><h2>${esc(s.name)}</h2><span class="cnt">${dn}/${act.length}<small>${mobile()?(open?"⌃":"⌄"):"готово"}</small>${mobile()?"":`<span class="chev">${ic(open?"up":"down",16)}</span>`}</span>${mobile()?"":`<button class="rb" style="width:30px;height:30px;background:var(--glass)" data-a="edsph" data-v="${s.id}">${ic("more",16)}</button>`}</div>
   ${open?`<div class="body">${gs.map(rib).join("")}${ui.addIn===s.id?`<form class="inl" data-f="quick" data-v="${s.id}"><input name="t" placeholder="Новая цель в «${esc(s.name)}»" data-focus><button class="btn sm">Добавить</button></form>`:`<button class="add" data-a="quick" data-v="${s.id}">${ic("plus",14,"#717590",2.4)}Добавить цель</button>`}${mobile()?`<button class="add" style="margin-top:6px;border:0;background:none" data-a="edsph" data-v="${s.id}">Настроить сферу</button>`:""}</div>`:""}</div>`};
  const S=D.spheres;
  if(mobile())h+=`<div class="cols">${S.map(fold).join("")}<button class="addsp" data-a="newsph">${ic("plus",16,"#717590",2.4)}Добавить сферу</button></div>`;
- else{const cols=[[],[],[]],hgt=[0,0,0];S.forEach(s=>{const n=yearGoals().filter(g=>g.sid===s.id).length;const i=hgt.indexOf(Math.min(...hgt));cols[i].push(s);hgt[i]+=n+2.2});
+ else{const cols=[[],[],[]],hgt=[0,0,0];S.forEach(s=>{const n=D.shut[s.id]?-1.2:yearGoals().filter(g=>g.sid===s.id).length;const i=hgt.indexOf(Math.min(...hgt));cols[i].push(s);hgt[i]+=n+2.2});
   const last=hgt.indexOf(Math.min(...hgt));
   h+=`<div class="cols">${cols.map((cl,i)=>`<div class="col">${cl.map(fold).join("")}${i===last?`<button class="addsp" data-a="newsph">${ic("plus",16,"#717590",2.4)}Добавить сферу</button>`:""}</div>`).join("")}</div>`}
  return h;
 }
 function rib(g){const st=status(g),dn=st==="done",pz=st==="pause",sd=g.steps.length?`${g.steps.filter(s=>s.done).length}/${g.steps.length} шагов`:"";
  return `<div class="rib ${dn?"done":""} ${pz?"pause":""}" data-a="open" data-v="${g.id}"><span class="cbx ${dn?"on":""}" data-a="toggle" data-v="${g.id}">${dn?ic("check",16,"#fff",2.8):""}</span><span class="t"><b>${esc(g.title)}</b>${mobile()?`<small>${[pz?"отложено":dn?"выполнено":g.due?"до "+dueLbl(g):"",sd].filter(Boolean).join(" · ")}</small>`:""}</span>${g.tracker?ic("star",15,"fill",1.6):""}${mobile()?"":`<span class="due">${pz?"пауза":dn?"":dueLbl(g)}</span>`}</div>`}
+const opOf=(n,h)=>h.op||(n.type==='sum'?'add':'set');
+function replay(n){let now=+n.start||0;n.hist.forEach(h=>{now=opOf(n,h)==='set'?+h.v:+(now+(+h.v)).toFixed(4)});n.now=now}
+const allOpen=()=>D.spheres.length>0&&D.spheres.every(x=>mobile()?D.open[x.id]:!D.shut[x.id]);
 function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c}
 function planOf(g){const n=g.num,st=new Date(g.created||D.year+"-01-01"),en=new Date(g.due||D.year+"-12-31"),t=today();const f=Math.max(0,Math.min(1,(t-st)/(en-st||1)));return n.start+(n.goal-n.start)*f}
 function monthsLeft(g){const t=today(),en=new Date(g.due||D.year+"-12-31");return Math.max(1,(en.getFullYear()-t.getFullYear())*12+en.getMonth()-t.getMonth()+(en.getDate()>=t.getDate()?0:0))}
@@ -330,7 +344,8 @@ function trackerHtml(){
   <div class="tval"><b>${fmt(n.now)}</b><span>/ ${fmt(n.goal)} ${esc(n.unit)}</span></div>
   <div class="tb" style="flex:1;min-width:0"><div class="bar"><i style="width:${pc}%;background:${p.br}"></i><em style="left:${plp}%"></em><span>${pc}%</span></div>
   <div class="tags"><span class="tag">${n.done||pc>=100?"цель достигнута":"осталось "+fmt(rem)+" "+esc(n.unit)}</span>${pc<100?`<span class="tag">${n.goal<n.start?"−":"+"}${fmt(+pace.toFixed(2))} ${esc(n.unit)} в мес</span><span class="tag" style="color:${ok?"var(--green)":"var(--red)"}">${ok?"в графике":"отстаю"}</span>`:""}<span class="tag" style="background:none;color:var(--mute)">до ${dueLbl(g)}</span></div></div>
-  <div class="tbtn" style="display:flex;gap:6px"><form data-f="enter" data-v="${g.id}" style="display:flex;gap:6px"><input name="v" type="number" step="any" inputmode="decimal" placeholder="${n.type==="sum"?"+ сумма":"новое"}" style="width:110px;border-radius:23px;height:46px"><button class="btn" style="padding:0 18px">${n.type==="sum"?"+ Доход":"Внести"}</button></form></div></div>`}).join("");
+  <div class="tbtn" style="display:flex;gap:6px"><form data-f="enter" data-v="${g.id}" style="display:flex;gap:6px"><input name="v" type="text" inputmode="decimal" autocomplete="off" placeholder="${n.type==="sum"?"сумма":"значение"}" style="width:120px;border-radius:23px;height:46px"><button class="btn" name="op" value="plus" style="padding:0 18px">${n.type==="sum"?"+ Доход":"Внести"}</button><button class="btn ghost minus" name="op" value="minus" title="Вычесть из текущего" style="padding:0 16px;background:var(--bg)">−</button></form></div>
+  ${n.hist.length?`<details class="hist" ${ui.hist===g.id?"open":""} data-h="${g.id}"><summary>История · ${n.hist.length}</summary>${n.hist.map((h,i)=>({h,i})).reverse().slice(0,12).map(({h,i})=>`<div class="hrow"><span>${h.d.slice(8,10)}.${h.d.slice(5,7)}</span><b>${opOf(n,h)==="set"?"= "+fmt(h.v):(h.v<0?"− "+fmt(-h.v):"+ "+fmt(h.v))}</b><button class="x" data-a="hdel" data-v="${g.id}" data-n="${i}" title="Удалить запись">${ic("x",14)}</button></div>`).join("")}</details>`:""}</div>`}).join("");
  h+=`<div class="sub" style="text-align:center;margin-top:8px">Чтобы добавить, открой цель с цифрой и включи «В трекере».</div>`;
  return h;
 }
@@ -338,10 +353,11 @@ function wishesHtml(){
  const ws=D.wishes,d=ws.filter(w=>w.done).length,pn=ws.filter(w=>w.pin&&!w.done).length;
  const ord=[...ws.filter(w=>!w.done&&w.pin),...ws.filter(w=>!w.done&&!w.pin),...ws.filter(w=>w.done)];
  const row=w=>`<div class="wish ${w.done?"done":""} ${w.pin&&!w.done?"pin":""}"><span class="cbx ${w.done?"on":""}" data-a="wtoggle" data-v="${w.id}">${w.done?ic("check",16,"#fff",2.8):""}</span><span class="t">${esc(w.t)}</span>${w.done?"":`<button class="x ${w.pin?"on pn":""}" data-a="wpin" data-v="${w.id}" title="${w.pin?"Открепить":"Закрепить"}">${ic("pin",17,"currentColor",w.pin?2.4:1.9)}</button>`}<button class="x" data-a="wdel" data-v="${w.id}" title="Удалить">${ic("x",16)}</button></div>`;
+ const act=ord.filter(w=>!w.done),dn=ord.filter(w=>w.done);
  return `<div class="wl"><div class="h1row"><span class="h1">Хотелки</span></div>
- <div class="wtiles"><div class="tile" style="background:#9AA6FF"><b>${ws.length}</b><span>всего</span></div><div class="tile" style="background:#5FD893"><b>${d}<small style="font-size:16px;font-weight:700;opacity:.6"> из ${ws.length}</small></b><span>сбылось${ws.length?" · "+Math.round(d/ws.length*100)+"%":""}</span></div><div class="tile" style="background:#FFD54A"><b>${pn}</b><span>закреплено</span></div></div>
+ <div class="wtiles"><div class="tile" style="background:#9AA6FF"><b>${ws.length}</b><span>всего</span></div><div class="tile" style="background:#5FD893"><b>${d}<small style="font-size:16px;font-weight:700;opacity:.6"> из ${ws.length}</small></b><span>выполнено${ws.length?" · "+Math.round(d/ws.length*100)+"%":""}</span></div><div class="tile" style="background:#FFD54A"><b>${pn}</b><span>закреплено</span></div></div>
  <form class="wadd" data-f="wish"><input name="t" placeholder="Чего я хочу? Одной строкой…"><button class="btn" style="height:56px;border-radius:28px">${ic("plus",18,"currentColor",2.4)}</button></form>
- ${ord.map((w,i)=>(i&&w.done&&!ord[i-1].done?`<div class="dgroup">Сбылось · ${d}</div>`:"")+(i===pn&&pn&&!w.done?`<div style="height:10px"></div>`:"")+row(w)).join("")}
+ <div class="wcols"><div>${act.map((w,i)=>(i===pn&&pn?`<div style="height:10px"></div>`:"")+row(w)).join("")}</div>${dn.length?`<div class="wdone"><div class="dgroup" style="margin-top:0">Выполненные хотелки · ${dn.length}</div>${dn.map(row).join("")}</div>`:""}</div>
  ${ws.length?"":`<div class="empty">Запиши всё, чего хочешь: вещи, места, опыт. Без сроков и планов.</div>`}</div>`;
 }
 function radar(size){const S=D.spheres,n=S.length;if(n<3)return"";const c=size/2,r=size/2-46;const mk=ym=>D.scores[ym]||{};const t=today(),cur=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`,pd=new Date(t.getFullYear(),t.getMonth()-1,1),prev=`${pd.getFullYear()}-${String(pd.getMonth()+1).padStart(2,"0")}`;
@@ -366,7 +382,7 @@ function statsHtml(){
 function doneHtml(){
  const ds=D.goals.filter(g=>g.done).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
  const by={};ds.forEach(g=>{const k=(g.doneAt||"").slice(0,7)||"—";(by[k]=by[k]||[]).push(g)});
- let h=(mobile()?`<button class="link" data-a="doneback" style="margin-bottom:14px;display:inline-flex;align-items:center;gap:4px">${ic("back",15)}Назад</button>`:"")+`<div class="h1row"><span class="h1">Выполненные</span><span class="sub">всего ${ds.length} ${plural(ds.length,"цель","цели","целей")}</span></div>
+ let h=(mobile()?`<button class="link" data-a="doneback" style="margin-bottom:14px;display:inline-flex;align-items:center;gap:4px">${ic("back",15)}Назад</button>`:"")+`<div class="h1row"><span class="h1">Выполненные цели</span><span class="sub">всего ${ds.length} ${plural(ds.length,"цель","цели","целей")}</span></div>
  <div class="chips" style="margin:14px 0 4px">${D.spheres.map(s=>{const n=ds.filter(g=>g.sid===s.id).length;return n?`<button style="background:${SF(P(s))};color:${IK(P(s))}">${ic(s.icon,14,IK(P(s)),2.2)}${esc(s.name.split(" ")[0])} · ${n}</button>`:""}).join("")}</div>`;
  if(!ds.length)return h+`<div class="empty" style="margin-top:18px">Здесь соберутся закрытые цели — с датой и сферой.</div>`;
  Object.keys(by).forEach(k=>{const [y,m]=k.split("-");h+=`<div class="dgroup">${m?MNF[+m-1]+" "+y:"без даты"} · ${by[k].length}</div><div style="max-width:760px">${by[k].map(rib).join("")}</div>`});
@@ -385,7 +401,7 @@ function drawerHtml(){
  <div class="tgl" data-a="tracker">${ic("star",20,g.tracker?"fill":"#717590",1.8)}<span style="flex:1;font-weight:600">В трекере<div style="font-size:12px;color:var(--dim);font-weight:500">${fmt(n.now)} из ${fmt(n.goal)} ${esc(n.unit)} · ${npct(n)}%</div></span><span class="sw ${g.tracker?"on":""}"></span></div>`
  :`<button class="add" data-a="addnum">${ic("plus",14,"#717590",2.4)}Добавить цифру (выручка, кг, книги…)</button>`}
  <div class="lb">Шаги ${g.steps.length?`· ${g.steps.filter(x=>x.done).length} из ${g.steps.length}`:""}</div>
- ${g.steps.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="stoggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t">${esc(x.t)}</span>${x.done?"":x.bd?`<span class="bdok">в Быстроделе</span>`:`<button class="tobd" data-a="tobd" data-v="${x.id}" title="Отправить во входящие Быстродела">${ic("bolt",14)}В Быстродел</button>`}<button class="x" data-a="sdel" data-v="${x.id}">${ic("x",15)}</button></div>`).join("")}
+ ${g.steps.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="stoggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t">${esc(x.t)}</span>${x.done?"":(x.hz||x.bd)?`<span class="bdok">${x.hz?"в Горизонте":"в Быстроделе"}</span>`:`<button class="tobd" data-a="tohz" data-v="${x.id}" title="Перенести во входящие Горизонта">${ic("sunr",14)}Перенести в Горизонт</button>`}<button class="x" data-a="sdel" data-v="${x.id}">${ic("x",15)}</button></div>`).join("")}
  <form data-f="step" style="display:flex;gap:6px"><input name="t" placeholder="+ шаг" style="border-radius:22px"></form>
  <div class="foot"><button class="btn ${g.done?"ghost":"green"}" style="flex:1" data-a="toggle" data-v="${g.id}">${g.done?"Вернуть в работу":ic("check",18,"#fff",2.6)+"Цель выполнена"}</button><button class="btn ghost" style="background:var(--bg)" data-a="pause">${g.paused?"Вернуть":"Отложить"}</button></div>
  <button class="dang" data-a="gdel" style="align-self:center">${ui.confirmDel===g.id?"Точно удалить? Нажми ещё раз":"Удалить цель"}</button></div>`;
@@ -420,10 +436,11 @@ document.addEventListener("click",e=>{
  switch(a){
  case"tab":D.tab=v;ui.doneView=false;ui.menu=false;save();scrollTo(0,0);break;
  case"menu":ui.menu=!ui.menu;break;
- case"year":D.year+=+v;save();break;
+ case"year":D.year=+v;save();break;
  case"new":ui.form={sid:D.spheres[0]&&D.spheres[0].id,term:"y",tracker:false};ui.menu=false;break;
  case"close":ui.stale=false;ui.drawer=null;ui.form=null;ui.edSphere=null;ui.confirmDel=null;break;
- case"fold":if(mobile()){D.open[v]=!D.open[v];save()}break;
+ case"fold":if(mobile())D.open[v]=!D.open[v];else D.shut[v]=!D.shut[v];ui.addIn=null;save();break;
+ case"foldall":{const all=allOpen();D.spheres.forEach(x=>{if(mobile())D.open[x.id]=!all;else D.shut[x.id]=all});save();break}
  case"quick":ui.addIn=v;break;
  case"open":ui.drawer=v;break;
  case"toggle":{const x=G(v);x.done=!x.done;x.doneAt=x.done?iso(today()):null;if(x.done)x.paused=false;save();if(x.done)toast("Цель выполнена — ушла в статистику");break}
@@ -446,7 +463,8 @@ document.addEventListener("click",e=>{
  case"doneback":ui.doneView=false;break;
  case"theme":D.dark=!D.dark;save();applyTheme();break;
  case"wpin":{const w=D.wishes.find(x=>x.id===v);w.pin=!w.pin;save();break}
- case"tobd":{const st=g.steps.find(x=>x.id===v);if(st&&!st.bd)stepToBd(g,st);return}
+ case"hdel":{const x=G(v),i=+el.dataset.n;if(x&&x.num){x.num.hist.splice(i,1);replay(x.num);ui.hist=v;save();toast("Запись удалена")}break}
+ case"tohz":{const st=g.steps.find(x=>x.id===v);if(st&&!st.hz)stepToHz(g,st);return}
  case"edsph":{const s=sph(v);ui.edSphere={id:v,pal:s.pal};break}
  case"newsph":ui.edSphere={id:null,pal:D.spheres.length%PAL.length};break;
  case"spal":{const f=document.querySelector('[data-f="sphere"] [name="n"]');ui.edSphere.name=f&&f.value;ui.edSphere.pal=+v;render();const f2=document.querySelector('[data-f="sphere"] [name="n"]');if(f2&&ui.edSphere.name!=null)f2.value=ui.edSphere.name;return}
@@ -465,7 +483,7 @@ document.addEventListener("submit",e=>{
   if(mobile())D.open[ui.form.sid]=true;D.tab="goals";ui.form=null;save();toast("Цель добавлена")}
  if(k==="step"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){g.steps.push({id:uid(),t,done:false});save()}}
  if(k==="wish"){const t=(d.get("t")||"").trim();if(t){D.wishes.unshift({id:uid(),t,done:false});save()}}
- if(k==="enter"){const g=G(f.dataset.v),v=parseFloat(String(d.get("v")).replace(",","."));if(!isNaN(v)){const n=g.num;n.now=n.type==="sum"?+(n.now+v).toFixed(4):v;n.hist.push({d:iso(today()),v});if(npct(n)>=100&&!g.done)toast("Цифра достигнута — можно закрыть цель");save()}}
+ if(k==="enter"){const g=G(f.dataset.v),raw=String(d.get("v")||"").replace(/\s/g,"").replace("−","-").replace(",","."),v=parseFloat(raw),minus=e.submitter&&e.submitter.value==="minus";if(!isNaN(v)){const n=g.num;const h=minus?{d:iso(today()),v:-Math.abs(v),op:"add"}:(n.type==="sum"||raw.startsWith("-")||raw.startsWith("+"))?{d:iso(today()),v,op:"add"}:{d:iso(today()),v,op:"set"};n.hist.push(h);replay(n);if(npct(n)>=100&&!g.done)toast("Цифра достигнута — можно закрыть цель");save()}}
  if(k==="sphere"){const n=(d.get("n")||"").trim();if(!n){toast("Нужно название");return}
   if(ui.edSphere.id){const s=sph(ui.edSphere.id);s.name=n;s.pal=ui.edSphere.pal}else{const id=uid();D.spheres.push({id,name:n,icon:"dot",pal:ui.edSphere.pal});D.open[id]=true}
   ui.edSphere=null;save()}
@@ -479,10 +497,12 @@ document.addEventListener("change",e=>{
  else if(k.startsWith("n.")){const f=k.slice(2);g.num[f]=f==="unit"?el.value:parseFloat(el.value)||0}
  save();render();
 });
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.h){if(d.open)ui.hist=d.dataset.h;else if(ui.hist===d.dataset.h)ui.hist=null}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.drawer||ui.form||ui.edSphere)){ui.drawer=ui.form=ui.edSphere=null;render()}});
-document.addEventListener("click",e=>{if(ui.menu&&!e.target.closest(".menu,.brand")){ui.menu=false;render()}},true);
+document.addEventListener("click",e=>{let r=false;if(ui.menu&&!e.target.closest(".menu,.brand")){ui.menu=false;r=true}
+ if(ui.addIn&&!e.target.closest(".inl,[data-a=\"quick\"]")){ui.addIn=null;r=true}if(r)render()},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="2";
+const KP_V="3";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
