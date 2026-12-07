@@ -305,8 +305,10 @@ a{color:inherit;text-decoration:none}
 .rit-done .cb{background:#fff!important;border-color:#fff!important;color:#2E8B47!important}
 .lrow.rit-done .cb{background:#34A853!important;border-color:#34A853!important;color:#fff!important}
 .lrow.rit-done .tt{color:var(--text)}
-.rit-fail.ev,.rit-fail.adbar,.rit-fail.chip,.rit-fail.mbar{background:var(--c)!important;color:#fff!important}
-.rit-fail .tt{text-decoration:none!important}
+.rit-fail.ev,.rit-fail.adbar,.rit-fail.chip,.rit-fail.mbar{background:color-mix(in srgb,var(--c) 45%,var(--surface))!important;color:color-mix(in srgb,var(--text) 70%,transparent)!important}
+.rit-fail .tt{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:currentColor}
+.rit-fail .cb{opacity:.85}
+.pop .li.rit-fail span,.lrow.rit-fail .tt{text-decoration:line-through;color:var(--dim)}
 .rit-fail .cb{background:#fff!important;border-color:#fff!important;color:#B5544C!important}
 .lrow.rit-fail .cb{background:#B5544C!important;border-color:#B5544C!important;color:#fff!important}
 .cb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -450,8 +452,8 @@ function seedRitual(){ // один раз; id постоянный — не за
 /* ===== шаблоны расписаний: агент открывает ссылку #apply=ГГГГ-ММ-ДД:шаблон,... и дни заполняются обычными делами-слотами ===== */
 const WORK3=[["12:00","15:00","Рабочие задачи · заход 1","","Work"],["15:00","16:00","Перерыв","","Без проекта"],["16:00","19:00","Рабочие задачи · заход 2","","Work"],["19:00","20:00","Перерыв и планирование","x"],["20:00","22:00","Рабочие задачи · заход 3","","Work"],["22:00","22:30","Итоги дня + отчёт","r"],["22:30","23:59","Сон","","Без проекта"]]; // [с, до, название, r — ритуал / x — слот убран (07.12), проект]
 const TEMPLATES={
-  sport:[["07:00","08:00","Пробуждение","","Активность жизни"],["08:00","09:00","Утренние практики и зарядка","","Активность жизни"],["09:00","11:00","Тренировка","","Спорт"],["11:00","11:30","Дорога домой","","Без проекта"],...WORK3],
-  walk:[["07:00","08:00","Пробуждение","","Активность жизни"],["08:00","09:00","Утренние практики и зарядка","","Активность жизни"],["09:00","11:00","Выход из дома и прогулка","","Активность жизни"],...WORK3],
+  sport:[["08:00","09:00","Пробуждение","","Активность жизни"],["09:00","10:00","Утренние практики и зарядка","","Активность жизни"],["10:00","12:00","Тренировка","","Спорт"],["12:00","12:30","Дорога домой","","Без проекта"],...WORK3], // 07.12: утро на час позже, «Дорога домой» наезжает на заход 1 — так и надо
+  walk:[["08:00","09:00","Пробуждение","","Активность жизни"],["09:00","10:00","Утренние практики и зарядка","","Активность жизни"],["10:00","12:00","Выход из дома и прогулка","","Активность жизни"],...WORK3],
   off:[["09:00","10:00","Пробуждение","","Активность жизни"]]};
 const tplPrj=n=>n?(projects.find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).id||"":"";
 // свои дела агентом: #add=ГГГГ-ММ-ДД|ЧЧ:ММ|ЧЧ:ММ|Название;... (без времени — на весь день)
@@ -1174,7 +1176,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
-const HZ_V="11";
+const HZ_V="12";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
