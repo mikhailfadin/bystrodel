@@ -118,6 +118,7 @@ a{color:inherit;text-decoration:none}
 .ev small{display:block;font:400 10.5px var(--mono);opacity:.85;margin-top:1px}
 .ev.it-done{background:color-mix(in srgb,var(--c) 28%,var(--surface));color:var(--text)}
 .ev .rs{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize}
+.ev .rt{position:absolute;left:22px;right:0;top:0;height:7px;cursor:ns-resize}
 .ev .rs::after{content:"";position:absolute;left:50%;bottom:2px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:currentColor;opacity:0}
 .ev:hover .rs::after{opacity:.45}
 .ev.ghost{opacity:.8;box-shadow:var(--shadow);z-index:9}
@@ -369,15 +370,15 @@ const TODAY=iso(new Date());
 const mobile=()=>matchMedia("(max-width:760px)").matches;
 const uid=()=>"h"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const nowIso=()=>new Date().toISOString();
-const PALETTE=["#D50000","#E67C73","#F4511E","#F6BF26","#33B679","#0B8043","#039BE5","#3F51B5","#7986CB","#8E24AA","#D81B60","#616161","#9AA0A6"];
-const RIT_GREY="#9AA0A6",RIT_GREEN="#34A853",RIT_RED="#B5544C",RIT_ID="hzritmsila";
+const PALETTE=["#D50000","#E67C73","#F4511E","#F6BF26","#33B679","#0B8043","#039BE5","#3F51B5","#7986CB","#8E24AA","#D81B60","#616161","#9AA0A6","#E4E2DA"];
+const RIT_GREY="#E4E2DA",RIT_OLD="#9AA0A6",RIT_GREEN="#34A853",RIT_RED="#B5544C",RIT_ID="hzritmsila";
 const NOPROJ="#8A8F98";
 const DEF_PROJECTS=[["Бизнес","#3F51B5"],["Здоровье","#33B679"],["Семья и отношения","#E67C73"],["Развитие","#8E24AA"],["Яркая жизнь","#F4511E"],["Агенты","#039BE5"]];
 function fgFor(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return(0.299*r+0.587*g+0.114*b)/255>0.66?"#1D1729":"#FFFFFF"}
 
 /* ===== данные и синхронизация ===== */
 let items=[],days={},dirtyI=new Set(),dirtyD=new Set(),sb=null,user=null,pushing=false,pushT=null;
-let projects=[],projDirty=false;
+let projects=[],projDirty=false,lastPull=0;
 function seedProjects(){projects=DEF_PROJECTS.map(([name,color])=>({id:uid(),name,color}))}
 const projOf=it=>projects.find(p=>p.id===it.project||p.name===it.project);
 const colorOf=it=>(projOf(it)||{}).color||NOPROJ;
@@ -395,11 +396,11 @@ function touch(it){it.updatedAt=nowIso();dirtyI.add(it.id);persist();schedulePus
 function setDay(itemId,day,patch){const key=itemId+":"+day;days[key]={id:key,taskId:itemId,day,done:false,doneAt:null,failed:false,skipped:false,deleted:false,...days[key],...patch,updatedAt:nowIso()};dirtyD.add(key);persist();schedulePush()}
 function saveProjects(){projDirty=true;persist();schedulePush()}
 function setSync(s){const e=$("sync");e.className="sync"+(s==="error"?" err":"");e.textContent=({ok:"Синхронизировано",syncing:"Синхронизация…",error:"Не удалось синхронизировать",offline:"Нет сети",demo:"Демо"})[s]||""}
-function schedulePush(){clearTimeout(pushT);pushT=setTimeout(push,400)}
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
   if(DEMO||!sb||!user||pushing||!navigator.onLine){if(sb&&user&&!navigator.onLine)setSync("offline");return}
   const ii=[...dirtyI],dd=[...dirtyD];if(!ii.length&&!dd.length&&!projDirty){setSync("ok");return}
-  pushing=true;setSync("syncing");
+  pushing=true;
   try{
     // снимаем «грязную» метку, только если за время отправки дело не поменяли ещё раз — иначе новая правка терялась
     if(ii.length){const rows=items.filter(x=>ii.includes(x.id)).map(toRow);const{error}=await sb.from("hz_items").upsert(rows,{onConflict:"id"});if(error)throw error;rows.forEach(r=>{const x=items.find(k=>k.id===r.id);if(!x||x.updatedAt===r.updated_at)dirtyI.delete(r.id)})}
@@ -431,13 +432,14 @@ async function pullAll(){
       if(L&&Array.isArray(L.projects)&&L.projects.length&&L.projects[0].color){if(JSON.stringify(L.projects)!==JSON.stringify(projects)){projects=L.projects;changed=true}}
       else saveProjects(); // в облаке ещё нет проектов: отправляем стартовый набор
     }
-    persist();setSync(dirtyI.size||dirtyD.size||projDirty?"syncing":"ok");
+    persist();setSync("ok");lastPull=Date.now();
     if(changed&&!$("layer").innerHTML)render();
     return true;
   }catch(e){console.warn("горизонт: загрузка",e);setSync("error");return false}
 }
 function ritualizeItogi(){const rp=(projects.find(p=>p.ritual)||{}).id;if(!rp)return;items.forEach(x=>{if(!x.deleted&&!x.project&&/^итоги дня/i.test(x.title.trim())){x.project=rp;touch(x)}})}
 function seedRitual(){ // один раз; id постоянный — не задвоится на двух устройствах и не воскреснет после удаления
+  if(projects.some(p=>p.ritual&&p.color===RIT_OLD)){projects.forEach(p=>{if(p.ritual&&p.color===RIT_OLD)p.color=RIT_GREY});saveProjects()} // 07.12: ритуалы из серого в приглушённый белый
   if(items.some(x=>x.id===RIT_ID)){ritualizeItogi();return}
   let p=projects.find(p=>p.ritual)||projects.find(p=>p.name==="Ритуалы");
   if(!p){p={id:"ritual",name:"Ритуалы",color:RIT_GREY,ritual:true};projects.push(p);saveProjects()}else if(!p.ritual){p.ritual=true;saveProjects()}
@@ -531,10 +533,12 @@ async function initCloud(){
     $("stage").insertAdjacentHTML("beforeend",`<div class="empty" id="noauth"><div><b>Нужно войти</b><br><br>Горизонт использует тот же вход, что и Быстродел.<br><br><a href="../">Открыть Быстродел и войти</a></div></div>`);
     sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)location.reload()});return}
   if(await pullAll()){seedRitual();if(HP.get("remove"))removeTemplates(HP.get("remove"));if(HP.get("apply")||HP.get("add"))applyTemplates(HP.get("apply"),HP.get("add"))}await push();render();
-  sb.channel("hz-live").on("postgres_changes",{event:"*",schema:"public",table:"hz_items",filter:`user_id=eq.${user.id}`},()=>pullAll()).on("postgres_changes",{event:"*",schema:"public",table:"task_days",filter:`user_id=eq.${user.id}`},()=>pullAll()).subscribe();
-  window.addEventListener("online",()=>{push();pullAll()});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pullAll()}});
-  setInterval(()=>{push();pullAll()},60e3);
+  // 07.12: без живого канала и ежеминутного опроса — правки уходят сразу и тихо, чужие подтягиваются раз в 10 минут
+  const PULL_EVERY=10*60e3,maybePull=()=>{if(Date.now()-lastPull>=PULL_EVERY&&!$("layer").innerHTML&&!DL.v)pullAll()};
+  window.addEventListener("online",()=>{push();maybePull()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)push();else maybePull()});
+  window.addEventListener("pagehide",()=>push());
+  setInterval(maybePull,60e3);
 }
 function seedDemo(){
   projects.push({id:"ritual",name:"Ритуалы",color:RIT_GREY,ritual:true});
@@ -751,7 +755,7 @@ function layout(list){ // наложения как в Google: группа пе
 }
 function evHTML(o){
   const h=Math.max(18,(o.e-o.s)/60*HH-1);
-  return`<div class="ev ${doneCls(o.x)}" data-key="${esc(o.x.key)}" style="${cvars(o.x.it,o.x.done,o.x.failed)};top:calc(var(--hh)*${(o.s-H0*60)/60});height:max(18px,calc(var(--hh)*${(o.e-o.s)/60} - 1px));left:calc(${o.c/o.n*100}% + 1px);width:calc(${o.sp/o.n*100}% - 3px)">${cbHTML(o.x)}<span class="tt">${esc(o.x.title)}</span>${o.x.rep?'<span class="rep">↻</span>':""}${h>30?`<small>${o.x.time}–${o.x.timeTo}</small>`:""}<div class="rs"></div></div>`;
+  return`<div class="ev ${doneCls(o.x)}" data-key="${esc(o.x.key)}" style="${cvars(o.x.it,o.x.done,o.x.failed)};top:calc(var(--hh)*${(o.s-H0*60)/60});height:max(18px,calc(var(--hh)*${(o.e-o.s)/60} - 1px));left:calc(${o.c/o.n*100}% + 1px);width:calc(${o.sp/o.n*100}% - 3px)">${cbHTML(o.x)}<span class="tt">${esc(o.x.title)}</span>${o.x.rep?'<span class="rep">↻</span>':""}${h>30?`<small>${o.x.time}–${o.x.timeTo}</small>`:""}<div class="rt"></div><div class="rs"></div></div>`;
 }
 let occMap={};
 function weekView(fixHH){
@@ -803,7 +807,7 @@ function bindWeek(){
     el.addEventListener("pointerdown",e=>{
       e.stopPropagation();
       if(e.target.closest("[data-cb]")){holdCb(o,e,()=>toggleDone(o));return}
-      const resize=e.target.classList.contains("rs"),touch=e.pointerType&&e.pointerType!=="mouse";
+      const resize=e.target.classList.contains("rs"),resTop=e.target.classList.contains("rt"),touch=e.pointerType&&e.pointerType!=="mouse";
       const y0=e.clientY,x0=e.clientX,s0=mins(o.time),e0=(m=>m===23*60+59?H1*60:m)(mins(o.timeTo||o.time)); // 23:59 = конец дня, иначе «Сон» съезжал на 22:31
       let moved=false,s=s0,en=e0,d=o.d,armed=!touch,dead=false,hold=null;
       if(touch)hold=setTimeout(()=>{armed=true;DL.v=true;navigator.vibrate&&navigator.vibrate(12);el.classList.add("ghost");try{el.setPointerCapture(e.pointerId)}catch{}},420);
@@ -814,6 +818,7 @@ function bindWeek(){
         moved=moved||Math.abs(ev.clientY-y0)>4||Math.abs(ev.clientX-x0)>4;if(!moved)return;el.classList.add("ghost");
         const dm=snap((ev.clientY-y0)/HH*60);
         if(resize){en=Math.min(H1*60,Math.max(s0+15,e0+dm))}
+        else if(resTop){s=Math.max(H0*60,Math.min(e0-15,s0+dm))}
         else{s=Math.max(H0*60,Math.min(H1*60-(e0-s0),s0+dm));en=s+(e0-s0);const c=cols.find(c=>{const r=c.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<r.right});if(c&&c.dataset.day!==d){d=c.dataset.day;c.appendChild(el)}}
         el.style.top=(s-H0*60)/60*HH+"px";el.style.height=(en-s)/60*HH-1+"px";const sm=el.querySelector("small");if(sm)sm.textContent=`${hm(s)}–${hm(en)}`;
       };
@@ -1147,6 +1152,7 @@ $("viewBtn").onclick=e=>{e.stopPropagation();if($("vmenu")){$("vmenu").remove();
     draw();render()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#vmenu,#viewBtn"))$("vmenu")?.remove()});
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){const x=[...document.querySelectorAll("#layer [data-close]")].pop();if(x){e.preventDefault();x.click()}else if($("vmenu")){$("vmenu").remove()}return}
   if(e.metaKey||e.ctrlKey||e.altKey||$("layer").innerHTML||/input|textarea/i.test(e.target.tagName))return;
   const map={KeyD:"day",KeyX:"3days",KeyW:"week",KeyM:"month",KeyY:"year",KeyA:"list",KeyS:"stats"};
   if(map[e.code]){e.preventDefault();setMode(map[e.code])}
@@ -1164,7 +1170,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
-const HZ_V="8";
+const HZ_V="9";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
