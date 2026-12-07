@@ -383,9 +383,9 @@ function seedProjects(){projects=DEF_PROJECTS.map(([name,color])=>({id:uid(),nam
 const projOf=it=>projects.find(p=>p.id===it.project||p.name===it.project);
 const colorOf=it=>(projOf(it)||{}).color||NOPROJ;
 const ritOf=it=>!!(it&&(projOf(it)||{}).ritual);
-const cvars=(it,done,fail)=>{const r=ritOf(it),c=r&&fail?RIT_RED:r&&done?RIT_GREEN:colorOf(it);return`--c:${c};--fg:${fgFor(c)}`};
-const doneCls=o=>ritOf(o.it)&&o.failed?"rit-fail":o.done?(ritOf(o.it)?"it-done rit-done":"it-done"):"";
-const dotOf=o=>ritOf(o.it)&&o.failed?RIT_RED:o.done&&ritOf(o.it)?RIT_GREEN:colorOf(o.it);
+const cvars=(it,done,fail)=>{const r=ritOf(it),c=fail?RIT_RED:r&&done?RIT_GREEN:colorOf(it);return`--c:${c};--fg:${fgFor(c)}`};
+const doneCls=o=>o.failed?"rit-fail":o.done?(ritOf(o.it)?"it-done rit-done":"it-done"):"";
+const dotOf=o=>o.failed?RIT_RED:o.done&&ritOf(o.it)?RIT_GREEN:colorOf(o.it);
 function loadLocal(){try{items=JSON.parse(lsGet("hz-items-v1","[]"));days=JSON.parse(lsGet("hz-days-v1","{}"));const d=JSON.parse(lsGet("hz-dirty-v1","{}"));dirtyI=new Set(d.i||[]);dirtyD=new Set(d.d||[]);projDirty=!!d.p;const p=JSON.parse(lsGet("hz-projects-v1","null"));if(p)projects=p}catch{}if(!projects.length)seedProjects()}
 function persist(){if(DEMO)return;lsSet("hz-items-v1",JSON.stringify(items));lsSet("hz-days-v1",JSON.stringify(days));lsSet("hz-projects-v1",JSON.stringify(projects));lsSet("hz-dirty-v1",JSON.stringify({i:[...dirtyI],d:[...dirtyD],p:projDirty}))}
 const fromRow=r=>({id:r.id,title:r.title,date:r.date,dateTo:r.date_to||"",allDay:!!r.all_day,time:r.time||"",timeTo:r.time_to||"",note:r.note||"",done:!!r.done,doneAt:r.done_at,failed:!!r.failed,repeat:r.repeat||"",repeatUntil:r.repeat_until||"",project:r.project||"",deleted:!!r.deleted,updatedAt:r.updated_at});
@@ -603,10 +603,9 @@ function setFailed(o,v){
 let cbSkip=false; // удержание сработало — следующий click по квадратику не считается нажатием
 function failToggle(o){cbSkip=true;navigator.vibrate&&navigator.vibrate(15);const v=!o.failed,was=o.done;setFailed(o,v);toast(v?"Не выполнено":"Отметка снята",()=>{if(was)setDone(o,true);else setFailed(o,!v)})}
 function toggleDone(o){if(!o)return;if(cbSkip){cbSkip=false;return}
-  if(o.failed&&ritOf(o.it)){setFailed(o,false);toast("Отметка снята",()=>setFailed(o,true));return}
+  if(o.failed){setFailed(o,false);toast("Отметка снята",()=>setFailed(o,true));return}
   const v=!o.done;setDone(o,v);toast(v?"Сделано":"Отметка снята",()=>setDone(o,!v))}
 function holdCb(o,e,tap){ // для квадратика внутри дела на сетке: там нажатие обрабатывается на pointerdown
-  if(!ritOf(o.it)){tap();return}
   const x0=e.clientX,y0=e.clientY;let fired=false;const t=setTimeout(()=>{fired=true;off();failToggle(o);cbSkip=false},450);
   const off=()=>{clearTimeout(t);document.removeEventListener("pointerup",up,true);document.removeEventListener("pointermove",mv,true);document.removeEventListener("pointercancel",off,true)};
   const up=()=>{off();if(!fired)tap()};const mv=ev=>{if(Math.abs(ev.clientX-x0)>8||Math.abs(ev.clientY-y0)>8)off()};
@@ -615,14 +614,14 @@ function holdCb(o,e,tap){ // для квадратика внутри дела �
 // остальные виды отмечают по click: удержание ловим здесь, а click после него гасит toggleDone
 document.addEventListener("pointerdown",e=>{
   const cb=e.target.closest&&e.target.closest("[data-cb]");if(!cb)return;cbSkip=false;if(cb.closest(".ev"))return;
-  const k=cb.closest("[data-key]"),o=k&&occMap[k.dataset.key];if(!o||!ritOf(o.it))return;
+  const k=cb.closest("[data-key]"),o=k&&occMap[k.dataset.key];if(!o)return; // 07.12: «не выполнено» — у любых дел, не только у ритуалов
   const x0=e.clientX,y0=e.clientY,t=setTimeout(()=>{off();failToggle(o)},450);
   const off=()=>{clearTimeout(t);document.removeEventListener("pointerup",off,true);document.removeEventListener("pointermove",mv,true);document.removeEventListener("pointercancel",off,true)};
   const mv=ev=>{if(Math.abs(ev.clientX-x0)>8||Math.abs(ev.clientY-y0)>8)off()};
   document.addEventListener("pointerup",off,true);document.addEventListener("pointermove",mv,true);document.addEventListener("pointercancel",off,true);
 },true);
 document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("[data-cb]"))e.preventDefault()});
-const cbHTML=o=>`<span class="cb" data-cb="1">${ritOf(o.it)&&o.failed?"✕":o.done?"✓":""}</span>`;
+const cbHTML=o=>`<span class="cb" data-cb="1">${o.failed?"✕":o.done?"✓":""}</span>`;
 
 /* ===== состояние ===== */
 const VIEWS=[["day","День","D"],["3days","3 дня","X"],["week","Неделя","W"],["month","Месяц","M"],["year","Год","Y"],["list","Расписание","A"],["stats","Аналитика","S"]];
@@ -1175,7 +1174,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
-const HZ_V="10";
+const HZ_V="11";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
