@@ -392,6 +392,7 @@ const fromRow=r=>({id:r.id,title:r.title,date:r.date,dateTo:r.date_to||"",allDay
 const toRow=x=>(x.updatedAt||(x.updatedAt=nowIso()),{id:x.id,user_id:user.id,title:x.title,kind:"task",date:x.date,date_to:x.dateTo||"",all_day:!!x.allDay,time:x.time||"",time_to:x.timeTo||"",note:x.note||"",done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,repeat:x.repeat||"",repeat_until:x.repeatUntil||"",sphere:"",project:x.project||"",deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
 const dayFromRow=r=>({id:r.id,taskId:r.task_id,day:r.day,done:!!r.done,doneAt:r.done_at,failed:!!r.failed,skipped:!!r.skipped,deleted:!!r.deleted,updatedAt:r.updated_at});
 const dayToRow=x=>(x.updatedAt||(x.updatedAt=nowIso()),{id:x.id,user_id:user.id,task_id:x.taskId,day:x.day,done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,skipped:!!x.skipped,deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
+const markIt=it=>touch(it); // внутри перетаскивания имя touch занято
 function touch(it){it.updatedAt=nowIso();dirtyI.add(it.id);persist();schedulePush()}
 function setDay(itemId,day,patch){const key=itemId+":"+day;days[key]={id:key,taskId:itemId,day,done:false,doneAt:null,failed:false,skipped:false,deleted:false,...days[key],...patch,updatedAt:nowIso()};dirtyD.add(key);persist();schedulePush()}
 function saveProjects(){projDirty=true;persist();schedulePush()}
@@ -447,11 +448,12 @@ function seedRitual(){ // один раз; id постоянный — не за
   const n=newItem({title:"Развитие мужской силы",date:TODAY,allDay:true,repeat:"daily",project:p.id});n.id=RIT_ID;items.push(n);touch(n);
 }
 /* ===== шаблоны расписаний: агент открывает ссылку #apply=ГГГГ-ММ-ДД:шаблон,... и дни заполняются обычными делами-слотами ===== */
-const WORK3=[["12:00","15:00","Рабочие задачи · заход 1"],["15:00","16:00","Перерыв"],["16:00","19:00","Рабочие задачи · заход 2"],["19:00","20:00","Перерыв и планирование"],["20:00","22:00","Рабочие задачи · заход 3"],["22:00","22:30","Итоги дня + отчёт","r"],["22:30","23:59","Сон"]];
+const WORK3=[["12:00","15:00","Рабочие задачи · заход 1","","Work"],["15:00","16:00","Перерыв","","Без проекта"],["16:00","19:00","Рабочие задачи · заход 2","","Work"],["19:00","20:00","Перерыв и планирование","x"],["20:00","22:00","Рабочие задачи · заход 3","","Work"],["22:00","22:30","Итоги дня + отчёт","r"],["22:30","23:59","Сон","","Без проекта"]]; // [с, до, название, r — ритуал / x — слот убран (07.12), проект]
 const TEMPLATES={
-  sport:[["07:00","08:00","Пробуждение"],["08:00","09:00","Утренние практики и зарядка"],["09:00","11:00","Тренировка"],["11:00","11:30","Дорога домой"],...WORK3],
-  walk:[["07:00","08:00","Пробуждение"],["08:00","09:00","Утренние практики и зарядка"],["09:00","11:00","Выход из дома и прогулка"],...WORK3],
-  off:[["09:00","10:00","Пробуждение"]]};
+  sport:[["07:00","08:00","Пробуждение","","Активность жизни"],["08:00","09:00","Утренние практики и зарядка","","Активность жизни"],["09:00","11:00","Тренировка","","Спорт"],["11:00","11:30","Дорога домой","","Без проекта"],...WORK3],
+  walk:[["07:00","08:00","Пробуждение","","Активность жизни"],["08:00","09:00","Утренние практики и зарядка","","Активность жизни"],["09:00","11:00","Выход из дома и прогулка","","Активность жизни"],...WORK3],
+  off:[["09:00","10:00","Пробуждение","","Активность жизни"]]};
+const tplPrj=n=>n?(projects.find(p=>p.name.toLowerCase()===n.toLowerCase())||{}).id||"":"";
 // свои дела агентом: #add=ГГГГ-ММ-ДД|ЧЧ:ММ|ЧЧ:ММ|Название;... (без времени — на весь день)
 function hashId(str){let h=5381;for(const c of str)h=(h*33^c.charCodeAt(0))>>>0;return"a"+h.toString(36)}
 // агент снимает СВОИ слоты шаблона с дня: #remove=ГГГГ-ММ-ДД:шаблон,... (только id t<шаблон><дата><n>, дела Майка не трогает)
@@ -465,7 +467,7 @@ function removeTemplates(spec){
   toast(gone.length?`Убрано из календаря: ${gone.length}`:"Убирать нечего",gone.length?()=>{gone.forEach(x=>{x.deleted=false;touch(x)});render()}:null);
 }
 const TPL_NAMES=[["sport","Спорт"],["walk","Ходьба"],["off","Выходной"]],TPL_WEEK=["sport","walk","sport","walk","sport","off","off"];
-const tplStands=(t,d)=>TEMPLATES[t].some((_,i)=>{const x=items.find(k=>k.id===`t${t}${d.replace(/-/g,"")}${i}`);return x&&!x.deleted});
+const tplStands=(t,d)=>TEMPLATES[t].some((r,i)=>{if(r[3]==="x")return false;const x=items.find(k=>k.id===`t${t}${d.replace(/-/g,"")}${i}`);return x&&!x.deleted});
 // слот шаблона «нетронутый»: не отмечен и не менялся — такой можно убирать при замене шаблона
 const tplItem=(t,d,i)=>items.find(k=>k.id===`t${t}${d.replace(/-/g,"")}${i}`&&!k.deleted);
 const untouched=(x,t,i)=>{const[s0,e0,ti]=TEMPLATES[t][i];return!!x&&!x.done&&!x.failed&&x.title===ti&&x.time===s0&&x.timeTo===e0};
@@ -510,11 +512,11 @@ function applyTemplates(spec,addSpec,fromApp){
     if(t==="del"||TEMPLATES[t])dropTpl(d,t==="del"?"":t,gone); // другой шаблон на этом дне — снимаем его нетронутые слоты
     const tp=TEMPLATES[t];if(!tp)continue;
     const rp=(projects.find(p=>p.ritual)||{}).id||"";
-    tp.forEach(([s,e,title,r],i)=>{const id=`t${t}${d.replace(/-/g,"")}${i}`;let x=items.find(k=>k.id===id);
+    tp.forEach(([s,e,title,r,pn],i)=>{if(r==="x")return;const id=`t${t}${d.replace(/-/g,"")}${i}`;let x=items.find(k=>k.id===id);
       if(x&&!x.deleted)return;
       if(hasLike(d,s,title,id))return;
       if(x){Object.assign(x,{title,date:d,dateTo:"",allDay:false,time:s,timeTo:e,deleted:false,done:false,doneAt:null,failed:false})}else{x=newItem({title,date:d,time:s,timeTo:e});x.id=id;items.push(x)}
-      if(r&&rp&&!x.project)x.project=rp;
+      if(r&&rp&&!x.project)x.project=rp;else if(!x.project)x.project=tplPrj(pn);
       touch(x);made.push(x)});
   }
   if(!fromApp)history.replaceState(null,"",location.pathname+location.search);
@@ -809,7 +811,7 @@ function bindWeek(){
       if(e.target.closest("[data-cb]")){holdCb(o,e,()=>toggleDone(o));return}
       const resize=e.target.classList.contains("rs"),resTop=e.target.classList.contains("rt"),touch=e.pointerType&&e.pointerType!=="mouse";
       const y0=e.clientY,x0=e.clientX,s0=mins(o.time),e0=(m=>m===23*60+59?H1*60:m)(mins(o.timeTo||o.time)); // 23:59 = конец дня, иначе «Сон» съезжал на 22:31
-      let moved=false,s=s0,en=e0,d=o.d,armed=!touch,dead=false,hold=null;
+      let moved=false,s=s0,en=e0,d=o.d,armed=!touch,dead=false,hold=null,copy=e.altKey&&!resize&&!resTop;
       if(touch)hold=setTimeout(()=>{armed=true;DL.v=true;navigator.vibrate&&navigator.vibrate(12);el.classList.add("ghost");try{el.setPointerCapture(e.pointerId)}catch{}},420);
       else el.setPointerCapture(e.pointerId);
       const cols=[...document.querySelectorAll(".dc")];
@@ -824,9 +826,10 @@ function bindWeek(){
       };
       const end=()=>{clearTimeout(hold);DL.v=false;el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel)};
       const cancel=()=>{end();if(moved)render();else el.classList.remove("ghost")};
-      const up=()=>{end();
+      const up=ev=>{end();
         if(dead)return;
         if(!moved){el.classList.remove("ghost");openSheet(o);return}
+        if(copy||ev.altKey&&!resize&&!resTop){const n=newItem({...o.it,date:d,dateTo:"",allDay:false,time:hm(s),timeTo:hm(Math.min(en,H1*60-1)),repeat:"",repeatUntil:""});items.push(n);markIt(n);render();toast("Скопировано",()=>{n.deleted=true;markIt(n);render()});return}
         applyMove(o,d,hm(s),hm(Math.min(en,H1*60-1)));render()};
       el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",cancel);
     });
@@ -1035,8 +1038,8 @@ function relDay(d){if(d===INBOX)return"Входящие (без даты)";if(d=
 function openSheet(o){
   if(!o)return;
   const n=!o.it,it=o.it||{},L=$("layer");
-  let f={title:o.title||"",date:o.d,dateTo:(o.d2&&o.d2!==o.d)?o.d2:"",allDay:!!o.allDay,time:o.time||"10:00",timeTo:o.timeTo||"11:00",note:it.note||"",
-    repeat:it.repeat||"",repeatUntil:it.repeatUntil||"",project:it.project||lsGet("hz-last-prj",""),done:!!o.done};
+  let f={title:o.title||"",date:o.d,dateTo:(o.d2&&o.d2!==o.d)?o.d2:"",allDay:!!o.allDay,time:o.time||"10:00",timeTo:o.timeTo||"11:00",note:it.note||o.note||"",
+    repeat:it.repeat||"",repeatUntil:it.repeatUntil||"",project:it.project||o.project||lsGet("hz-last-prj",""),done:!!o.done};
   if(!n&&!o.rep){f.date=it.date;f.dateTo=it.dateTo||""}
   if(f.project&&!projects.find(p=>p.id===f.project))f.project="";
   let open="",newPrj=null;const snap0=JSON.stringify(f);
@@ -1069,7 +1072,7 @@ function openSheet(o){
      ${row("project","Проект",pr?esc(pr.name):"Без проекта",`<i style="background:${pr?pr.color:NOPROJ}"></i>`)}
      ${open==="project"?`<div class="ppop"><div class="chips">${projects.map(p=>`<button data-p="${p.id}" class="${f.project===p.id?"on":""}"><i style="background:${p.color}"></i>${esc(p.name)}</button>`).join("")}<button data-p="" class="${!f.project?"on":""}"><i style="background:${NOPROJ}"></i>Без проекта</button><button data-newp="1">+ Новый</button></div>
        ${newPrj?`<div class="pedit" style="background:var(--bg)"><input id="np-name" placeholder="Название проекта" value="${esc(newPrj.name)}"><div class="pal">${PALETTE.map(c=>`<button data-c="${c}" class="${c===newPrj.color?"on":""}" style="background:${c}"></button>`).join("")}</div><div class="acts"><button class="ok" id="np-ok">Добавить проект</button></div></div>`:""}</div>`:""}
-     ${n?"":`<div class="mv">${f.date===INBOX?"":`<button id="f-tobd">→ В Быстродел<small>на ${(o.rep?relDay(o.d):relDay(f.date)).toLowerCase()}</small></button>`}<button id="f-toin">→ Во входящие<small>Быстродела</small></button></div>`}
+     ${n?"":`<div class="mv">${f.date===INBOX?"":`<button id="f-tobd">→ В Быстродел<small>на ${(o.rep?relDay(o.d):relDay(f.date)).toLowerCase()}</small></button>`}<button id="f-toin">→ Во входящие<small>Быстродела</small></button><button id="f-copy">⧉ Копия<small>на другой день</small></button></div>`}
      <div class="actions">${n?"":`<button class="del" id="f-del">Удалить</button>`}<button class="save" id="f-ok">Сохранить</button></div></div></div>`;
     L.innerHTML=h;
     const sc=$("scr");
@@ -1103,6 +1106,8 @@ function openSheet(o){
     if($("f-tobd"))$("f-tobd").onclick=()=>mv(o.rep?o.d:f.date);
     if($("f-toin"))$("f-toin").onclick=()=>mv("inbox");
     $("f-ok").onclick=commit;
+    if($("f-copy"))$("f-copy").onclick=()=>{read();const c={...f,d:o.rep?o.d:f.date};if(o.rep)close();else commit();
+      openSheet({it:null,d:c.d,d2:c.d,title:c.title,allDay:c.allDay,time:c.time,timeTo:c.timeTo,project:c.project,note:c.note})};
     if($("f-del"))$("f-del").onclick=()=>{if(o.rep)askScope("Удалить",s=>{deleteOcc(o,s);close();render()});else{deleteOcc(o,"all");close();render()}};
     $("f-title").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("f-ok").click()}};
   };
@@ -1170,7 +1175,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
-const HZ_V="9";
+const HZ_V="10";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
