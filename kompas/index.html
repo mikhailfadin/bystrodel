@@ -183,7 +183,7 @@ body.dark .cv{background-image:radial-gradient(#2B2D3A 1.2px,transparent 1.3px)}
 .g5{border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.14;box-shadow:0 4px 14px rgba(27,27,42,.12);cursor:pointer;transform:translate(-50%,-50%)}
 .g5>svg.rg{position:absolute;inset:0;overflow:visible}.g5 b{position:relative;font-weight:700;max-width:86%;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
 .g5 small{position:relative;color:var(--dim);font-weight:600;margin-top:3px}.g5.pz{opacity:.62}
-.g5 .fc{display:none;position:relative}.far .g5 b,.far .g5 small{display:none}.far .g5 .fc{display:flex}.far .g5 .rg circle{stroke-width:9}
+.g5 .fc{display:none;position:relative}.far .g5 b,.far .g5 small{display:none}.far .g5 .fc{display:flex}.far .g5 .rg circle{stroke-width:9}.g5 .fc i{font-style:normal;font-weight:700;font-size:calc(8.6px*var(--k,1));line-height:1.08;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.g5 .fc{max-width:84%}
 .g5.sel{outline:3px solid var(--ink);outline-offset:3px;z-index:6}.g5.hot{outline:5px solid var(--green);outline-offset:3px}
 .lift{z-index:30!important;box-shadow:0 14px 34px rgba(0,0,0,.35)!important;pointer-events:none;opacity:.94}
 .pb{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--onink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--card);z-index:8;transform:translate(-50%,-50%) scale(var(--k,1))}
@@ -544,11 +544,11 @@ function layout(cw,fh){const ph=mobile(),asp=cw/Math.max(200,fh),ex=asp>=1?Math.
  const key=JSON.stringify([ph,cw,fh,ns,S.map(s=>s.name),document.fonts?document.fonts.status:""]);if(MAP.lay&&MAP.lay.key===key)return MAP.lay;
  let best=null;
  for(const RO of[452,540,650,800,1000,1300]){const HR=166*Math.sqrt(RO/452),fz=Math.min((cw-(ph?14:36))/(2*RO*ex),fh/(2*RO*ey)),K0=Math.max(1,Math.min(ph?3.2:2,(ph?1:.8)/fz)),pt=(t,r)=>[Math.cos(t)*r*ex,Math.sin(t)*r*ey];
-  const wt=ns.map(n=>Math.max(1.4,Math.min(n,9))**.75+.7),sm=wt.reduce((a,b)=>a+b,0);let a=-Math.PI/2-(wt[0]||0)/(sm||1)*Math.PI,minD=999;
+  const wt=ns.map(n=>Math.max(1.4,Math.min(n,9))**.75+.7),sm=wt.reduce((a,b)=>a+b,0);let a=-Math.PI/2-(wt[0]||0)/(sm||1)*Math.PI,minD=999;const pls=[];
   const sec=S.map((s,i)=>{const w=wt[i]/sm*2*Math.PI,a0=a+(S.length>1?.014:0),a1=a+w-(S.length>1?.014:0),m=a+w/2;a+=w;
    const u=pt(m,1),h=Math.hypot(...u),c=[u[0]/h,u[1]/h],n=ns[i],nm=s.name.length>26?s.name.slice(0,25)+"…":s.name;
    const pw=(ph?Math.max(30,txtW(short(s),"700 11px")+12):txtW(nm+" 100%","700 13.5px")+76)*K0,up=(ph?16:20)*K0,dn=(ph?31:20)*K0;
-   let sp=[0,0];for(let q=HR;q<RO*1.5;q+=2){sp=[c[0]*q,c[1]*q];const dx=Math.max(Math.abs(sp[0])-pw/2,0),dy=sp[1]-up>0?sp[1]-up:sp[1]+dn<0?-(sp[1]+dn):0;if(Math.hypot(dx,dy)>HR+6)break}
+   let sp=[0,0];for(let q=HR;q<RO*1.5;q+=2){sp=[c[0]*q,c[1]*q];const dx=Math.max(Math.abs(sp[0])-pw/2,0),dy=sp[1]-up>0?sp[1]-up:sp[1]+dn<0?-(sp[1]+dn):0;if(Math.hypot(dx,dy)>HR+6&&!pls.some(o=>Math.abs(o[0]-sp[0])<(o[2]+pw)/2+8&&sp[1]-up<o[1]+o[4]+6&&o[1]-o[3]<sp[1]+dn+6))break}pls.push([...sp,pw,up,dn]);
    const e0=pt(a0,1),e1=pt(a1,1),ray=(e,p)=>{const l=Math.hypot(...e),dot=(e[0]*p[0]+e[1]*p[1])/l;return dot<0?1e9:Math.abs(e[0]*p[1]-e[1]*p[0])/l};
    const ok=(p,D)=>{const r=D/2;if(Math.hypot(...p)<HR+r+7)return false;if(S.length>1&&(ray(e0,p)<r+5||ray(e1,p)<r+5))return false;
     const dx=Math.max(Math.abs(p[0]-sp[0])-pw/2,0),dy=Math.max(sp[1]-up-p[1],p[1]-sp[1]-dn,0);if(Math.hypot(dx,dy)<r+7)return false;
@@ -575,7 +575,7 @@ function mapWorld(L){let E="",H="";const var_=s=>`--b:${P(s).br};--kk:${IK(P(s))
   if(!gs.length){const p=q.slots[0];E+=ln(q.sp,p,c,2.5,'stroke-dasharray="3 6"');H+=`<button class="n add5" data-a="mnew" data-v="${s.id}" style="${var_(s)}left:${p[0]}px;top:${p[1]}px;width:${q.D}px;height:${q.D}px">${ic("plus",22,"currentColor",2.4)}${L.ph?"":"Цель"}</button>`}
   gs.forEach((g,j)=>{let p=q.slots[j];if(CFG.free&&g.mp)p=L.pt(q.a0+(q.a1-q.a0)*g.mp[0],L.RO*g.mp[1]);const S=q.D,f=gShare(g),r=S/2-4,C=2*Math.PI*r,sb=mapSubs(g),[pd,pn]=gParts(g),long=g.title.length>34,fs=Math.max(8.5,S*.115)-(long?1.5:0);MAP.pos[g.id]={p,r:S/2,sid:s.id};E+=ln(q.sp,p,c,3);
    const cnt=g.done?"готово ✓":g.paused?"отложено":g.num?npct(g.num)+"%":pn?`${pd} из ${pn}`:g.due?"до "+MN[+g.due.slice(5,7)-1]:"",dots=sb.slice(0,12).map((x,i,a)=>{const t=-Math.PI/2+(i-(a.length-1)/2)*(11/r);return`<circle style="stroke-width:1.5" cx="${r1(S/2+Math.cos(t)*(r+9))}" cy="${r1(S/2+Math.sin(t)*(r+9))}" r="4" fill="${x.done?"var(--green)":"var(--card)"}" stroke="${x.done?"var(--green)":c}"/>`}).join("");
-   H+=`<div class="n g5 ${g.id===MAP.sel?"sel":""} ${g.paused?"pz":""}" data-a="open" data-v="${g.id}" data-g="${g.id}" title="${esc(g.title)}" style="${var_(s)}left:${r1(p[0])}px;top:${r1(p[1])}px;width:${S}px;height:${S}px"><svg class="rg" width="${S}" height="${S}"><g fill="none" stroke-width="5"><circle cx="${S/2}" cy="${S/2}" r="${r}" stroke="${c}" stroke-opacity=".28"/>${f?`<circle cx="${S/2}" cy="${S/2}" r="${r}" stroke="${g.done?"var(--green)":c}" stroke-linecap="round" stroke-dasharray="${f*C} ${C}" transform="rotate(-90 ${S/2} ${S/2})"/>`:""}</g>${dots}</svg><b style="font-size:${fs}px">${esc(g.title)}</b><small style="font-size:${Math.max(8,S*.097)}px">${cnt}</small><span class="fc">${g.done?ic("check",S*.5,"var(--green)",3.4):""}</span></div>`;
+   H+=`<div class="n g5 ${g.id===MAP.sel?"sel":""} ${g.paused?"pz":""}" data-a="open" data-v="${g.id}" data-g="${g.id}" title="${esc(g.title)}" style="${var_(s)}left:${r1(p[0])}px;top:${r1(p[1])}px;width:${S}px;height:${S}px"><svg class="rg" width="${S}" height="${S}"><g fill="none" stroke-width="5"><circle cx="${S/2}" cy="${S/2}" r="${r}" stroke="${c}" stroke-opacity=".28"/>${f?`<circle cx="${S/2}" cy="${S/2}" r="${r}" stroke="${g.done?"var(--green)":c}" stroke-linecap="round" stroke-dasharray="${f*C} ${C}" transform="rotate(-90 ${S/2} ${S/2})"/>`:""}</g>${dots}</svg><b style="font-size:${fs}px">${esc(g.title)}</b><small style="font-size:${Math.max(8,S*.097)}px">${cnt}</small><span class="fc">${g.done?ic("check",S*.5,"var(--green)",3.4):L.ph?`<i>${esc(g.title)}</i>`:""}</span></div>`;
    if(g.id===MAP.sel){const dir=p[1]<0?-1:1,sh=sb.slice(0,6);H+=`<button class="n pb" data-a="madd" data-v="${g.id}" title="Добавить подцель или шаг" style="left:${p[0]+S*.38}px;top:${p[1]-dir*S*.38}px">${ic("plus",17,"currentColor",2.8)}</button>`;
     sh.forEach((x,i)=>{const b=[p[0],p[1]+dir*(S/2+26+i*36)];MAP.pos[x.id]={p:b,r:14,sid:s.id,sub:g.id};if(!i)E+=ln(p,[b[0],p[1]+dir*(S/2+26+(sh.length-1)*36)],c,2,'stroke-dasharray="3 5"');H+=`<div class="n b5" data-a="open" data-v="${x.id}" data-g="${x.id}" style="${var_(s)}left:${b[0]}px;top:${b[1]}px">${ckm(x.done)}<span>${esc(x.title)}</span></div>`})}});
   const pc=Math.round(sShare(s.id)*100)+"%";
@@ -603,7 +603,7 @@ function applyView(anim){const w=document.getElementById("wd"),L=MAP.lay,cv=docu
  w.classList.toggle("far",MAP.z*Math.min(118,L.minD)*.115<6.4);w.classList.toggle("hfar",MAP.z*L.HR<100);
  const p=document.getElementById("mzp");if(p)p.textContent=Math.round(MAP.z/L.fz*100)+"%"}
 function zoomAt(k,x,y,anim){const L=MAP.lay;if(!L)return;const z=Math.max(L.fz*.6,Math.min(Math.max(2.4,L.fz*3),MAP.z*k));k=z/MAP.z;MAP.x=x-(x-MAP.x)*k;MAP.y=y-(y-MAP.y)*k;MAP.z=z;MAP.fit=false;applyView(anim)}
-function zoomSph(id){const L=MAP.lay,q=L.sec.find(s=>s.s.id===id);if(!q)return;const cv=document.getElementById("cv"),pts=[...q.full,[q.sp[0],q.sp[1]]],x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),W=cv.clientWidth-16,H=cv.clientHeight-MAP.pad.t-MAP.pad.b-10;
+function zoomSph(id){const L=MAP.lay,q=L.sec.find(s=>s.s.id===id);if(!q)return;const cv=document.getElementById("cv"),pts=[...q.slots.flatMap(p=>[[p[0]-q.D/2-14,p[1]-q.D/2-14],[p[0]+q.D/2+14,p[1]+q.D/2+14]]),[q.sp[0]-(L.ph?50:q.pw/2),q.sp[1]-24],[q.sp[0]+(L.ph?50:q.pw/2),q.sp[1]+44]],x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),W=cv.clientWidth-16,H=cv.clientHeight-MAP.pad.t-MAP.pad.b-10;
  MAP.z=Math.min(1.7,W/(x1-x0+16),H/(y1-y0+16));MAP.x=cv.clientWidth/2-(x0+x1)/2*MAP.z;MAP.y=MAP.pad.t+5+H/2-(y0+y1)/2*MAP.z;MAP.fit=false;MAP.sph=id;applyView(true)}
 // --- изменения на карте и «Отменить» ---
 const MF=["sid","pid","mo","mp","onMap","mapAt"];
@@ -754,7 +754,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.drawer||ui.form
 document.addEventListener("click",e=>{let r=false;if(ui.menu&&!e.target.closest(".menu,.brand")){ui.menu=false;r=true}
  if(ui.addIn&&!e.target.closest(".inl,[data-a=\"quick\"]")){ui.addIn=null;r=true}if(r)render()},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="4";
+const KP_V="5";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
