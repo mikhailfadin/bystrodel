@@ -66,7 +66,7 @@ svg{flex:none}
 .add{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--dash);border-radius:22px;min-height:42px;font-size:13.5px;font-weight:600;color:var(--dim);width:100%;background:var(--glass)}
 .addsp{border:2px dashed var(--dash);border-radius:26px;height:60px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--dim);font-weight:600;width:100%;margin-top:-14px}
 .inl{background:var(--card);border-radius:20px;padding:8px;margin-bottom:6px;display:flex;gap:6px}
-.inl input{border:0;padding:8px 10px}
+.inl input{border:0;padding:8px 10px;min-width:0}.inl .qx{flex:none;width:32px;display:flex;align-items:center;justify-content:center;color:var(--mute);background:none;border:0;cursor:pointer}
 /* трекер */
 .trow{display:flex;align-items:center;gap:22px;background:var(--card);border-radius:32px;padding:24px 26px;margin-bottom:12px}
 .tic{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
@@ -185,6 +185,8 @@ body.dark .cv{background-image:radial-gradient(#2B2D3A 1.2px,transparent 1.3px)}
 .g5 small{position:relative;color:var(--dim);font-weight:600;margin-top:3px}.g5.pz{opacity:.62}
 .g5 .fc{display:none;position:relative}.far .g5 b,.far .g5 small{display:none}.far .g5 .fc{display:flex}.far .g5 .rg circle{stroke-width:9}.g5 .fc i{font-style:normal;font-weight:700;font-size:calc(8.6px*var(--k,1));line-height:1.08;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}.g5 .fc{max-width:84%}
 .g5.sel{outline:3px solid var(--ink);outline-offset:3px;z-index:6}.g5.hot{outline:5px solid var(--green);outline-offset:3px}
+.cols .rib{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cols.drag .rib{transition:transform .16s}.cols.drag .rib.up{transition:none;position:relative;z-index:5;box-shadow:0 12px 28px rgba(0,0,0,.28);cursor:grabbing}
 .lift{z-index:30!important;box-shadow:0 14px 34px rgba(0,0,0,.35)!important;pointer-events:none;opacity:.94}
 /* зона нажатия не меньше 44 точек на экране при любом масштабе */
 .wd .g5::after,.wd .add5::after,.fi::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:max(100%,calc(46px*var(--k,1)));height:max(100%,calc(46px*var(--k,1)))}.fi::after{width:46px;height:46px;left:0;top:0}
@@ -333,12 +335,43 @@ const npct=n=>n.goal===n.start?0:Math.max(0,Math.min(100,Math.round((n.now-n.sta
 // ---------- состояние экрана ----------
 let ui={drawer:null,form:null,menu:false,addIn:null,toast:"",doneView:false,edSphere:null,edMap:null};
 const mobile=()=>innerWidth<=860;
+/* Недописанное. Хранится только в этом браузере (kp-draft-v1), в базу не уходит и целью не становится, пока человек сам не добавит.
+ Ключи: q:сфера – «Добавить цель», new – форма «Новая цель», step:цель, sub:цель, map:root, map:name. Стирает только человек. */
+let DR=ls("kp-draft-v1",{})||{};
+const blank=t=>!String(t??"").trim();
+function draft(k,v){if(v==null||typeof v==="string"&&blank(v)){if(!(k in DR))return;delete DR[k]}else DR[k]=v;lsSet("kp-draft-v1",DR)}
+function keepNew(){const f=ui.form;if(!f)return;const{dr,...x}=f;draft("new",["t","why","now","goal","unit"].some(k=>!blank(f[k]))?x:null)}
+function openNew(sid){const d=DR.new;ui.form=d?{...d,dr:true}:{term:"y",tracker:false,onMap:true};if(sid)ui.form.sid=sid;if(!D.spheres.some(x=>x.id===ui.form.sid))ui.form.sid=D.spheres[0]&&D.spheres[0].id}
+const reDraft=()=>{DR=ls("kp-draft-v1",{})||{};if(!ui.drawer&&!ui.form&&!ui.edSphere&&!ui.edMap&&!document.activeElement?.matches("input,textarea"))render()};
+addEventListener("storage",e=>{if(e.key==="kp-draft-v1")reDraft()});addEventListener("pageshow",e=>{if(e.persisted)reDraft()});
+// правка готовой цели: переносим в цель всё, что человек изменил в полях карточки (поле помечено data-ch), и сохраняем
+function flushEd(){const d=document.querySelector(".drawer[data-gid]"),g=d&&G(d.dataset.gid),l=d?[...d.querySelectorAll("[data-ch]")]:[];if(!l.length)return false;
+ l.forEach(el=>{delete el.dataset.ch;const k=el.dataset.e;if(!g)return;if(k==="title")g.title=el.value.trim()||g.title;else if(k==="due")g.due=el.value;else if(k==="why")g.why=el.value;else if(g.num){const f=k.slice(2);g.num[f]=f==="unit"?el.value:parseFloat(el.value)||0}});
+ if(g)save();return !!g}
+addEventListener("pagehide",flushEd);document.addEventListener("visibilitychange",()=>{if(document.hidden&&flushEd())push()});
+document.addEventListener("input",e=>{const el=e.target,f=el.closest("form[data-f]"),k=f&&f.dataset.f;if(el.dataset.e){el.dataset.ch=1;return}
+ if(k==="quick")draft("q:"+f.dataset.v,el.value);else if((k==="step"||k==="sub")&&ui.drawer)draft(k+":"+ui.drawer,el.value);else if(k==="edmap")draft("map:"+ui.edMap,el.value);else if(k==="new"&&ui.form){syncForm();keepNew()}});
+// перерисовка не должна выбивать курсор из поля, в котором пишут
+function focusKey(){const a=document.activeElement;if(!a||!a.matches("input,textarea"))return null;const f=a.closest("form[data-f]"),k=f&&f.dataset.f;
+ const q=a.dataset.e?`[data-e="${a.dataset.e}"]`:["quick","new","step","sub","edmap"].includes(k)?`form[data-f="${k}"]${f.dataset.v?`[data-v="${f.dataset.v}"]`:""} [name="${a.name}"]`:null;if(!q)return null;
+ let p=null;try{p=[a.selectionStart,a.selectionEnd]}catch(e){}return{q,p,d:a.closest(".drawer")?.dataset.gid}}
+function focusBack(k){const e=k&&document.querySelector(k.q);if(!e||e.closest(".drawer")?.dataset.gid!==k.d)return false;if(document.activeElement!==e)e.focus();if(k.p&&k.p[0]!=null)try{e.setSelectionRange(...k.p)}catch(x){}return true}
+let PD=false,PDr=false;addEventListener("pointerdown",()=>PD=true,true);["pointerup","pointercancel"].forEach(t=>addEventListener(t,()=>{PD=false;if(PDr)setTimeout(()=>{if(PDr&&!PD)render()},60)},true));
+
+/* Порядок целей в сфере: поле ord. Нет поля – цель стоит как раньше, по сроку, после расставленных вручную. Отложенные ниже, выполненные в самом низу.
+ У выполненной ord остаётся, поэтому без отметки она возвращается на своё место. На карту ord не влияет, там свой порядок. */
+const byHand=(a,b)=>((a.ord??1e9)-(b.ord??1e9))||String(a.due).localeCompare(String(b.due));
+const byList=(a,b)=>(a.done-b.done)||(a.paused-b.paused)||byHand(a,b);
+function moveGoal(id,to){const g=G(id),v=yearGoals().filter(x=>x.sid===g.sid&&!x.done&&!!x.paused===!!g.paused).sort(byList),was=v.indexOf(g);v.splice(was,1);if(was<0||to===was)return false;
+ const l=D.goals.filter(x=>x.sid===g.sid).sort(byHand),had=l.filter(x=>x!==g&&x.ord!=null).length;l.splice(l.indexOf(g),1);const i=to?l.indexOf(v[to-1])+1:0;l.splice(i,0,g);
+ const a=i?l[i-1].ord:null,b=l[i+1]&&l[i+1].ord,o=i>had?null:!i?(b??1)-1:b==null?a+1:(a+b)/2;
+ withUndo(l.map(x=>x.id),()=>{if(o!=null&&(!i||o>a)&&(b==null||o<b))g.ord=o;else l.slice(0,Math.max(i+1,had+1)).forEach((x,n)=>x.ord=n)},"Место изменено");return true}
 // подсказка гаснет без перерисовки страницы, чтобы не стирать то, что в это время набирают
 function toast(t,undo){ui.toast=t;ui.undo=undo||null;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{ui.toast="";ui.undo=null;document.querySelector(".toast")?.remove()},undo?7000:2200)}
 
 // ---------- отрисовка ----------
 function render(){
- if(MAP.busy){MAP.pend=true;return}MAP.pend=false;
+ if(MAP.busy||LD.on){MAP.pend=true;return}MAP.pend=PDr=false;const fk=focusKey();flushEd();if(ui.form)keepNew();
  if(!ui.drawer){ui.fromMap=false;MAP.sel=null}
  const tab=D.tab,onMap=tab==="map"&&!ui.doneView;gainCheck(onMap);
  const TABS=[["goals","target","Цели"],["map","map","Карта целей"],["tracker","track","Трекер"],["wishes","star","Хотелки"],["stats","chart","Аналитика"]];
@@ -360,7 +393,7 @@ function render(){
  if(ui.toast)L+=`<div class="toast ${ui.drawer||ui.form||ui.edMap?"up":""}">${esc(ui.toast)}${ui.undo?`<button data-a="undo">Отменить</button>`:""}</div>`;
  document.getElementById("layer").innerHTML=L;
  document.querySelectorAll(".ttl textarea").forEach(e=>{e.style.height="auto";e.style.height=e.scrollHeight+"px"});
- const f=document.querySelector("[data-focus]");if(f&&!f.dataset.done){f.focus();f.dataset.done=1}
+ const f=document.querySelector("[data-focus]");if(!focusBack(fk)&&f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
 }
 function menuHtml(){return `<div class="menu" style="left:0;top:58px"><a href="../">${ic("bolt",18)}<div>Быстродел<small>сегодня, завтра, неделя</small></div></a><a href="../horizont/">${ic("sunr",18)}<div>Горизонт<small>месяц и год</small></div></a><button class="cur" data-a="menu">${ic("target",18)}<div>Компас<small>цели, видение, хотелки</small></div></button><div style="height:1px;background:var(--line);margin:6px 8px"></div>${mobile()?`<button data-a="doneview">${ic("trophy",18)}<div>Выполненные цели</div></button>`:""}<div class="msync">${ic("cloud",16)}<span id="sync" class="sync ${syncSt}">${SYNC[syncSt]||""}</span></div></div>`}
 function counts(list){const a=list.map(status);return{all:list.length,done:a.filter(x=>x==="done").length,go:a.filter(x=>x==="go").length,new:a.filter(x=>x==="new").length,pause:a.filter(x=>x==="pause").length}}
@@ -368,10 +401,10 @@ function goalsHtml(){
  const yg=yearGoals(),c=counts(yg);
  let h=`<div class="h1row"><span class="h1">Цели${mobile()?" "+D.year:""}</span><span class="sub">${c.done} выполнено · ${c.go} в процессе · ${c.new} поставлено${c.pause?` · ${c.pause} отложено`:""}</span>${c.done&&mobile()?`<button class="link" data-a="doneview">Выполненные цели →</button>`:""}${D.spheres.length?`<button class="link foldall" data-a="foldall">${ic(allOpen()?"up":"down",15)}${allOpen()?"Свернуть все":"Развернуть все"}</button>`:""}</div>`;
  const fold=s=>{const p=P(s),gs=yg.filter(g=>g.sid===s.id),act=gs.filter(g=>!g.paused),dn=act.filter(g=>g.done).length,open=mobile()?!!D.open[s.id]:!D.shut[s.id];
-  gs.sort((a,b)=>(a.done-b.done)||(a.paused-b.paused)||String(a.due).localeCompare(String(b.due)));
+  gs.sort(byList);const q=DR["q:"+s.id]||"";
   return `<div class="fold ${open?"open":""}" style="background:${SF(p)}"><span class="tab" style="background:${SF(p)};color:${IK(p)}">${ic(s.icon,13,IK(p),2.2)}${gs.length} ${plural(gs.length,"цель","цели","целей")}</span>
   <div class="fh" data-a="fold" data-v="${s.id}"><h2>${esc(s.name)}</h2><span class="cnt">${dn}/${act.length}<small>${mobile()?(open?"⌃":"⌄"):"готово"}</small>${mobile()?"":`<span class="chev">${ic(open?"up":"down",16)}</span>`}</span>${mobile()?"":`<button class="rb" style="width:30px;height:30px;background:var(--glass)" data-a="edsph" data-v="${s.id}">${ic("more",16)}</button>`}</div>
-  ${open?`<div class="body">${gs.map(rib).join("")}${ui.addIn===s.id?`<form class="inl" data-f="quick" data-v="${s.id}"><input name="t" placeholder="Новая цель в «${esc(s.name)}»" data-focus><button class="btn sm">Добавить</button></form>`:`<button class="add" data-a="quick" data-v="${s.id}">${ic("plus",14,"#717590",2.4)}Добавить цель</button>`}${mobile()?`<button class="add" style="margin-top:6px;border:0;background:none" data-a="edsph" data-v="${s.id}">Настроить сферу</button>`:""}</div>`:""}</div>`};
+  ${open?`<div class="body">${gs.map(rib).join("")}${ui.addIn===s.id||q?`<form class="inl" data-f="quick" data-v="${s.id}"><input name="t" autocomplete="off" placeholder="Новая цель в «${esc(s.name)}»" value="${esc(q)}" ${ui.addIn===s.id?"data-focus":""}><button type="button" class="qx" data-a="qdrop" data-v="${s.id}" title="Стереть">${ic("x",16)}</button><button class="btn sm">Добавить</button></form>`:`<button class="add" data-a="quick" data-v="${s.id}">${ic("plus",14,"#717590",2.4)}Добавить цель</button>`}${mobile()?`<button class="add" style="margin-top:6px;border:0;background:none" data-a="edsph" data-v="${s.id}">Настроить сферу</button>`:""}</div>`:""}</div>`};
  const S=D.spheres;
  if(mobile())h+=`<div class="cols">${S.map(fold).join("")}<button class="addsp" data-a="newsph">${ic("plus",16,"#717590",2.4)}Добавить сферу</button></div>`;
  else{const cols=[[],[],[]],hgt=[0,0,0];S.forEach(s=>{const n=D.shut[s.id]?-1.2:yearGoals().filter(g=>g.sid===s.id).length;const i=hgt.indexOf(Math.min(...hgt));cols[i].push(s);hgt[i]+=n+2.2});
@@ -444,7 +477,7 @@ function doneHtml(){
 function drawerHtml(){
  const g=D.goals.find(x=>x.id===ui.drawer);if(!g){ui.drawer=null;return""}
  const s=sph(g.sid),p=P(s),st=status(g),n=g.num;
- return `<div class="drawer"><div class="hd"><button class="rb" style="background:var(--bg)" data-a="close">${ic(mobile()?"down":"x",18)}</button>${ui.fromMap?`<button class="tomap" data-a="tomap">${ic("map",16)}К карте</button>`:""}<span class="tag" style="background:${SF(p)};color:${IK(p)}">${ST[st]}</span></div>
+ return `<div class="drawer" data-gid="${g.id}"><div class="hd"><button class="rb" style="background:var(--bg)" data-a="close">${ic(mobile()?"down":"x",18)}</button>${ui.fromMap?`<button class="tomap" data-a="tomap">${ic("map",16)}К карте</button>`:""}<span class="tag" style="background:${SF(p)};color:${IK(p)}">${ST[st]}</span></div>
  <div class="ttl"><span class="cbx ${g.done?"on":""}" style="width:38px;height:38px;margin-top:2px" data-a="toggle" data-v="${g.id}">${g.done?ic("check",19,"#fff",2.8):""}</span><textarea rows="2" data-e="title">${esc(g.title)}</textarea></div>
  <div class="lb">Сфера</div><div class="chips">${D.spheres.map(x=>`<button class="${x.id===g.sid?"on":""}" data-a="setsph" data-v="${x.id}">${ic(x.icon,13,x.id===g.sid?"currentColor":IK(P(x)),2.2)}${esc(short(x))}</button>`).join("")}</div>
  <div class="row2"><div><div class="lb">Срок</div><input type="date" value="${g.due||""}" data-e="due"></div><div><div class="lb">Зачем мне это</div><input value="${esc(g.why)}" placeholder="что это даст" data-e="why"></div></div>
@@ -457,7 +490,7 @@ function drawerHtml(){
  ${subsHtml(g)}
  <div class="lb">Шаги ${g.steps.length?`· ${g.steps.filter(x=>x.done).length} из ${g.steps.length}`:""}</div>
  ${g.steps.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="stoggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t">${esc(x.t)}</span>${x.done?"":(x.hz||x.bd)?`<span class="bdok">${x.hz?"в Горизонте":"в Быстроделе"}</span>`:`<button class="tobd" data-a="tohz" data-v="${x.id}" title="Перенести во входящие Горизонта">${ic("sunr",14)}Перенести в Горизонт</button>`}<button class="x" data-a="sdel" data-v="${x.id}">${ic("x",15)}</button></div>`).join("")}
- <form data-f="step" style="display:flex;gap:6px"><input name="t" placeholder="+ шаг" style="border-radius:22px"></form>
+ <form data-f="step" style="display:flex;gap:6px"><input name="t" placeholder="+ шаг" value="${esc(DR["step:"+g.id]||"")}" style="border-radius:22px"></form>
  <div class="foot"><button class="btn ${g.done?"ghost":"green"}" style="flex:1" data-a="toggle" data-v="${g.id}">${g.done?"Вернуть в работу":ic("check",18,"#fff",2.6)+"Цель выполнена"}</button><button class="btn ghost" style="background:var(--bg)" data-a="pause">${g.paused?"Вернуть":"Отложить"}</button></div>
  <button class="dang" data-a="gdel" style="align-self:center">${ui.confirmDel===g.id?"Точно удалить? Нажми ещё раз":"Удалить цель"}</button></div>`;
 }
@@ -471,7 +504,7 @@ function formHtml(){const f=ui.form;
  <div class="lb">По желанию</div><input name="why" placeholder="Зачем мне это" value="${esc(f.why||"")}">
  <div class="row3"><input name="now" type="number" step="any" placeholder="сейчас" value="${esc(f.now||"")}"><input name="goal" type="number" step="any" placeholder="цель" value="${esc(f.goal||"")}"><input name="unit" placeholder="тыс ₽, кг…" value="${esc(f.unit||"")}"></div>
  <label class="tgl" style="margin-top:4px">${ic("star",20,f.tracker?"fill":"#717590",1.8)}<span style="flex:1;font-weight:600">В трекер<div style="font-size:12px;color:var(--dim);font-weight:500">если есть цифра</div></span><span class="sw ${f.tracker?"on":""}" data-a="ftracker"></span></label>
- <button class="btn" style="height:56px;border-radius:28px;margin-top:8px;font-size:16px">Сохранить</button></form></div>`}
+ <button class="btn" style="height:56px;border-radius:28px;margin-top:8px;font-size:16px">Сохранить</button>${f.dr?`<button type="button" class="dang" data-a="fclear" style="align-self:center">Стереть и начать заново</button>`:""}</form></div>`}
 function sphereFormHtml(){const e=ui.edSphere,s=e.id?sph(e.id):null;
  return `<div class="drawer"><div class="hd"><b style="font-size:22px">${s?"Сфера":"Новая сфера"}</b><button class="rb" style="background:var(--bg)" data-a="close">${ic("x",18)}</button></div>
  <form data-f="sphere" style="display:flex;flex-direction:column;gap:10px"><div class="lb">Название</div><input name="n" value="${esc(s?s.name:"")}" placeholder="Например, Личный бренд" data-focus>
@@ -629,13 +662,13 @@ function zoomAt(k,x,y,anim){const L=MAP.lay;if(!L)return;const z=Math.max(L.fz*.
 function zoomSph(id){const L=MAP.lay,q=L.sec.find(s=>s.s.id===id);if(!q)return;const cv=document.getElementById("cv"),pts=[...q.slots.flatMap(p=>[[p[0]-q.D/2-14,p[1]-q.D/2-14],[p[0]+q.D/2+14,p[1]+q.D/2+14]]),[q.sp[0]-(L.icon?50:q.pw/2),q.sp[1]-24],[q.sp[0]+(L.icon?50:q.pw/2),q.sp[1]+44]],x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),W=cv.clientWidth-16,H=cv.clientHeight-MAP.pad.t-MAP.pad.b-10;
  MAP.z=Math.min(1.7,W/(x1-x0+16),H/(y1-y0+16));MAP.x=cv.clientWidth/2-(x0+x1)/2*MAP.z;MAP.y=MAP.pad.t+5+H/2-(y0+y1)/2*MAP.z;MAP.fit=false;MAP.sph=id;applyView(true)}
 // --- изменения на карте и «Отменить» ---
-const MF=["sid","pid","mo","mp","onMap","mapAt"];
+const MF=["sid","pid","mo","mp","ord","onMap","mapAt"];
 function withUndo(ids,fn,msg){const snap=ids.map(id=>{const g=G(id),o={};MF.forEach(k=>{if(k in g)o[k]=g[k]});return[id,o]});fn();save();
  toast(msg,()=>{snap.forEach(([id,o])=>{const g=G(id);if(g)MF.forEach(k=>{if(k in o)g[k]=o[k];else delete g[k]})});save();toast("Вернул как было")})}
 function mapAct(a,v){
  switch(a){
  case"mall":{const l=toMove();if(l.length)withUndo(l.map(g=>g.id),()=>l.forEach(g=>setOn(g,true)),`На карте ${D.year}: +${l.length} ${plural(l.length,"цель","цели","целей")}`);return true}
- case"mnew":ui.toast="";ui.undo=null;ui.form={sid:v||MAP.sph||(D.spheres[0]&&D.spheres[0].id),term:"y",tracker:false,onMap:true};render();return true;
+ case"mnew":ui.toast="";ui.undo=null;openNew(v||MAP.sph);render();return true;
  case"mhub":ui.edMap="hub";render();return true;
  case"togoal":{const g=G(v),y=+String(g.done&&g.doneAt||g.due||"").slice(0,4);if(!yearGoals().includes(g)&&YEARS().includes(y))D.year=y;D.tab="goals";D.open[g.sid]=true;delete D.shut[g.sid];ui.doneView=false;ui.drawer=v;ui.fromMap=true;MAP.sel=null;ui.toast="";ui.undo=null;save();render();document.querySelector(`#app .rib[data-v="${v}"]`)?.scrollIntoView({block:"center"});return true}
  case"tomap":ui.drawer=null;ui.fromMap=false;ui.confirmDel=null;D.tab="map";save();scrollTo(0,0);render();return true;
@@ -652,12 +685,12 @@ function hitMap(p,id){const g=G(id);for(const[k,o]of Object.entries(MAP.pos)){if
  const L=MAP.lay,r=Math.hypot(p[0]/L.ex,p[1]/L.ey);if(r>L.RO||Math.hypot(...p)<L.HR)return null;const t=Math.atan2(p[1]/L.ey,p[0]/L.ex);
  for(const q of L.sec){let u=t;while(u<q.a0-.02)u+=2*Math.PI;if(u<=q.a1+.02)return{sid:q.s.id,q,mp:[+Math.max(0,Math.min(1,(u-q.a0)/(q.a1-q.a0))).toFixed(3),+(r/L.RO).toFixed(3)]}}return null}
 function dropMap(id,p){const g=G(id),h=hitMap(p,id);if(!g||!h)return;if(h.no){toast(h.no);return}
- if(h.sub){const t=G(h.sub);withUndo([id],()=>{g.pid=t.id;g.sid=t.sid;delete g.mo;delete g.mp;MAP.sel=t.id},`Теперь подцель цели «${t.title.slice(0,30)}»`);return}
+ if(h.sub){const t=G(h.sub);withUndo([id],()=>{g.pid=t.id;if(g.sid!==t.sid)delete g.ord;g.sid=t.sid;delete g.mo;delete g.mp;MAP.sel=t.id},`Теперь подцель цели «${t.title.slice(0,30)}»`);return}
  const was=parentOf(g),same=g.sid===h.sid&&!(was&&was.onMap),l=mapGoals(h.sid).filter(x=>x.id!==id),kids=subsOf(g);
  let bi=0,bd=1e9;h.q.slots.forEach((s,i)=>{const d=Math.hypot(s[0]-p[0],s[1]-p[1]);if(d<bd){bd=d;bi=i}});bi=Math.min(bi,l.length);
  if(same&&!CFG.free&&mapGoals(h.sid).findIndex(x=>x.id===id)===bi)return;
  const nl=[...l.slice(0,bi),g,...l.slice(bi)];
- withUndo([...nl,...kids].map(x=>x.id),()=>{if(!same){g.sid=h.sid;delete g.pid;kids.forEach(k=>k.sid=h.sid)}if(CFG.free)g.mp=h.mp;nl.forEach((x,i)=>x.mo=i)},same?"Место изменено":`Теперь в сфере «${sph(h.sid).name}»`)}
+ withUndo([...nl,...kids].map(x=>x.id),()=>{if(!same){if(g.sid!==h.sid)[g,...kids].forEach(k=>delete k.ord);g.sid=h.sid;delete g.pid;kids.forEach(k=>k.sid=h.sid)}if(CFG.free)g.mp=h.mp;nl.forEach((x,i)=>x.mo=i)},same?"Место изменено":`Теперь в сфере «${sph(h.sid).name}»`)}
 // --- мышь, пальцы, колесо ---
 const world=(x,y)=>{const b=document.getElementById("cv").getBoundingClientRect();return[(x-b.left-MAP.x)/MAP.z,(y-b.top-MAP.y)/MAP.z]};
 function lift(){const s=MAP.st;if(!s||!s.g)return;s.mode="drag";MAP.moved=Date.now();s.el=document.querySelector(`#wd [data-g="${s.g}"]`);if(!s.el){s.mode="pan";return}s.el.classList.add("lift");if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}hintMap("Перенеси в другую сферу или на другую цель")}
@@ -712,19 +745,19 @@ function mapCardHtml(){const g=G(ui.drawer);if(!g){ui.drawer=null;return""}
  ${pts}
  <button class="btn two" data-a="togoal" data-v="${g.id}"><span style="display:inline-flex;align-items:center;gap:8px">${ic("target",18)}Открыть в Целях</span><small>там отмечают выполнение и правят цель</small></button>
  ${mapTgl("onmap",!!g.onMap,g.onMap?"выключишь – уйдёт с карты, в «Целях» останется":"появится в круге, в своей сфере")}
- ${par?subsHtml(g):`<div><div class="lb">Подцели ${sb.length?`· ${sb.filter(x=>x.done).length} из ${sb.length}`:""}</div>${sb.map(x=>`<button class="lst ${x.done?"okd":""}" data-a="open" data-v="${x.id}">${ckm(x.done)}<span>${esc(x.title)}</span>${ic("fwd",15,"var(--mute)")}</button>`).join("")}<form data-f="sub" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ подцель" style="border-radius:22px;height:46px"></form></div>`}
- <div><div class="lb">Шаги ${g.steps.length?`· ${sd} из ${g.steps.length}`:""}</div>${g.steps.map(x=>`<div class="lst ${x.done?"okd":""}">${ckm(x.done)}<span>${esc(x.t)}</span></div>`).join("")}<form data-f="step" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ шаг" style="border-radius:22px;height:46px"></form></div></div>`}
+ ${par?subsHtml(g):`<div><div class="lb">Подцели ${sb.length?`· ${sb.filter(x=>x.done).length} из ${sb.length}`:""}</div>${sb.map(x=>`<button class="lst ${x.done?"okd":""}" data-a="open" data-v="${x.id}">${ckm(x.done)}<span>${esc(x.title)}</span>${ic("fwd",15,"var(--mute)")}</button>`).join("")}<form data-f="sub" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ подцель" value="${esc(DR["sub:"+g.id]||"")}" style="border-radius:22px;height:46px"></form></div>`}
+ <div><div class="lb">Шаги ${g.steps.length?`· ${sd} из ${g.steps.length}`:""}</div>${g.steps.map(x=>`<div class="lst ${x.done?"okd":""}">${ckm(x.done)}<span>${esc(x.t)}</span></div>`).join("")}<form data-f="step" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ шаг" value="${esc(DR["step:"+g.id]||"")}" style="border-radius:22px;height:46px"></form></div></div>`}
 function hubHtml(){const L=level(),now=D.spheres.map(s=>[s,sPts(s.id)]).filter(x=>x[1]),nm=mapMeta().name||"Super Mike";return `<div class="drawer mc"><div class="hd"><b style="font-size:22px">Уровень ${L.l}</b><button class="rb" style="background:var(--bg)" data-a="close" title="Закрыть">${ic("x",18)}</button></div>
  <div class="pts"><b>${L.have} из ${L.need} · до уровня ${L.l+1} осталось ${L.need-L.have}</b><div style="display:block;height:10px;border-radius:5px;background:var(--cbx);overflow:hidden"><i style="display:block;height:100%;border-radius:5px;width:${L.have/L.need*100}%;background:var(--ink)"></i></div></div>
  <div class="pts"><b>За что дают очки</b><div><span>Шаг выполнен</span><em>+${CFG.step}</em></div><div><span>Подцель выполнена</span><em>+${CFG.sub}</em></div><div><span>Цель выполнена</span><em>+${CFG.goal}</em></div><div><span>Отмечают в разделе «Цели». За шаги и подцели одной цели – не больше ${CFG.cap}. Уровень считается за все годы.</span></div></div>
  ${now.length?`<div class="pts"><b>Очки по сферам</b>${now.map(([s,v])=>`<div><span style="display:inline-flex;gap:7px;align-items:center">${ic(s.icon,15,IK(P(s)),2.2)}${esc(s.name)}</span><em>${v}</em></div>`).join("")}</div>`:""}
  <button class="btn ghost" style="background:var(--bg)" data-a="mname">${ic("edit",17)}Имя: ${esc(nm)}</button></div>`}
 function edMapHtml(){if(ui.edMap==="hub")return hubHtml();const n=ui.edMap==="name",m=mapMeta();return `<div class="drawer"><div class="hd"><b style="font-size:22px">${n?"Имя в центре":"Моя главная цель"}</b><button class="rb" style="background:var(--bg)" data-a="close">${ic("x",18)}</button></div>
- <form data-f="edmap" style="display:flex;flex-direction:column;gap:12px">${n?`<input name="t" maxlength="22" value="${esc(m.name||"Super Mike")}" data-focus style="font-size:17px;padding:14px 16px">`:`<textarea name="t" rows="4" maxlength="160" placeholder="Ради чего всё это? Одной фразой" data-focus style="font-size:17px;padding:14px 16px;resize:none">${esc(m.root||"")}</textarea>`}<button class="btn" style="height:54px;border-radius:27px">Сохранить</button></form></div>`}
+ <form data-f="edmap" style="display:flex;flex-direction:column;gap:12px">${n?`<input name="t" maxlength="22" value="${esc(DR["map:name"]??(m.name||"Super Mike"))}" data-focus style="font-size:17px;padding:14px 16px">`:`<textarea name="t" rows="4" maxlength="160" placeholder="Ради чего всё это? Одной фразой" data-focus style="font-size:17px;padding:14px 16px;resize:none">${esc(DR["map:root"]??(m.root||""))}</textarea>`}<button class="btn" style="height:54px;border-radius:27px">Сохранить</button></form></div>`}
 const mapTgl=(act,on,note)=>`<div class="tgl" data-a="${act}">${ic("map",20,on?"#5B6CF0":"#717590",1.9)}<span style="flex:1;font-weight:600">На карте целей<div style="font-size:12px;color:var(--dim);font-weight:500">${note}</div></span><span class="sw ${on?"on":""}"></span></div>`;
 function subsHtml(g){const p=parentOf(g);if(p)return `<div class="tgl" style="cursor:default"><span style="flex:1;font-weight:600"><span style="font-size:12px;color:var(--dim);font-weight:500">Подцель цели</span><br><button class="link" style="text-align:left" data-a="open" data-v="${p.id}">${esc(p.title)}</button></span><button class="tobd" data-a="mdetach">Сделать отдельной</button></div>`;
  const l=subsOf(g).sort(byOrd);return `<div class="lb">Подцели ${l.length?`· ${l.filter(x=>x.done).length} из ${l.length}`:""}</div>${l.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="toggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t" style="cursor:pointer" data-a="open" data-v="${x.id}">${esc(x.title)}</span><button class="x" data-a="open" data-v="${x.id}">${ic("fwd",15)}</button></div>`).join("")}
- <form data-f="sub" style="display:flex;gap:6px"><input name="t" placeholder="+ подцель" style="border-radius:22px"></form>`}
+ <form data-f="sub" style="display:flex;gap:6px"><input name="t" placeholder="+ подцель" value="${esc(DR["sub:"+g.id]||"")}" style="border-radius:22px"></form>`}
 
 // ---------- действия ----------
 function G(id){return D.goals.find(g=>g.id===id)}
@@ -742,7 +775,9 @@ document.addEventListener("click",e=>{
  case"tab":D.tab=v;ui.doneView=false;ui.menu=false;save();scrollTo(0,0);break;
  case"menu":ui.menu=!ui.menu;break;
  case"year":D.year=+v;save();if(D.tab==="map"&&!ui.doneView){MAP.fit=true;const n=D.spheres.reduce((a,x)=>a+mapGoals(x.id).length,0);toast(n?`${v} год: на карте ${n} ${plural(n,"цель","цели","целей")}`:`${v} год: целей на карте нет`);return}break;
- case"new":ui.form={sid:D.spheres[0]&&D.spheres[0].id,term:"y",tracker:false,onMap:true};ui.menu=false;break;
+ case"new":openNew();ui.menu=false;break;
+ case"qdrop":{const t=DR["q:"+v];document.activeElement?.blur();draft("q:"+v,null);ui.addIn=null;if(t){toast("Черновик стёрт",()=>draft("q:"+v,t));return}break}
+ case"fclear":{const o=DR.new;document.activeElement?.blur();draft("new",null);openNew();toast("Черновик стёрт",()=>{draft("new",o);openNew()});return}
  case"close":ui.stale=false;ui.drawer=null;ui.form=null;ui.edSphere=null;ui.edMap=null;ui.confirmDel=null;break;
  case"fold":if(mobile())D.open[v]=!D.open[v];else D.shut[v]=!D.shut[v];ui.addIn=null;save();break;
  case"foldall":{const all=allOpen();D.spheres.forEach(x=>{if(mobile())D.open[x.id]=!all;else D.shut[x.id]=all});save();break}
@@ -750,13 +785,13 @@ document.addEventListener("click",e=>{
  case"open":ui.toast="";ui.undo=null;ui.drawer=v;if(D.tab==="map"){const p=parentOf(G(v));MAP.sel=p&&p.onMap?p.id:v}break;
  case"toggle":{const x=G(v);x.done=!x.done;x.doneAt=x.done?iso(today()):null;if(x.done)x.paused=false;save();if(x.done){const d=sumPts(ptsNow())-pt0;toast(d>0?`Цель выполнена · +${d} на карте целей`:"Цель выполнена — ушла в статистику")}break}
  case"pause":g.paused=!g.paused;if(g.paused)g.done=false;save();break;
- case"setsph":{const p=parentOf(g);if(p&&p.sid!==v)delete g.pid;if(g.sid!==v){delete g.mo;delete g.mp}g.sid=v;subsOf(g).forEach(x=>x.sid=v);save();break}
+ case"setsph":{const p=parentOf(g);if(p&&p.sid!==v)delete g.pid;if(g.sid!==v)[g,...subsOf(g)].forEach(x=>{delete x.ord;if(x===g){delete x.mo;delete x.mp}});g.sid=v;subsOf(g).forEach(x=>x.sid=v);save();break}
  case"addnum":g.num={type:"value",start:0,now:0,goal:100,unit:"",hist:[]};save();break;
  case"ntype":g.num.type=v;save();break;
  case"tracker":g.tracker=!g.tracker;save();break;
  case"stoggle":{const s=g.steps.find(x=>x.id===v);s.done=!s.done;save();break}
  case"sdel":g.steps=g.steps.filter(x=>x.id!==v);save();break;
- case"gdel":if(ui.confirmDel===g.id){subsOf(g).forEach(x=>{delete x.pid});D.goals=D.goals.filter(x=>x.id!==g.id);ui.drawer=null;ui.confirmDel=null;save()}else ui.confirmDel=g.id;break;
+ case"gdel":if(ui.confirmDel===g.id){subsOf(g).forEach(x=>{delete x.pid});D.goals=D.goals.filter(x=>x.id!==g.id);draft("step:"+g.id,null);draft("sub:"+g.id,null);ui.drawer=null;ui.confirmDel=null;save()}else ui.confirmDel=g.id;break;
  case"fsph":ui.form.sid=v;syncForm();break;
  case"fterm":ui.form.term=v;syncForm();break;
  case"ftracker":e.preventDefault();ui.form.tracker=!ui.form.tracker;syncForm();break;
@@ -780,15 +815,15 @@ document.addEventListener("click",e=>{
 function syncForm(){const f=document.querySelector('[data-f="new"]');if(!f)return;const d=new FormData(f);Object.assign(ui.form,{t:d.get("t"),why:d.get("why"),due:d.get("due")||ui.form.due,now:d.get("now"),goal:d.get("goal"),unit:d.get("unit")})}
 document.addEventListener("submit",e=>{
  e.preventDefault();const f=e.target,k=f.dataset.f,d=new FormData(f);
- if(k==="quick"){const t=(d.get("t")||"").trim();if(t){D.goals.push({id:uid(),sid:f.dataset.v,title:t,why:"",due:`${D.year}-12-31`,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num:null,tracker:false,onMap:true,mapAt:iso(today())});save()}ui.addIn=null}
+ if(k==="quick"){const t=(d.get("t")||"").trim();if(t){D.goals.push({id:uid(),sid:f.dataset.v,title:t,why:"",due:`${D.year}-12-31`,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num:null,tracker:false,onMap:true,mapAt:iso(today())});save()}draft("q:"+f.dataset.v,null);ui.addIn=null}
  if(k==="new"){const t=(d.get("t")||"").trim();if(!t){toast("Напиши цель одной строкой");return}
   const now=d.get("now"),goal=d.get("goal");const num=goal!==""&&goal!=null?{type:"value",start:+(now||0),now:+(now||0),goal:+goal,unit:d.get("unit")||"",hist:[]}:null;
   const due=ui.form.term==="d"?(d.get("due")||`${D.year}-12-31`):dueFor(ui.form.term);
   D.goals.push({id:uid(),sid:ui.form.sid,title:t,why:d.get("why")||"",due,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num,tracker:!!(num&&ui.form.tracker),...(ui.form.onMap===false?{onMap:false}:{onMap:true,mapAt:iso(today())})});
-  if(mobile())D.open[ui.form.sid]=true;if(D.tab!=="map")D.tab="goals";ui.form=null;save();{const ng=D.goals[D.goals.length-1];toast(yearGoals().includes(ng)?"Цель добавлена":"Цель добавлена в "+ng.due.slice(0,4)+" год")}}
- if(k==="step"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){g.steps.push({id:uid(),t,done:false});save()}}
- if(k==="sub"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){D.goals.push({id:uid(),sid:g.sid,title:t,why:"",due:g.due||`${D.year}-12-31`,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num:null,tracker:false,pid:g.id,...(g.onMap?{onMap:true,mapAt:iso(today())}:g.onMap===false?{onMap:false}:{})});save()}}
- if(k==="edmap"){const t=(d.get("t")||"").trim();if(ui.edMap==="name"){if(t!==(mapMeta().name||"Super Mike"))setMapMeta({name:t})}else if(t!==(mapMeta().root||""))setMapMeta({root:t});ui.edMap=null}
+  if(mobile())D.open[ui.form.sid]=true;if(D.tab!=="map")D.tab="goals";ui.form=null;draft("new",null);save();{const ng=D.goals[D.goals.length-1];toast(yearGoals().includes(ng)?"Цель добавлена":"Цель добавлена в "+ng.due.slice(0,4)+" год")}}
+ if(k==="step"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){g.steps.push({id:uid(),t,done:false});draft("step:"+g.id,null);save()}}
+ if(k==="sub"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){D.goals.push({id:uid(),sid:g.sid,title:t,why:"",due:g.due||`${D.year}-12-31`,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num:null,tracker:false,pid:g.id,...(g.onMap?{onMap:true,mapAt:iso(today())}:g.onMap===false?{onMap:false}:{})});draft("sub:"+g.id,null);save()}}
+ if(k==="edmap"){draft("map:"+ui.edMap,null);const t=(d.get("t")||"").trim();if(ui.edMap==="name"){if(t!==(mapMeta().name||"Super Mike"))setMapMeta({name:t})}else if(t!==(mapMeta().root||""))setMapMeta({root:t});ui.edMap=null}
  if(k==="wish"){const t=(d.get("t")||"").trim();if(t){D.wishes.unshift({id:uid(),t,done:false});save()}}
  if(k==="enter"){const g=G(f.dataset.v),raw=String(d.get("v")||"").replace(/\s/g,"").replace("−","-").replace(",","."),v=parseFloat(raw),minus=e.submitter&&e.submitter.value==="minus";if(!isNaN(v)){const n=g.num;const h=minus?{d:iso(today()),v:-Math.abs(v),op:"add"}:(n.type==="sum"||raw.startsWith("-")||raw.startsWith("+"))?{d:iso(today()),v,op:"add"}:{d:iso(today()),v,op:"set"};n.hist.push(h);replay(n);if(npct(n)>=100&&!g.done)toast("Цифра достигнута — можно закрыть цель");save()}}
  if(k==="sphere"){const n=(d.get("n")||"").trim();if(!n){toast("Нужно название");return}
@@ -798,19 +833,36 @@ document.addEventListener("submit",e=>{
  const nf=document.querySelector(`[data-f="${k==="sub"?"sub":"step"}"] input`);if((k==="step"||k==="sub")&&nf)nf.focus();
  const wf=document.querySelector('[data-f="wish"] input');if(k==="wish"&&wf)wf.focus();
 });
-document.addEventListener("change",e=>{
- const el=e.target,k=el.dataset&&el.dataset.e;if(!k||!ui.drawer)return;const g=G(ui.drawer);
- if(k==="title")g.title=el.value.trim()||g.title;else if(k==="due")g.due=el.value;else if(k==="why")g.why=el.value;
- else if(k.startsWith("n.")){const f=k.slice(2);g.num[f]=f==="unit"?el.value:parseFloat(el.value)||0}
- save();render();
-});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.e&&flushEd()){if(PD)PDr=true;else render()}}); // нажатие ещё идёт – перерисуем после него, иначе оно пропадёт
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.h){if(d.open)ui.hist=d.dataset.h;else if(ui.hist===d.dataset.h)ui.hist=null}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.drawer||ui.form||ui.edSphere||ui.edMap)){ui.drawer=ui.form=ui.edSphere=ui.edMap=null;render()}});
 document.addEventListener("click",e=>{let r=false;if(ui.menu&&!e.target.closest(".menu,.brand")){ui.menu=false;r=true}
- if(ui.addIn&&!e.target.closest(".inl,[data-a=\"quick\"]")){ui.addIn=null;r=true}if(r)render()},true);
+ if(ui.addIn&&!e.target.closest(".inl,[data-a=\"quick\"]")){ui.addIn=null;document.activeElement?.blur();r=true}if(r)render()},true);
+// --- перетаскивание целей в списке: мышью сразу, пальцем – подержать. Пишем один раз, когда отпустили
+const LD={on:false,st:null,end:null};
+function ldLift(){const s=LD.st,el=s&&document.querySelector(`.cols .rib[data-v="${s.g}"]`);if(!el){LD.st=null;return}
+ const its=[...el.parentNode.children].filter(x=>x.matches(".rib:not(.done)")&&x.classList.contains("pause")===el.classList.contains("pause"));
+ LD.on=true;s.el=el;s.its=its;s.i=s.to=its.indexOf(el);s.r=its.map(x=>{const b=x.getBoundingClientRect();return[b.top+scrollY,b.height]});s.y0=s.y+s.sy;el.closest(".cols").classList.add("drag");el.classList.add("up");
+ if(s.touch&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}ldTick()}
+function ldPlace(){const s=LD.st,n=s.r.length,[t,h]=s.r[s.i],lo=s.r[0][0]-t,hi=s.r[n-1][0]+s.r[n-1][1]-h-t,d=Math.max(lo-14,Math.min(hi+14,s.cy+scrollY-s.y0)),top=t+d,bot=top+h;let to=s.i;
+ s.r.forEach(([a,b],k)=>{if(k<s.i&&top<a+b/2)to=Math.min(to,k);if(k>s.i&&bot>a+b/2)to=Math.max(to,k)});s.to=to;s.el.style.transform=`translateY(${d}px)`;
+ s.its.forEach((x,k)=>{if(k!==s.i)x.style.transform=k>=to&&k<s.i?`translateY(${h+6}px)`:k<=to&&k>s.i?`translateY(${-h-6}px)`:""})}
+function ldTick(){const s=LD.st;if(!LD.on||!s)return;const v=s.cy<90?s.cy-90:s.cy>innerHeight-110?s.cy-innerHeight+110:0;if(v&&s.mv)scrollBy(0,Math.max(-14,Math.min(14,v/5)));ldPlace();requestAnimationFrame(ldTick)}
+function ldEnd(ok){const s=LD.st;if(!s)return;clearTimeout(s.t);LD.st=null;if(!LD.on)return;LD.on=false;LD.end=[Date.now(),s.cx,s.cy];document.querySelector(".cols.drag")?.classList.remove("drag");s.its.forEach(x=>{x.style.transform="";x.classList.remove("up")});
+ if(!(ok&&s.to!==s.i&&G(s.g)&&moveGoal(s.g,s.to))&&MAP.pend)render()}
+document.addEventListener("pointerdown",e=>{if(LD.st){ldEnd(false);return}const el=e.target.closest&&e.target.closest(".cols .rib:not(.done)");if(!el||e.target.closest(".cbx")||(e.pointerType==="mouse"&&e.button))return;
+ const touch=e.pointerType!=="mouse";LD.st={id:e.pointerId,g:el.dataset.v,touch,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,sy:scrollY};if(touch)LD.st.t=setTimeout(ldLift,380)});
+document.addEventListener("pointermove",e=>{const s=LD.st;if(!s||e.pointerId!==s.id)return;s.cx=e.clientX;s.cy=e.clientY;if(LD.on){s.mv=true;return}
+ if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>(s.touch?9:5)){if(s.touch){clearTimeout(s.t);LD.st=null}else{ldLift();if(LD.on)s.mv=true}}});
+document.addEventListener("pointerup",e=>{if(LD.st&&e.pointerId===LD.st.id){if(LD.on){LD.st.cy=e.clientY;ldPlace()}ldEnd(true)}});
+document.addEventListener("pointercancel",e=>{if(LD.st&&e.pointerId===LD.st.id)ldEnd(false)});addEventListener("blur",()=>ldEnd(false));
+document.addEventListener("touchmove",e=>{if(LD.on&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",e=>{if(LD.st&&LD.st.touch)e.preventDefault()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LD.on)ldEnd(false)});
+window.addEventListener("click",e=>{if(e.isTrusted&&LD.end&&Date.now()-LD.end[0]<400&&Math.hypot(e.clientX-LD.end[1],e.clientY-LD.end[2])<12){e.stopImmediatePropagation();e.preventDefault()}},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="7";
-async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
+const KP_V="8";
+async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy&&!LD.on&&!document.activeElement?.matches("input,textarea")){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
 </script>
