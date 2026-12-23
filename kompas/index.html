@@ -209,6 +209,7 @@ body.dark .cv{background-image:radial-gradient(#2B2D3A 1.2px,transparent 1.3px)}
 .hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--onink);border-radius:18px;padding:10px 16px;font-weight:600;font-size:14px;z-index:12;max-width:86%;text-align:center;display:none;pointer-events:none}
 .toast button{margin-left:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .toast{display:flex;align-items:center;width:max-content;max-width:calc(100% - 24px)}
+@media(min-width:861px){.onmap .toast:not(.up){left:auto;right:24px;transform:none;top:90px;bottom:auto;max-width:300px}.onmap .hint{left:auto;right:24px;transform:none;max-width:300px}}
 @media(min-width:861px) and (max-width:1330px){.tabs button{padding:8px 10px;gap:5px;font-size:13px}.top{gap:8px}}
 @media(min-width:861px) and (max-width:1120px){.tabs button svg{display:none}.tabs button{padding:8px 7px;font-size:12.5px}.top .newb{padding:0 14px;font-size:0;gap:0}.yr button{padding:7px 9px;font-size:13px}.brand i{display:none}}
 @media(max-width:860px){.nav{padding-left:8px;padding-right:8px}.nav button{width:auto;flex:1;font-size:10.5px}.main5{padding:8px 14px;border-radius:18px}.main5 b{font-size:14px;-webkit-line-clamp:2}.tl .pl{padding:0 13px}.tl .zm{padding:0}.drawer .hd .rb{width:44px;height:44px}
@@ -554,15 +555,18 @@ function hubSvg(R,S){const L=level(),lf=L.have/L.need,nm=mapMeta().name||"Super 
 const txtW=(()=>{let c;return(t,f)=>{c=c||document.createElement("canvas").getContext("2d");c.font=f+" Onest,system-ui,sans-serif";return c.measureText(t).width}})();
 const SHORT={"Бизнес и работа":"Бизнес","Здоровье и спорт":"Здоровье","Семья и отношения":"Семья","Личностный рост":"Рост","Друзья и окружение":"Друзья"};
 const short=s=>{const n=s.name.trim(),w=n.split(/\s+/)[0]||"";return SHORT[n]||(n.length<=13?n:w.length>12?w.slice(0,11)+"…":w)};
-function layout(cw,fh){const ph=mobile(),asp=cw/Math.max(200,fh),ex=asp>=1?Math.min(1.6,asp):1,ey=asp>=1?1:Math.min(1.35,1/asp),S=D.spheres,ns=S.map(s=>mapGoals(s.id).length);
+function layout(cw,fh){// телефон (окно до 860) – вытянутая форма, шире – ровный круг с одинаковыми секторами
+ const ph=mobile(),asp=cw/Math.max(200,fh),ex=ph&&asp>=1?Math.min(1.6,asp):1,ey=!ph||asp>=1?1:Math.min(1.35,1/asp),S=D.spheres,ns=S.map(s=>mapGoals(s.id).length);
  const key=JSON.stringify([ph,cw,fh,ns,S.map(s=>s.name),document.fonts?document.fonts.status:""]);if(MAP.lay&&MAP.lay.key===key)return MAP.lay;
  let best=null;
- for(const RO of[452,540,650,800,1000,1300]){const HR=166*Math.sqrt(RO/452),fz=Math.min((cw-(ph?14:36))/(2*RO*ex),fh/(2*RO*ey)),K0=Math.max(1,Math.min(ph?3.2:2,(ph?1:.8)/fz)),pt=(t,r)=>[Math.cos(t)*r*ex,Math.sin(t)*r*ey];
-  const wt=ns.map(n=>Math.max(1.4,Math.min(n,9))**.75+.7),sm=wt.reduce((a,b)=>a+b,0);let a=-Math.PI/2-(wt[0]||0)/(sm||1)*Math.PI,minD=999;const pls=[];
+ // таблички сфер: 0 – полное название, 1 – короткое, 2 – значок с подписью, как на телефоне; берём первый вид, которому хватает места
+ const cand=[];for(const md of ph?[2]:[0,1,2]){const icon=md===2,kb=icon?1:.8;for(const RO of[452,540,650,800,1000,1300]){const HR=166*Math.sqrt(RO/452),fz=Math.min((cw-(ph?14:36))/(2*RO*ex),fh/(2*RO*ey)),K0=Math.max(1,Math.min(icon?3.2:2,kb/fz)),pt=(t,r)=>[Math.cos(t)*r*ex,Math.sin(t)*r*ey];
+  const wt=ns.map(n=>ph?Math.max(1.4,Math.min(n,9))**.75+.7:1),sm=wt.reduce((a,b)=>a+b,0);let a=-Math.PI/2-(wt[0]||0)/(sm||1)*Math.PI,minD=999;const pls=[];
   const sec=S.map((s,i)=>{const w=wt[i]/sm*2*Math.PI,a0=a+(S.length>1?.014:0),a1=a+w-(S.length>1?.014:0),m=a+w/2;a+=w;
-   const u=pt(m,1),h=Math.hypot(...u),c=[u[0]/h,u[1]/h],n=ns[i],nm=s.name.length>26?s.name.slice(0,25)+"…":s.name;
-   const pw=(ph?Math.max(30,txtW(short(s),"700 11px")+12):txtW(nm+" 100%","700 13.5px")+76)*K0,up=(ph?16:20)*K0,dn=(ph?31:20)*K0;
-   let sp=[0,0];for(let q=HR;q<RO*1.5;q+=2){sp=[c[0]*q,c[1]*q];const dx=Math.max(Math.abs(sp[0])-pw/2,0),dy=sp[1]-up>0?sp[1]-up:sp[1]+dn<0?-(sp[1]+dn):0;if(Math.hypot(dx,dy)>HR+6&&!pls.some(o=>Math.abs(o[0]-sp[0])<(o[2]+pw)/2+8&&sp[1]-up<o[1]+o[4]+6&&o[1]-o[3]<sp[1]+dn+6))break}pls.push([...sp,pw,up,dn]);
+   const u=pt(m,1),h=Math.hypot(...u),c=[u[0]/h,u[1]/h],n=ns[i],nm=md?short(s):s.name.length>26?s.name.slice(0,25)+"…":s.name;
+   const pw=(icon?Math.max(30,txtW(short(s),"700 11px")+12):txtW(nm+" 100%","700 13.5px")+76)*K0,up=(icon?16:20)*K0,dn=(icon?31:20)*K0;
+   const v0=pt(a0,1),v1=pt(a1,1),inSec=o=>S.length<2||[[-1,-1],[1,-1],[-1,1],[1,1]].every(([x,y])=>{const k=[o[0]+x*(pw/2+2),o[1]+(y<0?-up:dn)];return Math.hypot(...k)<RO-3&&(a1-a0>3||v0[0]*k[1]-v0[1]*k[0]>0&&v1[0]*k[1]-v1[1]*k[0]<0)});
+   let sp=[0,0],alt=null;for(let q=HR;q<RO*1.5;q+=2){sp=[c[0]*q,c[1]*q];const dx=Math.max(Math.abs(sp[0])-pw/2,0),dy=sp[1]-up>0?sp[1]-up:sp[1]+dn<0?-(sp[1]+dn):0;if(Math.hypot(dx,dy)>HR+6&&!pls.some(o=>Math.abs(o[0]-sp[0])<(o[2]+pw)/2+8&&sp[1]-up<o[1]+o[4]+6&&o[1]-o[3]<sp[1]+dn+6)){alt=alt||sp;if(ph||inSec(sp))break;if(q>RO*.8){sp=alt;break}}}pls.push([...sp,pw,up,dn]);
    const e0=pt(a0,1),e1=pt(a1,1),ray=(e,p)=>{const l=Math.hypot(...e),dot=(e[0]*p[0]+e[1]*p[1])/l;return dot<0?1e9:Math.abs(e[0]*p[1]-e[1]*p[0])/l};
    const ok=(p,D)=>{const r=D/2;if(Math.hypot(...p)<HR+r+7)return false;if(S.length>1&&(ray(e0,p)<r+5||ray(e1,p)<r+5))return false;
     const dx=Math.max(Math.abs(p[0]-sp[0])-pw/2,0),dy=Math.max(sp[1]-up-p[1],p[1]-sp[1]-dn,0);if(Math.hypot(dx,dy)<r+7)return false;
@@ -575,8 +579,10 @@ function layout(cw,fh){const ph=mobile(),asp=cw/Math.max(200,fh),ex=asp>=1?Math.
      for(let R=2;R<=5&&R<=cnt;R++)for(const f of[.92,.8,1]){const rs=[...Array(R)].map((_,k)=>hi-k*stp*f).filter(r=>r>=mn-1);if(rs.length<R)continue;
       const l=[];let left=cnt;for(const r of rs){let k=left,g=null;for(;k>0;k--){for(const tg of[false,true]){const q=row(r,k,D,tg);if(q&&free([...l,...q],D)){g=q;break}}if(g)break}if(g){l.push(...g);left-=k}if(!left)break}if(!left)return{D,l}}}
     return{D:36,l:[...Array(cnt)].map((_,j)=>pt(a0+(a1-a0)*(j+.5)/cnt,RO*.86)),bad:1}};
-   const k=pack();if(n)minD=Math.min(minD,k.D);return{s,a0,a1,m,sp,pw,up,dn,nm,D:k.D,slots:k.l,bad:k.bad}});
-  best={key,ph,ex,ey,RO,HR,fz,K0,pt,sec,minD};if(minD>=(ph?70:82))break}
+   const k=pack();if(n)minD=Math.min(minD,k.D);const pin=ph||inSec(sp);return{s,a0,a1,m,sp,pw,up,dn,nm,pin,D:k.D,slots:k.l,bad:k.bad}});
+  best={key,ph,icon,kb,ex,ey,RO,HR,fz,K0,pt,sec,minD};if(minD>=(ph?70:82))break}
+  cand.push(best);if(best.sec.every(q=>q.pin&&!q.bad)&&best.minD/best.RO>=.2)break}
+ const good=cand.filter(c=>c.sec.every(q=>q.pin&&!q.bad)).sort((a,b)=>b.minD/b.RO-a.minD/a.RO);best=cand[cand.length-1]===good.find(c=>c.minD/c.RO>=.2)?cand[cand.length-1]:good[0]||cand[cand.length-1];
  return MAP.lay=best}
 function wedge(L,q,f){const n=40,full=[],inn=[],out=[];for(let i=0;i<=n;i++){const o=L.pt(q.a0+(q.a1-q.a0)*i/n,L.RO),h=Math.hypot(...o),I=[o[0]/h*L.HR,o[1]/h*L.HR];full.push(o);inn.push(I);out.push([I[0]+(o[0]-I[0])*f,I[1]+(o[1]-I[1])*f])}
  const xy=a=>a.map(p=>p.map(v=>v.toFixed(1))).join("L"),poly=a=>"M"+xy(a.concat([...inn].reverse()))+"Z",c=P(q.s).br;q.full=full;
@@ -592,8 +598,8 @@ function mapWorld(L){let E="",H="";const var_=s=>`--b:${P(s).br};--kk:${IK(P(s))
    H+=`<div class="n g5 ${g.id===MAP.sel?"sel":""} ${g.paused?"pz":""}" data-a="open" data-v="${g.id}" data-g="${g.id}" title="${esc(g.title)}" style="${var_(s)}left:${r1(p[0])}px;top:${r1(p[1])}px;width:${S}px;height:${S}px"><svg class="rg" width="${S}" height="${S}"><g fill="none" stroke-width="5"><circle cx="${S/2}" cy="${S/2}" r="${r}" stroke="${c}" stroke-opacity=".28"/>${f?`<circle cx="${S/2}" cy="${S/2}" r="${r}" stroke="${g.done?"var(--green)":c}" stroke-linecap="round" stroke-dasharray="${f*C} ${C}" transform="rotate(-90 ${S/2} ${S/2})"/>`:""}</g>${dots}</svg><b style="font-size:${fs}px">${esc(g.title)}</b><small style="font-size:${Math.max(8,S*.097)}px">${cnt}</small><span class="fc">${`<i>${esc(g.title)}</i>`}</span>${g.done?`<span class="okb">${ic("check",16,"#fff",3.6)}</span>`:""}</div>`;
    if(g.id===MAP.sel){const dir=p[1]<0?-1:1,sh=sb.slice(0,6);    sh.forEach((x,i)=>{const b=[p[0],p[1]+dir*(S/2+26+i*36)];MAP.pos[x.id]={p:b,r:14,sid:s.id,sub:g.id};if(!i)E+=ln(p,[b[0],p[1]+dir*(S/2+26+(sh.length-1)*36)],c,2,'stroke-dasharray="3 5"');H+=`<div class="n b5" data-a="open" data-v="${x.id}" data-g="${x.id}" style="${var_(s)}left:${b[0]}px;top:${b[1]}px">${ckm(x.done)}<span>${esc(x.title)}</span></div>`})}});
   const pc=Math.round(sShare(s.id)*100)+"%";
-  H+=L.ph?`<div class="n fi ${lt(s)}" data-a="msph" data-v="${s.id}" style="${var_(s)}left:${q.sp[0]}px;top:${q.sp[1]}px"><span>${ic(s.icon,17,"currentColor",2.2)}</span><u>${esc(short(s))}</u></div>`
-   :`<div class="n sp5 ${lt(s)}" data-a="msph" data-v="${s.id}" style="${var_(s)}left:${q.sp[0]}px;top:${q.sp[1]}px">${ic(s.icon,18,"currentColor",2.3)}${esc(q.nm)} <em>${pc}</em><button data-a="mnew" data-v="${s.id}" title="Новая цель в этой сфере">${ic("plus",14,"currentColor",2.8)}</button></div>`});
+  H+=L.icon?`<div class="n fi ${lt(s)}" data-a="msph" data-v="${s.id}" title="${esc(s.name)} · ${pc}" style="${var_(s)}left:${q.sp[0]}px;top:${q.sp[1]}px"><span>${ic(s.icon,17,"currentColor",2.2)}</span><u>${esc(short(s))}</u></div>`
+   :`<div class="n sp5 ${lt(s)}" title="${esc(s.name)}" data-a="msph" data-v="${s.id}" style="${var_(s)}left:${q.sp[0]}px;top:${q.sp[1]}px">${ic(s.icon,18,"currentColor",2.3)}${esc(q.nm)} <em>${pc}</em><button data-a="mnew" data-v="${s.id}" title="Новая цель в этой сфере">${ic("plus",14,"currentColor",2.8)}</button></div>`});
  if(MAP.gain&&Date.now()<MAP.gain.till)for(const[id,v]of Object.entries(MAP.gain.ids)){const o=MAP.pos[id];if(o&&!o.sub)H+=`<span class="n gain" style="left:${o.p[0]}px;top:${o.p[1]-o.r}px">+${v}</span>`}
  return `<svg width="1" height="1">${E}</g></svg>${H}<svg class="hub" width="1" height="1">${hubSvg(L.HR,D.spheres)}</svg>`}
 function mapMount(){const cv=document.getElementById("cv");if(!cv)return;if(!ui.drawer&&!ui.form&&!ui.edMap)scrollTo(0,0);const ph=mobile(),top=document.querySelector(".top").getBoundingClientRect().bottom+(ph?8:10),nv=document.querySelector(".nav"),n=toMove().length,mm=mapMeta(),empty=!yearGoals().some(onRoot);
@@ -604,12 +610,15 @@ function mapMount(){const cv=document.getElementById("cv");if(!cv)return;if(!ui.
  MAP.pad=ph?{t:(n?62:8)+66,b:bt+54,l:0,r:0}:{t:16,b:16,l:0,r:0};
  const cw=cv.clientWidth,ch=cv.clientHeight;
  if(!D.spheres.length){cv.innerHTML=`<div class="empty" style="max-width:420px;margin:60px auto">Карта строится по сферам. Добавь первую сферу в разделе «Цели».</div>`;return}
- const L=layout(cw,ch-MAP.pad.t-MAP.pad.b);
- cv.innerHTML=`<div class="wd" id="wd">${mapWorld(L)}</div><div class="hint" id="mhint"></div>`+(ph?`${tr?`<div class="tl" style="left:14px;top:6px">${tr}</div>`:""}<div class="tl" style="left:14px;right:14px;top:${n?62:6}px">${mg}</div><div class="tl" style="left:14px;right:14px;bottom:${bt}px">${zm}<span style="flex:1;pointer-events:none"></span><button class="pl dk" data-a="mnew" title="Новая цель" style="height:50px;border-radius:25px">${ic("plus",18,"currentColor",2.6)}Цель</button></div>`
+ cv.innerHTML=`<div class="wd" id="wd"></div><div class="hint" id="mhint"></div>`+(ph?`${tr?`<div class="tl" style="left:14px;top:6px">${tr}</div>`:""}<div class="tl" style="left:14px;right:14px;top:${n?62:6}px">${mg}</div><div class="tl" style="left:14px;right:14px;bottom:${bt}px">${zm}<span style="flex:1;pointer-events:none"></span><button class="pl dk" data-a="mnew" title="Новая цель" style="height:50px;border-radius:25px">${ic("plus",18,"currentColor",2.6)}Цель</button></div>`
   :`<div class="tl" style="left:24px;top:14px;flex-direction:column;align-items:flex-start;gap:12px">${tr}<div style="width:226px">${mg}</div></div><div class="tl" style="left:24px;bottom:${bt}px">${zm}</div><div class="tl" style="right:24px;bottom:${bt}px"><button class="pl dk" data-a="mnew">${ic("plus",18,"currentColor",2.5)}Цель</button></div>`);
+ let fh=ch-MAP.pad.t-MAP.pad.b;
+ if(!ph){const b=cv.getBoundingClientRect(),cx=cw/2,cy=ch/2;let r=Math.min(fh/2,cw/2-18);cv.querySelectorAll(".tl>*").forEach(e=>{const q=e.getBoundingClientRect(),dx=Math.max(q.left-b.left-cx,0,cx-(q.right-b.left)),dy=Math.max(q.top-b.top-cy,0,cy-(q.bottom-b.top));r=Math.min(r,Math.hypot(dx,dy)-10)});fh=Math.max(240,Math.floor(r*2))}
+ if(MAP.lay&&MAP.lay.ph!==ph)MAP.fit=true;
+ const L=layout(cw,fh);document.getElementById("wd").innerHTML=mapWorld(L);
  if(MAP.fit)fitAll();applyView()}
 function fitAll(){const cv=document.getElementById("cv"),L=MAP.lay;MAP.fit=true;MAP.sph=null;MAP.z=L.fz;MAP.x=cv.clientWidth/2;MAP.y=MAP.pad.t+(cv.clientHeight-MAP.pad.t-MAP.pad.b)/2}
-const kZ=(L,z)=>Math.max(1,Math.min(L.K0,(L.ph?1:.8)/z));
+const kZ=(L,z)=>Math.max(1,Math.min(L.K0,L.kb/z));
 function applyView(anim){const w=document.getElementById("wd"),L=MAP.lay,cv=document.getElementById("cv");if(!w||!L)return;const mx=L.RO*L.ex*MAP.z,my=L.RO*L.ey*MAP.z,cw=cv.clientWidth,ch=cv.clientHeight;
  MAP.x=Math.max(90-mx,Math.min(cw-90+mx,MAP.x));MAP.y=Math.max(90-my,Math.min(ch-90+my,MAP.y));
  if(anim){w.classList.add("an");clearTimeout(MAP.ant);MAP.ant=setTimeout(()=>w.classList.remove("an"),320)}
@@ -617,7 +626,7 @@ function applyView(anim){const w=document.getElementById("wd"),L=MAP.lay,cv=docu
  w.classList.toggle("far",MAP.z*Math.min(118,L.minD)*.115<6.4);w.classList.toggle("hfar",MAP.z*L.HR<100);
  const p=document.getElementById("mzp");if(p)p.textContent=Math.round(MAP.z/L.fz*100)+"%"}
 function zoomAt(k,x,y,anim){const L=MAP.lay;if(!L)return;const z=Math.max(L.fz*.6,Math.min(Math.max(2.4,L.fz*3),MAP.z*k));k=z/MAP.z;MAP.x=x-(x-MAP.x)*k;MAP.y=y-(y-MAP.y)*k;MAP.z=z;MAP.fit=false;applyView(anim)}
-function zoomSph(id){const L=MAP.lay,q=L.sec.find(s=>s.s.id===id);if(!q)return;const cv=document.getElementById("cv"),pts=[...q.slots.flatMap(p=>[[p[0]-q.D/2-14,p[1]-q.D/2-14],[p[0]+q.D/2+14,p[1]+q.D/2+14]]),[q.sp[0]-(L.ph?50:q.pw/2),q.sp[1]-24],[q.sp[0]+(L.ph?50:q.pw/2),q.sp[1]+44]],x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),W=cv.clientWidth-16,H=cv.clientHeight-MAP.pad.t-MAP.pad.b-10;
+function zoomSph(id){const L=MAP.lay,q=L.sec.find(s=>s.s.id===id);if(!q)return;const cv=document.getElementById("cv"),pts=[...q.slots.flatMap(p=>[[p[0]-q.D/2-14,p[1]-q.D/2-14],[p[0]+q.D/2+14,p[1]+q.D/2+14]]),[q.sp[0]-(L.icon?50:q.pw/2),q.sp[1]-24],[q.sp[0]+(L.icon?50:q.pw/2),q.sp[1]+44]],x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),W=cv.clientWidth-16,H=cv.clientHeight-MAP.pad.t-MAP.pad.b-10;
  MAP.z=Math.min(1.7,W/(x1-x0+16),H/(y1-y0+16));MAP.x=cv.clientWidth/2-(x0+x1)/2*MAP.z;MAP.y=MAP.pad.t+5+H/2-(y0+y1)/2*MAP.z;MAP.fit=false;MAP.sph=id;applyView(true)}
 // --- изменения на карте и «Отменить» ---
 const MF=["sid","pid","mo","mp","onMap","mapAt"];
@@ -800,7 +809,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.drawer||ui.form
 document.addEventListener("click",e=>{let r=false;if(ui.menu&&!e.target.closest(".menu,.brand")){ui.menu=false;r=true}
  if(ui.addIn&&!e.target.closest(".inl,[data-a=\"quick\"]")){ui.addIn=null;r=true}if(r)render()},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="6";
+const KP_V="7";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
