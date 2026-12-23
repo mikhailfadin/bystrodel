@@ -31,8 +31,7 @@ svg{flex:none}
 .tabs button{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:18px;font-size:14px;font-weight:600;color:var(--dim)}
 .tabs button.on{background:var(--bg);color:var(--ink)}
 .sp{flex:1}
-.yr{display:flex;gap:3px;background:var(--card);padding:4px;border-radius:22px}
-.yr button{padding:7px 14px;border-radius:18px;font-size:15px;font-weight:700;color:var(--dim)}.yr button.on{background:var(--ink);color:var(--onink)}
+.yr{font-size:36px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;padding:0 8px;white-space:nowrap}
 .btn{height:46px;padding:0 22px;border-radius:23px;background:var(--ink);color:var(--onink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .btn.ghost{background:var(--card);color:var(--ink)}.btn.green{background:var(--green);color:#fff}.btn.sm{height:38px;padding:0 16px;font-size:14px}
 .rb{width:42px;height:42px;border-radius:50%;background:var(--card);display:inline-flex;align-items:center;justify-content:center}
@@ -126,7 +125,7 @@ svg{flex:none}
 .tobd{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--dim);padding:5px 9px;border-radius:12px;background:var(--card);white-space:nowrap}.bdok{font-size:12px;font-weight:600;color:var(--green);white-space:nowrap}
 .msync{display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--mute);font-size:12.5px;font-weight:600}.sync.error,.sync.auth{color:var(--red)}
 .noauth{background:var(--card);border-radius:28px;padding:40px 28px;text-align:center;max-width:460px;margin:40px auto;line-height:1.5}.noauth a{display:inline-flex;margin-top:18px;text-decoration:none}
-.foot{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.foot{display:flex;gap:8px;margin-top:auto;padding-top:10px}.foot.two{margin-top:0;padding-top:0}.foot .ghost{background:var(--bg)}.foot .ok{color:var(--green)}.foot .del{color:var(--dim)}.foot .del.sure{color:var(--red)}
 .dang{color:var(--red);font-weight:600;font-size:13.5px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--onink);padding:12px 18px;border-radius:16px;font-weight:600;font-size:14px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .nav,.fab{display:none}
@@ -135,7 +134,7 @@ svg{flex:none}
 @media(max-width:860px){
  .app{padding:calc(10px + env(safe-area-inset-top)) 14px 120px}
  .top .tabs,.top .newb{display:none}
- .yr button{padding:6px 10px;font-size:14px}
+ .yr{font-size:34px;padding:0 2px 0 4px}
  .top{gap:8px}.thm,.yr{flex:none}.brand{white-space:nowrap}
  @media(max-width:440px){.brand i{display:none}.brand b{font-size:22px}}
  .brand .lg{width:48px;height:48px}.brand b{font-size:24px}
@@ -157,9 +156,9 @@ svg{flex:none}
  .tic{width:40px;height:40px}
  .bar{height:28px}
  .agrid{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px 14px;border-radius:22px}.tile b{font-size:26px}
- .a2{grid-template-columns:1fr}
- .rate{grid-template-columns:repeat(10,1fr);gap:3px}.rate .rn{grid-column:1/-1;margin-top:6px}
- .rate button{height:30px;font-size:12px}
+ .a2{grid-template-columns:minmax(0,1fr)}
+ .rate{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}.rate .rn{grid-column:1/-1;margin-top:6px}
+ .rate button{height:30px;padding:0;font-size:12px}
  .srow{grid-template-columns:96px 1fr 40px;font-size:13px}
  .drawer{top:auto;left:0;width:100%;max-height:92vh;border-radius:28px 28px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
  .wish .x{opacity:1}
@@ -190,7 +189,7 @@ body.dark .cv{background-image:radial-gradient(#2B2D3A 1.2px,transparent 1.3px)}
 .lift{z-index:30!important;box-shadow:0 14px 34px rgba(0,0,0,.35)!important;pointer-events:none;opacity:.94}
 /* зона нажатия не меньше 44 точек на экране при любом масштабе */
 .wd .g5::after,.wd .add5::after,.fi::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:max(100%,calc(46px*var(--k,1)));height:max(100%,calc(46px*var(--k,1)))}.fi::after{width:46px;height:46px;left:0;top:0}
-.fi span,.fi u{z-index:1}.yr button{position:relative}.yr button::after{content:"";position:absolute;inset:-8px 0}
+.fi span,.fi u{z-index:1}
 .okb{position:absolute;right:-2%;bottom:-2%;width:calc(16px*var(--k,1));height:calc(16px*var(--k,1));border-radius:50%;background:var(--green);display:none;align-items:center;justify-content:center;z-index:2}.okb svg{width:70%;height:70%}.far .okb{display:flex}
 .gain{background:var(--green);color:#fff;font-weight:800;font-size:15px;line-height:1;border-radius:13px;padding:6px 10px;z-index:20;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-50%) scale(var(--k,1));animation:gain .45s ease-out}@keyframes gain{0%{opacity:0;margin-top:26px}60%{opacity:1;margin-top:-6px}100%{margin-top:0}}
 .mc{display:flex;flex-direction:column;gap:12px}.mc>*{flex:none}.mc h3{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}.mc .inf{display:flex;flex-wrap:wrap;gap:6px}.mc .tag{font-size:13px;padding:7px 12px;border-radius:14px}
@@ -213,7 +212,7 @@ body.dark .cv{background-image:radial-gradient(#2B2D3A 1.2px,transparent 1.3px)}
 .toast{display:flex;align-items:center;width:max-content;max-width:calc(100% - 24px)}
 @media(min-width:861px){.onmap .toast:not(.up){left:auto;right:24px;transform:none;top:90px;bottom:auto;max-width:300px}.onmap .hint{left:auto;right:24px;transform:none;max-width:300px}}
 @media(min-width:861px) and (max-width:1330px){.tabs button{padding:8px 10px;gap:5px;font-size:13px}.top{gap:8px}}
-@media(min-width:861px) and (max-width:1120px){.tabs button svg{display:none}.tabs button{padding:8px 7px;font-size:12.5px}.top .newb{padding:0 14px;font-size:0;gap:0}.yr button{padding:7px 9px;font-size:13px}.brand i{display:none}}
+@media(min-width:861px) and (max-width:1120px){.tabs button svg{display:none}.tabs button{padding:8px 7px;font-size:12.5px}.top .newb{padding:0 14px;font-size:0;gap:0}.yr{font-size:30px;padding:0 4px}.brand i{display:none}}
 @media(max-width:860px){.nav{padding-left:8px;padding-right:8px}.nav button{width:auto;flex:1;font-size:10.5px}.main5{padding:8px 14px;border-radius:18px}.main5 b{font-size:14px;-webkit-line-clamp:2}.tl .pl{padding:0 13px}.tl .zm{padding:0}.drawer .hd .rb{width:44px;height:44px}
  .onmap .toast{top:calc(74px + env(safe-area-inset-top));bottom:auto}.toast.up{top:calc(8px + env(safe-area-inset-top));bottom:auto}.toast button{padding:12px 6px;margin:-12px -6px -12px 8px}}
 </style>
@@ -256,7 +255,7 @@ function seedRows(){ // стартовый набор: шесть сфер и х
  const S=[["biz","Бизнес и работа",0],["health","Здоровье и спорт",1],["family","Семья и отношения",2],["growth","Личностный рост",3],["friends","Друзья и окружение",4],["bright","Яркая жизнь",5]];
  S.forEach(([icon,name,p],i)=>setRow("s:"+icon,"sphere",{id:icon,name,icon,pal:p,pos:i}));
  WISH0.forEach((w,i)=>setRow("w:w"+String(i+1).padStart(2,"0"),"wish",{id:"w"+String(i+1).padStart(2,"0"),t:w.t,done:w.done,pos:i}));
- setRow("m:meta","meta",{seeded:true});
+ setRow("m:meta","meta",{seeded:true});setRow("m:year","meta",{y:startYear(),moved:{}});
 }
 /* ---------- хранение и синхронизация: строки compass_items в Supabase, тот же вход, что в Быстроделе ---------- */
 const SUPA_URL="https://yqumtlykftuxswbhnfru.supabase.co", SUPA_KEY="sb_publishable_swH79jNgc-iQc04BGmSldw_3n9na-Uy";
@@ -307,11 +306,11 @@ async function initCloud(){
  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const{data}=await sb.auth.getSession();user=data.session?.user||null;
  if(!user){setSync("auth");ui.noauth=true;render();sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)location.reload()});return}
- await pull();await push();render();
+ const ok=await pull();await push();render();if(ok)moveYear();
  sb.channel("kp-live").on("postgres_changes",{event:"*",schema:"public",table:"compass_items",filter:`user_id=eq.${user.id}`},()=>pull()).subscribe();
  addEventListener("online",()=>{push();pull()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pull()}});
- setInterval(()=>{push();pull()},60e3)}
+ setInterval(async()=>{await push();if(await pull())moveYear()},60e3)}
 // шаг цели → входящие Быстродела (таблица tasks, как перенос из Горизонта)
 // шаг цели → входящие Горизонта (таблица hz_items); из Горизонта Майк сам переносит в Быстродел
 const HZ_PROJ={biz:"Бизнес",health:"Здоровье",family:"Семья и отношения",growth:"Развитие",bright:"Яркая жизнь"};
@@ -321,13 +320,43 @@ async function stepToHz(g,st){
  const{error}=await sb.from("hz_items").insert(row);if(error){toast("Не удалось перенести: "+error.message);return}
  st.hz=true;save();render();toast("Шаг во входящих Горизонта")}
 fromRows();
-const YEARS=()=>{const y=new Date().getFullYear();return[y,y+1]};
-if(!YEARS().includes(D.year))D.year=YEARS()[0];
+/* Год целей один. Его хранит строка m:year (kind meta, прежние версии такие строки не трогают): {y, moved}.
+ Правило: берём больший из двух – записанный и календарный. Новичок в декабре сразу получает следующий год, в остальные месяцы – текущий.
+ 1 января год на экране меняется сам; невыполненные цели остаются на виду при любом сроке, сроки сами не сдвигаются. */
+const startYear=()=>{const t=new Date();return t.getFullYear()+(t.getMonth()===11?1:0)};
+const yearRow=()=>{const r=rows["m:year"];return r&&!r.deleted&&r.data||null};
+function setYear(){const m=yearRow();D.year=Math.max(new Date().getFullYear(),m&&+m.y||startYear())}
+setYear();
+/* Разовый перенос целей 2026 → 2027 (просьба владельца, 23.12.2026). Прежний срок остаётся в самой цели (due0) и вторым экземпляром в m:year.moved.
+ Идёт только по свежей выгрузке из облака и мимо очереди отправки: каждая цель меняется одним запросом и лишь тогда, когда в облаке она та же, что мы прочитали.
+ Оборвалось – продолжится с оставшихся: у перенесённых срок уже 2027 и есть due0. Отметка m:year ставится последней.
+ Вернуть прежние сроки: kompasOldDates() в консоли браузера. */
+const MV={from:"2026",to:"2027"},mvDate=d=>String(d||"").slice(0,5)===MV.from+"-"?MV.to+d.slice(4):null;
+const mvList=m=>m&&m.back?[]:Object.entries(rows).filter(([,r])=>r.kind==="goal"&&!r.deleted&&r.data.due0===undefined&&mvDate(r.data.due)&&(!m||(m.moved||{})[r.data.id]===r.data.due));
+const mvGoal=x=>({...x,due0:x.due,due:mvDate(x.due),steps:(x.steps||[]).map(s=>mvDate(s.due)?{...s,due0:s.due,due:mvDate(s.due)}:s)});
+async function putIf(id,r,data){const{data:ok,error}=await sb.from("compass_items").update({data,updated_at:nowIso()}).eq("user_id",user.id).eq("id",id).eq("updated_at",r.updated_at).select("id,updated_at");if(error)throw error;return ok&&ok[0]}
+let mvBusy=false;
+async function moveYear(){if(mvBusy||!sb||!user||!ready||!navigator.onLine)return;mvBusy=true;let n=0;
+ try{for(let k=0;k<4;k++){if(dirty.size||pushing)break;const m=yearRow(),old=D.year===+MV.to,l=m||old?mvList(m):[];
+  if(!l.length){if(!m){const moved={};if(old)Object.values(rows).forEach(r=>{if(r.kind==="goal"&&!r.deleted&&r.data.due0)moved[r.data.id]=r.data.due0});
+    const w={user_id:user.id,id:"m:year",kind:"meta",data:{y:D.year,moved},deleted:false,updated_at:nowIso()},{error}=await sb.from("compass_items").upsert([w],{onConflict:"user_id,id"});if(error)throw error;
+    rows["m:year"]={kind:w.kind,data:w.data,deleted:false,updated_at:w.updated_at};persist()}break}
+  for(const[id,r]of l){const was=r.data.due,ok=await putIf(id,r,mvGoal(r.data));if(!ok)continue;n++;
+   const c=rows[id];if(c&&c.data.due===was){c.data=mvGoal(c.data);if(!dirty.has(id))c.updated_at=ok.updated_at}const g=G(c.data.id);if(g&&g.due===was)Object.assign(g,mvGoal(g));persist()}
+  if(!await pull())break}}
+ catch(e){console.warn("компас: перенос года",e)}
+ mvBusy=false;if(!n)return;
+ if(!ui.drawer&&!ui.form&&!ui.edSphere&&!ui.edMap&&!document.activeElement?.matches("input,textarea"))toast(`${n} ${plural(n,"цель перенесена","цели перенесены","целей перенесено")} в ${MV.to} год`);else ui.stale=true}
+window.kompasOldDates=async()=>{if(!await pull()||dirty.size)return"Нет связи с облаком или есть неотправленные правки, попробуй ещё раз";const m=yearRow()||{y:D.year,moved:{}};
+ setRow("m:year","meta",{...m,back:true});let n=0,skip=0;
+ D.goals.forEach(g=>{const o=g.due0??(m.moved||{})[g.id];if(!o)return;if(g.due!==mvDate(o)){skip++;return}g.due=o;delete g.due0;(g.steps||[]).forEach(s=>{if(s.due0){s.due=s.due0;delete s.due0}});n++});save();render();
+ return`Прежний срок вернулся у целей: ${n}. Пропущено, потому что срок потом меняли вручную: ${skip}`};
 const sph=id=>D.spheres.find(s=>s.id===id)||{name:"Без сферы",pal:0,icon:"dot",id};
 const P=s=>PAL[s.pal%PAL.length];
 const SF=p=>D.dark?`color-mix(in srgb, ${p.br} 46%, #15161D)`:p.soft, IK=p=>D.dark?p.soft:p.ink;
 const applyTheme=()=>{document.body.classList.toggle('dark',!!D.dark);document.documentElement.classList.toggle('dark',!!D.dark);document.querySelector('meta[name=theme-color]').content=D.dark?'#121319':'#EEF0F7'};
-const yearGoals=()=>D.goals.filter(g=>{const y=+(g.due||String(D.year)).slice(0,4);return g.done?(+(g.doneAt||"").slice(0,4)===D.year||y===D.year):y===D.year||(y<D.year&&new Date().getFullYear()<=D.year)});
+// невыполненные видны всегда; выполненные – до 1 января после года выполнения или срока, потом остаются в «Выполненных целях»
+const yearGoals=()=>D.goals.filter(g=>!g.done||!g.doneAt||Math.max(+g.doneAt.slice(0,4),+(g.due||"").slice(0,4)||0)>=new Date().getFullYear());
 const status=g=>g.done?"done":g.paused?"pause":(g.steps.some(s=>s.done)||(g.num&&g.num.now!==g.num.start))?"go":"new";
 const ST={new:"поставлено",go:"в процессе",done:"выполнено",pause:"отложено"};
 const dueLbl=g=>{if(!g.due)return"";const d=new Date(g.due);return MN[d.getMonth()]+(d.getFullYear()!==D.year?" "+d.getFullYear():"")};
@@ -371,14 +400,14 @@ function toast(t,undo){ui.toast=t;ui.undo=undo||null;render();clearTimeout(toast
 
 // ---------- отрисовка ----------
 function render(){
- if(MAP.busy||LD.on){MAP.pend=true;return}MAP.pend=PDr=false;const fk=focusKey();flushEd();if(ui.form)keepNew();
+ if(MAP.busy||LD.on){MAP.pend=true;return}MAP.pend=PDr=false;setYear();const fk=focusKey();flushEd();if(ui.form)keepNew();
  if(!ui.drawer){ui.fromMap=false;MAP.sel=null}
  const tab=D.tab,onMap=tab==="map"&&!ui.doneView;gainCheck(onMap);
  const TABS=[["goals","target","Цели"],["map","map","Карта целей"],["tracker","track","Трекер"],["wishes","star","Хотелки"],["stats","chart","Аналитика"]];
  let h=`<div class="top"><button class="brand" data-a="menu">${LOGO}<span><b>Компас</b><br><i>цели и видение ▾</i></span></button>
  <div class="tabs">${TABS.map(([k,i,t])=>`<button class="${tab===k&&!ui.doneView?"on":""}" data-a="tab" data-v="${k}">${ic(i,17)}${t}</button>`).join("")}<button class="${ui.doneView?"on":""}" data-a="doneview">${ic("trophy",17)}Выполненные цели</button></div><div class="sp"></div>
  <button class="thm" data-a="theme" title="Тема">${ic(D.dark?"sun":"moon",19)}</button>
- <div class="yr">${YEARS().map(y=>`<button class="${D.year===y?"on":""}" data-a="year" data-v="${y}">${y}</button>`).join("")}</div>
+ <div class="yr" title="Год целей">${D.year}</div>
  <button class="btn newb" data-a="new" ${onMap?'style="display:none"':""}>${ic("plus",18,"currentColor",2.4)}Новая цель</button>
  ${ui.menu?menuHtml():""}</div>`;
  h+=ui.noauth?`<div class="noauth"><b style="font-size:20px">Нужно войти</b><br><br>Компас использует тот же вход, что Быстродел и Горизонт.<br><a class="btn" href="../">Открыть Быстродел и войти</a></div>`:!ready?`<div class="noauth" style="color:var(--dim)">Загружаю из облака…</div>`:ui.doneView?doneHtml():tab==="goals"?goalsHtml():tab==="map"?`<div class="cv" id="cv"></div>`:tab==="tracker"?trackerHtml():tab==="wishes"?wishesHtml():statsHtml();
@@ -399,7 +428,7 @@ function menuHtml(){return `<div class="menu" style="left:0;top:58px"><a href=".
 function counts(list){const a=list.map(status);return{all:list.length,done:a.filter(x=>x==="done").length,go:a.filter(x=>x==="go").length,new:a.filter(x=>x==="new").length,pause:a.filter(x=>x==="pause").length}}
 function goalsHtml(){
  const yg=yearGoals(),c=counts(yg);
- let h=`<div class="h1row"><span class="h1">Цели${mobile()?" "+D.year:""}</span><span class="sub">${c.done} выполнено · ${c.go} в процессе · ${c.new} поставлено${c.pause?` · ${c.pause} отложено`:""}</span>${c.done&&mobile()?`<button class="link" data-a="doneview">Выполненные цели →</button>`:""}${D.spheres.length?`<button class="link foldall" data-a="foldall">${ic(allOpen()?"up":"down",15)}${allOpen()?"Свернуть все":"Развернуть все"}</button>`:""}</div>`;
+ let h=`<div class="h1row"><span class="h1">Цели</span><span class="sub">${c.done} выполнено · ${c.go} в процессе · ${c.new} поставлено${c.pause?` · ${c.pause} отложено`:""}</span>${c.done&&mobile()?`<button class="link" data-a="doneview">Выполненные цели →</button>`:""}${D.spheres.length?`<button class="link foldall" data-a="foldall">${ic(allOpen()?"up":"down",15)}${allOpen()?"Свернуть все":"Развернуть все"}</button>`:""}</div>`;
  const fold=s=>{const p=P(s),gs=yg.filter(g=>g.sid===s.id),act=gs.filter(g=>!g.paused),dn=act.filter(g=>g.done).length,open=mobile()?!!D.open[s.id]:!D.shut[s.id];
   gs.sort(byList);const q=DR["q:"+s.id]||"";
   return `<div class="fold ${open?"open":""}" style="background:${SF(p)}"><span class="tab" style="background:${SF(p)};color:${IK(p)}">${ic(s.icon,13,IK(p),2.2)}${gs.length} ${plural(gs.length,"цель","цели","целей")}</span>
@@ -457,11 +486,11 @@ function radar(size){const S=D.spheres,n=S.length;if(n<3)return"";const c=size/2
 function donut(f,f2,p){const r=42,C=2*Math.PI*r,a=f*C,b2=f2*C;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${D.dark?"#2B2D3A":"#ECEEF5"}" stroke-width="11"/>${f2?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${p.br}" stroke-opacity=".38" stroke-width="11" stroke-linecap="round" stroke-dasharray="${b2} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 50 50)"/>`:""}${f?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${p.br}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${a} ${C}" transform="rotate(-90 50 50)"/>`:""}</svg>`}
 function statsHtml(){
  const yg=yearGoals(),c=counts(yg),act=c.all-c.pause,t=today(),ym=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`,sc=D.scores[ym]||{};
- const byM=Array(12).fill(0);D.goals.filter(g=>g.done&&g.doneAt&&+g.doneAt.slice(0,4)===D.year).forEach(g=>byM[+g.doneAt.slice(5,7)-1]++);const mx=Math.max(1,...byM);
- return `<div class="h1row"><span class="h1">Аналитика</span><span class="sub">${D.year}</span></div>
+ const byM=Array(12).fill(0),m0=t.getFullYear()*12+t.getMonth()-11;D.goals.forEach(g=>{const i=g.done&&g.doneAt?g.doneAt.slice(0,4)*12+ +g.doneAt.slice(5,7)-1-m0:-1;if(i>=0&&i<12)byM[i]++});const mx=Math.max(1,...byM);
+ return `<div class="h1row"><span class="h1">Аналитика</span></div>
  <div class="agrid"><div class="tile" style="background:#FFD54A"><b>${c.all}</b><span>поставлено</span></div><div class="tile" style="background:#9AA6FF"><b>${c.go}</b><span>в процессе</span></div><div class="tile" style="background:#5FD893;cursor:pointer" data-a="doneview"><b>${c.done}</b><span>выполнено →</span></div><div class="tile" style="background:#FF9E6E"><b>${act?Math.round(c.done/act*100):0}%</b><span>выполнения${c.pause?` · ${c.pause} отложено`:""}</span></div></div>
  <div class="a2"><div class="acard"><h3>% выполнения по сферам<em>яркое — выполнено, бледное — в процессе</em></h3><div class="rings">${D.spheres.map(s=>{const p=P(s),g=yg.filter(x=>x.sid===s.id&&!x.paused),d=g.filter(x=>x.done).length,gg=g.filter(x=>status(x)==="go").length,pc=g.length?Math.round(d/g.length*100):0;return `<div class="sring"><div class="dn">${donut(g.length?d/g.length:0,g.length?gg/g.length:0,p)}<b style="color:${IK(p)}">${pc}%</b></div><span>${esc(s.name)}</span><small>${d} из ${g.length}</small></div>`}).join("")}</div></div>
- <div class="acard" style="position:relative"><h3>Закрытые цели по месяцам<em>${D.year}</em></h3>${byM.some(Boolean)?"":`<div style="position:absolute;left:0;right:0;top:110px;text-align:center;color:var(--mute);font-weight:600;font-size:14px">В ${D.year} пока ничего не закрыто</div>`}<div style="display:flex;align-items:flex-end;gap:6px;height:190px">${byM.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%"><b style="font-size:13px">${v||""}</b><i style="display:block;width:100%;height:${v?Math.max(10,v/mx*140):4}px;border-radius:8px;background:${v?"#5B6CF0":"var(--bg)"}"></i><span style="font-size:11px;color:var(--mute);font-weight:600">${MN[i]}</span></div>`).join("")}</div></div></div>
+ <div class="acard" style="position:relative"><h3>Закрытые цели по месяцам<em>последние 12 месяцев</em></h3>${byM.some(Boolean)?"":`<div style="position:absolute;left:0;right:0;top:110px;text-align:center;color:var(--mute);font-weight:600;font-size:14px">Пока ничего не закрыто</div>`}<div style="display:flex;align-items:flex-end;gap:6px;height:190px">${byM.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%"><b style="font-size:13px">${v||""}</b><i style="display:block;width:100%;height:${v?Math.max(10,v/mx*140):4}px;border-radius:8px;background:${v?"#5B6CF0":"var(--bg)"}"></i><span style="font-size:11px;color:var(--mute);font-weight:600">${MN[(m0+i)%12]}</span></div>`).join("")}</div></div></div>
  <div class="a2"><div class="acard" style="display:flex;flex-direction:column;align-items:center"><h3 style="align-self:stretch">Колесо баланса<em>${MNF[t.getMonth()]} · пунктир — прошлый месяц</em></h3>${radar(380)}</div>
  <div class="acard"><h3>Оценка месяца · ${MNF[t.getMonth()]}<em>нажми цифру</em></h3>${D.spheres.map(s=>`<div class="rate"><span class="rn" style="display:flex;align-items:center;gap:8px">${ic(s.icon,15,IK(P(s)),2.2)}${esc(s.name)}</span>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${sc[s.id]===n?"on":""}" style="${sc[s.id]===n?`background:${P(s).br}`:""}" data-a="rate" data-v="${s.id}" data-n="${n}">${n}</button>`).join("")}</div>`).join("")}</div></div>`;
 }
@@ -491,8 +520,8 @@ function drawerHtml(){
  <div class="lb">Шаги ${g.steps.length?`· ${g.steps.filter(x=>x.done).length} из ${g.steps.length}`:""}</div>
  ${g.steps.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="stoggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t">${esc(x.t)}</span>${x.done?"":(x.hz||x.bd)?`<span class="bdok">${x.hz?"в Горизонте":"в Быстроделе"}</span>`:`<button class="tobd" data-a="tohz" data-v="${x.id}" title="Перенести во входящие Горизонта">${ic("sunr",14)}Перенести в Горизонт</button>`}<button class="x" data-a="sdel" data-v="${x.id}">${ic("x",15)}</button></div>`).join("")}
  <form data-f="step" style="display:flex;gap:6px"><input name="t" placeholder="+ шаг" value="${esc(DR["step:"+g.id]||"")}" style="border-radius:22px"></form>
- <div class="foot"><button class="btn ${g.done?"ghost":"green"}" style="flex:1" data-a="toggle" data-v="${g.id}">${g.done?"Вернуть в работу":ic("check",18,"#fff",2.6)+"Цель выполнена"}</button><button class="btn ghost" style="background:var(--bg)" data-a="pause">${g.paused?"Вернуть":"Отложить"}</button></div>
- <button class="dang" data-a="gdel" style="align-self:center">${ui.confirmDel===g.id?"Точно удалить? Нажми ещё раз":"Удалить цель"}</button></div>`;
+ <div class="foot"><button class="btn" style="flex:1" data-a="gsave">Сохранить</button>${g.done?"":`<button class="btn ghost" data-a="pause">${g.paused?"Вернуть в работу":"Отложить"}</button>`}</div>
+ <div class="foot two"><button class="btn ghost ${g.done?"":"ok"}" style="flex:1" data-a="toggle" data-v="${g.id}">${g.done?"Вернуть в работу":ic("check",18,"currentColor",2.6)+"Цель выполнена"}</button><button class="btn ghost del ${ui.confirmDel===g.id?"sure":""}" data-a="gdel">${ui.confirmDel===g.id?"Точно удалить?":"Удалить"}</button></div></div>`;
 }
 function formHtml(){const f=ui.form;
  return `<div class="drawer"><div class="hd"><b style="font-size:22px">Новая цель</b><button class="rb" style="background:var(--bg)" data-a="close">${ic("x",18)}</button></div>
@@ -529,7 +558,7 @@ const subsOf=g=>D.goals.filter(x=>x.pid===g.id&&x.id!==g.id);
 const onRoot=g=>{const p=parentOf(g);return !!g.onMap&&!(p&&p.onMap)&&hasSph(g)};
 const byOrd=(a,b)=>((a.mo??1e6)-(b.mo??1e6))||String(a.created||"").localeCompare(String(b.created||""))||String(a.id).localeCompare(String(b.id));
 const allMap=sid=>D.goals.filter(g=>g.sid===sid&&onRoot(g)); // за все годы: для уровня и человечка
-const mapGoals=sid=>yearGoals().filter(g=>g.sid===sid&&onRoot(g)).sort(byOrd); // на карте – цели года, выбранного вверху
+const mapGoals=sid=>yearGoals().filter(g=>g.sid===sid&&onRoot(g)).sort(byOrd); // на карте – те же цели, что в «Целях»
 const mapSubs=g=>g.pid&&parentOf(g)?[]:subsOf(g).filter(x=>x.onMap).sort(byOrd);
 const toMove=()=>yearGoals().filter(g=>g.onMap===undefined&&hasSph(g));
 const setOn=(g,on)=>{g.onMap=on;if(on)g.mapAt=iso(today())};
@@ -670,7 +699,7 @@ function mapAct(a,v){
  case"mall":{const l=toMove();if(l.length)withUndo(l.map(g=>g.id),()=>l.forEach(g=>setOn(g,true)),`На карте ${D.year}: +${l.length} ${plural(l.length,"цель","цели","целей")}`);return true}
  case"mnew":ui.toast="";ui.undo=null;openNew(v||MAP.sph);render();return true;
  case"mhub":ui.edMap="hub";render();return true;
- case"togoal":{const g=G(v),y=+String(g.done&&g.doneAt||g.due||"").slice(0,4);if(!yearGoals().includes(g)&&YEARS().includes(y))D.year=y;D.tab="goals";D.open[g.sid]=true;delete D.shut[g.sid];ui.doneView=false;ui.drawer=v;ui.fromMap=true;MAP.sel=null;ui.toast="";ui.undo=null;save();render();document.querySelector(`#app .rib[data-v="${v}"]`)?.scrollIntoView({block:"center"});return true}
+ case"togoal":{const g=G(v);D.tab="goals";D.open[g.sid]=true;delete D.shut[g.sid];ui.doneView=false;ui.drawer=v;ui.fromMap=true;MAP.sel=null;ui.toast="";ui.undo=null;save();render();document.querySelector(`#app .rib[data-v="${v}"]`)?.scrollIntoView({block:"center"});return true}
  case"tomap":ui.drawer=null;ui.fromMap=false;ui.confirmDel=null;D.tab="map";save();scrollTo(0,0);render();return true;
  case"mz":{const c=document.getElementById("cv"),p=MAP.pad;zoomAt(+v>0?1.35:1/1.35,c.clientWidth/2,p.t+(c.clientHeight-p.t-p.b)/2,true);return true}
  case"mfit":fitAll();applyView(true);return true;
@@ -681,11 +710,11 @@ function mapAct(a,v){
  case"fmap":ui.form.onMap=!ui.form.onMap;syncForm();render();return true;
  case"mdetach":{const g=G(ui.drawer);delete g.pid;delete g.mo;save();render();return true}
  }return false}
-function hitMap(p,id){const g=G(id);for(const[k,o]of Object.entries(MAP.pos)){if(k===id||o.sub)continue;if(Math.hypot(p[0]-o.p[0],p[1]-o.p[1])<o.r){if(g.pid===k)return null;return mapSubs(g).length||subsOf(g).length?{no:"У этой цели есть свои подцели – подцелью её не сделать"}:{sub:k}}}
+function hitMap(p,id){const g=G(id);for(const[k,o]of Object.entries(MAP.pos)){if(k===id||o.sub)continue;if(Math.hypot(p[0]-o.p[0],p[1]-o.p[1])<o.r){if(g.pid===k)return null;return mapSubs(g).length||subsOf(g).length?{no:"У этой цели свой чек-лист – пунктом другой цели её не сделать"}:{sub:k}}}
  const L=MAP.lay,r=Math.hypot(p[0]/L.ex,p[1]/L.ey);if(r>L.RO||Math.hypot(...p)<L.HR)return null;const t=Math.atan2(p[1]/L.ey,p[0]/L.ex);
  for(const q of L.sec){let u=t;while(u<q.a0-.02)u+=2*Math.PI;if(u<=q.a1+.02)return{sid:q.s.id,q,mp:[+Math.max(0,Math.min(1,(u-q.a0)/(q.a1-q.a0))).toFixed(3),+(r/L.RO).toFixed(3)]}}return null}
 function dropMap(id,p){const g=G(id),h=hitMap(p,id);if(!g||!h)return;if(h.no){toast(h.no);return}
- if(h.sub){const t=G(h.sub);withUndo([id],()=>{g.pid=t.id;if(g.sid!==t.sid)delete g.ord;g.sid=t.sid;delete g.mo;delete g.mp;MAP.sel=t.id},`Теперь подцель цели «${t.title.slice(0,30)}»`);return}
+ if(h.sub){const t=G(h.sub);withUndo([id],()=>{g.pid=t.id;if(g.sid!==t.sid)delete g.ord;g.sid=t.sid;delete g.mo;delete g.mp;MAP.sel=t.id},`Теперь пункт чек-листа цели «${t.title.slice(0,30)}»`);return}
  const was=parentOf(g),same=g.sid===h.sid&&!(was&&was.onMap),l=mapGoals(h.sid).filter(x=>x.id!==id),kids=subsOf(g);
  let bi=0,bd=1e9;h.q.slots.forEach((s,i)=>{const d=Math.hypot(s[0]-p[0],s[1]-p[1]);if(d<bd){bd=d;bi=i}});bi=Math.min(bi,l.length);
  if(same&&!CFG.free&&mapGoals(h.sid).findIndex(x=>x.id===id)===bi)return;
@@ -706,7 +735,7 @@ document.addEventListener("pointermove",e=>{if(!MAP.ptr.has(e.pointerId))return;
  if(e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
  if(s.mode==="wait"&&Math.hypot(dx,dy)>(s.touch?9:5)){clearTimeout(MAP.lt);if(s.g&&!s.touch)lift();else s.mode="pan";MAP.moved=Date.now();const c=document.getElementById("cv");try{c.setPointerCapture(e.pointerId)}catch(x){}c.classList.add("grab")}
  if(s.mode==="pan"){MAP.fit=false;MAP.x=s.ox+dx;MAP.y=s.oy+dy;applyView()}
- if(s.mode==="drag"){s.el.style.translate=`${dx/MAP.z}px ${dy/MAP.z}px`;const h=hitMap(world(e.clientX,e.clientY),s.g);hotMap(h&&!h.no?h:null);hintMap(!h?"Отпусти – цель вернётся на место":h.no?h.no:h.sub?`Станет подцелью цели «${G(h.sub).title.slice(0,40)}»`:`Сфера «${sph(h.sid).name}»`)}
+ if(s.mode==="drag"){s.el.style.translate=`${dx/MAP.z}px ${dy/MAP.z}px`;const h=hitMap(world(e.clientX,e.clientY),s.g);hotMap(h&&!h.no?h:null);hintMap(!h?"Отпусти – цель вернётся на место":h.no?h.no:h.sub?`Станет пунктом чек-листа цели «${G(h.sub).title.slice(0,40)}»`:`Сфера «${sph(h.sid).name}»`)}
 });
 function endPtr(e){if(!MAP.ptr.has(e.pointerId))return;MAP.ptr.delete(e.pointerId);clearTimeout(MAP.lt);const s=MAP.st,c=document.getElementById("cv");
  if(s&&s.mode==="drag"&&e.pointerId===s.id){hotMap();hintMap();s.el.classList.remove("lift");s.el.style.translate="";MAP.moved=Date.now();MAP.busy=false;MAP.st=null;if(e.type==="pointerup"&&G(s.g))dropMap(s.g,world(e.clientX,e.clientY))}
@@ -739,29 +768,29 @@ function mapCardHtml(){const g=G(ui.drawer);if(!g){ui.drawer=null;return""}
  const s=sph(g.sid),p=P(s),st=status(g),par=parentOf(g),n=g.num,sb=par?[]:subsOf(g).sort(byOrd),sd=g.steps.filter(x=>x.done).length,sbd=mapSubs(g).filter(x=>x.done).length,old=!CFG.countOld&&g.done&&g.doneAt&&g.mapAt&&g.doneAt<g.mapAt,all=par?(g.done?CFG.sub:0):gPts(g),raw=sd*CFG.step+sbd*CFG.sub;
  const line=(t,v)=>`<div><span>${t}</span><em>${v}</em></div>`,due=g.due?`до ${+g.due.slice(8,10)} ${["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"][+g.due.slice(5,7)-1]} ${g.due.slice(0,4)}`:"без срока";
  const pts=!g.onMap?`<div class="pts"><b>Очков пока нет</b><div><span>Цель не на карте. Включи тумблер ниже, и очки начнут считаться</span></div></div>`:par?`<div class="pts"><b>${all?"+"+all+" очков цели «"+esc(par.title)+"»":"Выполнишь – цель получит +"+CFG.sub}</b></div>`
-  :`<div class="pts"><b>${all?`Дала ${all} ${plural(all,"очко","очка","очков")}`:"Очков пока нет"}</b>${old?line("Выполнена до переноса на карту","0"):`${g.steps.length?line(`Шаги: ${sd} из ${g.steps.length}`,"+"+sd*CFG.step):""}${sb.length?line(`Подцели: ${sbd} из ${sb.length}`,"+"+sbd*CFG.sub):""}${raw>CFG.cap?line("За шаги и подцели – не больше","+"+CFG.cap):""}${line(g.done?"Цель выполнена":"Выполнишь цель целиком",(g.done?"+":"ещё +")+CFG.goal)}`}</div>`;
+  :`<div class="pts"><b>${all?`Дала ${all} ${plural(all,"очко","очка","очков")}`:"Очков пока нет"}</b>${old?line("Выполнена до переноса на карту","0"):`${g.steps.length?line(`Шаги: ${sd} из ${g.steps.length}`,"+"+sd*CFG.step):""}${sb.length?line(`Чек-лист: ${sbd} из ${sb.length}`,"+"+sbd*CFG.sub):""}${raw>CFG.cap?line("За шаги и чек-лист – не больше","+"+CFG.cap):""}${line(g.done?"Цель выполнена":"Выполнишь цель целиком",(g.done?"+":"ещё +")+CFG.goal)}`}</div>`;
  return `<div class="drawer mc"><div class="hd"><button class="rb" style="background:var(--bg)" data-a="close" title="Закрыть">${ic(mobile()?"down":"x",18)}</button><span class="tag" style="background:${SF(p)};color:${IK(p)}">${ST[st]}</span></div>
  <h3>${esc(g.title)}</h3><div class="inf"><span class="tag" style="display:inline-flex;gap:6px;align-items:center">${ic(s.icon,14,IK(p),2.2)}${esc(s.name)}</span><span class="tag">${due}</span>${n?`<span class="tag">${fmt(n.now)} из ${fmt(n.goal)} ${esc(n.unit)} · ${npct(n)}%</span>`:""}</div>
  ${pts}
  <button class="btn two" data-a="togoal" data-v="${g.id}"><span style="display:inline-flex;align-items:center;gap:8px">${ic("target",18)}Открыть в Целях</span><small>там отмечают выполнение и правят цель</small></button>
  ${mapTgl("onmap",!!g.onMap,g.onMap?"выключишь – уйдёт с карты, в «Целях» останется":"появится в круге, в своей сфере")}
- ${par?subsHtml(g):`<div><div class="lb">Подцели ${sb.length?`· ${sb.filter(x=>x.done).length} из ${sb.length}`:""}</div>${sb.map(x=>`<button class="lst ${x.done?"okd":""}" data-a="open" data-v="${x.id}">${ckm(x.done)}<span>${esc(x.title)}</span>${ic("fwd",15,"var(--mute)")}</button>`).join("")}<form data-f="sub" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ подцель" value="${esc(DR["sub:"+g.id]||"")}" style="border-radius:22px;height:46px"></form></div>`}
+ ${par?subsHtml(g):`<div><div class="lb">Чек-лист цели ${sb.length?`· ${sb.filter(x=>x.done).length} из ${sb.length}`:""}</div>${sb.map(x=>`<button class="lst ${x.done?"okd":""}" data-a="open" data-v="${x.id}">${ckm(x.done)}<span>${esc(x.title)}</span>${ic("fwd",15,"var(--mute)")}</button>`).join("")}<form data-f="sub" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ пункт" value="${esc(DR["sub:"+g.id]||"")}" style="border-radius:22px;height:46px"></form></div>`}
  <div><div class="lb">Шаги ${g.steps.length?`· ${sd} из ${g.steps.length}`:""}</div>${g.steps.map(x=>`<div class="lst ${x.done?"okd":""}">${ckm(x.done)}<span>${esc(x.t)}</span></div>`).join("")}<form data-f="step" style="margin-top:6px"><input name="t" enterkeyhint="done" placeholder="+ шаг" value="${esc(DR["step:"+g.id]||"")}" style="border-radius:22px;height:46px"></form></div></div>`}
 function hubHtml(){const L=level(),now=D.spheres.map(s=>[s,sPts(s.id)]).filter(x=>x[1]),nm=mapMeta().name||"Super Mike";return `<div class="drawer mc"><div class="hd"><b style="font-size:22px">Уровень ${L.l}</b><button class="rb" style="background:var(--bg)" data-a="close" title="Закрыть">${ic("x",18)}</button></div>
  <div class="pts"><b>${L.have} из ${L.need} · до уровня ${L.l+1} осталось ${L.need-L.have}</b><div style="display:block;height:10px;border-radius:5px;background:var(--cbx);overflow:hidden"><i style="display:block;height:100%;border-radius:5px;width:${L.have/L.need*100}%;background:var(--ink)"></i></div></div>
- <div class="pts"><b>За что дают очки</b><div><span>Шаг выполнен</span><em>+${CFG.step}</em></div><div><span>Подцель выполнена</span><em>+${CFG.sub}</em></div><div><span>Цель выполнена</span><em>+${CFG.goal}</em></div><div><span>Отмечают в разделе «Цели». За шаги и подцели одной цели – не больше ${CFG.cap}. Уровень считается за все годы.</span></div></div>
+ <div class="pts"><b>За что дают очки</b><div><span>Шаг выполнен</span><em>+${CFG.step}</em></div><div><span>Пункт чек-листа выполнен</span><em>+${CFG.sub}</em></div><div><span>Цель выполнена</span><em>+${CFG.goal}</em></div><div><span>Отмечают в разделе «Цели». За шаги и чек-лист одной цели – не больше ${CFG.cap}. Уровень считается за все годы.</span></div></div>
  ${now.length?`<div class="pts"><b>Очки по сферам</b>${now.map(([s,v])=>`<div><span style="display:inline-flex;gap:7px;align-items:center">${ic(s.icon,15,IK(P(s)),2.2)}${esc(s.name)}</span><em>${v}</em></div>`).join("")}</div>`:""}
  <button class="btn ghost" style="background:var(--bg)" data-a="mname">${ic("edit",17)}Имя: ${esc(nm)}</button></div>`}
 function edMapHtml(){if(ui.edMap==="hub")return hubHtml();const n=ui.edMap==="name",m=mapMeta();return `<div class="drawer"><div class="hd"><b style="font-size:22px">${n?"Имя в центре":"Моя главная цель"}</b><button class="rb" style="background:var(--bg)" data-a="close">${ic("x",18)}</button></div>
  <form data-f="edmap" style="display:flex;flex-direction:column;gap:12px">${n?`<input name="t" maxlength="22" value="${esc(DR["map:name"]??(m.name||"Super Mike"))}" data-focus style="font-size:17px;padding:14px 16px">`:`<textarea name="t" rows="4" maxlength="160" placeholder="Ради чего всё это? Одной фразой" data-focus style="font-size:17px;padding:14px 16px;resize:none">${esc(DR["map:root"]??(m.root||""))}</textarea>`}<button class="btn" style="height:54px;border-radius:27px">Сохранить</button></form></div>`}
 const mapTgl=(act,on,note)=>`<div class="tgl" data-a="${act}">${ic("map",20,on?"#5B6CF0":"#717590",1.9)}<span style="flex:1;font-weight:600">На карте целей<div style="font-size:12px;color:var(--dim);font-weight:500">${note}</div></span><span class="sw ${on?"on":""}"></span></div>`;
-function subsHtml(g){const p=parentOf(g);if(p)return `<div class="tgl" style="cursor:default"><span style="flex:1;font-weight:600"><span style="font-size:12px;color:var(--dim);font-weight:500">Подцель цели</span><br><button class="link" style="text-align:left" data-a="open" data-v="${p.id}">${esc(p.title)}</button></span><button class="tobd" data-a="mdetach">Сделать отдельной</button></div>`;
- const l=subsOf(g).sort(byOrd);return `<div class="lb">Подцели ${l.length?`· ${l.filter(x=>x.done).length} из ${l.length}`:""}</div>${l.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="toggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t" style="cursor:pointer" data-a="open" data-v="${x.id}">${esc(x.title)}</span><button class="x" data-a="open" data-v="${x.id}">${ic("fwd",15)}</button></div>`).join("")}
- <form data-f="sub" style="display:flex;gap:6px"><input name="t" placeholder="+ подцель" value="${esc(DR["sub:"+g.id]||"")}" style="border-radius:22px"></form>`}
+function subsHtml(g){const p=parentOf(g);if(p)return `<div class="tgl" style="cursor:default"><span style="flex:1;font-weight:600"><span style="font-size:12px;color:var(--dim);font-weight:500">Пункт чек-листа цели</span><br><button class="link" style="text-align:left" data-a="open" data-v="${p.id}">${esc(p.title)}</button></span><button class="tobd" data-a="mdetach">Сделать отдельной</button></div>`;
+ const l=subsOf(g).sort(byOrd);return `<div class="lb">Чек-лист цели ${l.length?`· ${l.filter(x=>x.done).length} из ${l.length}`:""}</div>${l.map(x=>`<div class="step ${x.done?"done":""}"><span class="cbx ${x.done?"on":""}" style="width:28px;height:28px" data-a="toggle" data-v="${x.id}">${x.done?ic("check",15,"#fff",2.8):""}</span><span class="t" style="cursor:pointer" data-a="open" data-v="${x.id}">${esc(x.title)}</span><button class="x" data-a="open" data-v="${x.id}">${ic("fwd",15)}</button></div>`).join("")}
+ <form data-f="sub" style="display:flex;gap:6px"><input name="t" placeholder="+ пункт" value="${esc(DR["sub:"+g.id]||"")}" style="border-radius:22px"></form>`}
 
 // ---------- действия ----------
 function G(id){return D.goals.find(g=>g.id===id)}
-function dueFor(term){const t=today(),y=D.year>t.getFullYear()?D.year:t.getFullYear();
+function dueFor(term){const n=today(),t=n.getFullYear()<D.year?new Date(D.year,0,1):n;
  if(term==="m"){const d=new Date(t.getFullYear(),t.getMonth()+1,0);return iso(new Date(d.getTime()+12*3600e3))}
  if(term==="q"){const q=Math.floor(t.getMonth()/3);const d=new Date(t.getFullYear(),q*3+3,0);return iso(new Date(d.getTime()+12*3600e3))}
  return `${D.year}-12-31`}
@@ -774,7 +803,6 @@ document.addEventListener("click",e=>{
  case"undo":{const f=ui.undo;ui.undo=null;ui.toast="";if(f)f();break}
  case"tab":D.tab=v;ui.doneView=false;ui.menu=false;save();scrollTo(0,0);break;
  case"menu":ui.menu=!ui.menu;break;
- case"year":D.year=+v;save();if(D.tab==="map"&&!ui.doneView){MAP.fit=true;const n=D.spheres.reduce((a,x)=>a+mapGoals(x.id).length,0);toast(n?`${v} год: на карте ${n} ${plural(n,"цель","цели","целей")}`:`${v} год: целей на карте нет`);return}break;
  case"new":openNew();ui.menu=false;break;
  case"qdrop":{const t=DR["q:"+v];document.activeElement?.blur();draft("q:"+v,null);ui.addIn=null;if(t){toast("Черновик стёрт",()=>draft("q:"+v,t));return}break}
  case"fclear":{const o=DR.new;document.activeElement?.blur();draft("new",null);openNew();toast("Черновик стёрт",()=>{draft("new",o);openNew()});return}
@@ -784,6 +812,7 @@ document.addEventListener("click",e=>{
  case"quick":ui.addIn=v;break;
  case"open":ui.toast="";ui.undo=null;ui.drawer=v;if(D.tab==="map"){const p=parentOf(G(v));MAP.sel=p&&p.onMap?p.id:v}break;
  case"toggle":{const x=G(v);x.done=!x.done;x.doneAt=x.done?iso(today()):null;if(x.done)x.paused=false;save();if(x.done){const d=sumPts(ptsNow())-pt0;toast(d>0?`Цель выполнена · +${d} на карте целей`:"Цель выполнена — ушла в статистику")}break}
+ case"gsave":["step","sub"].forEach(k=>addLine(k,g,document.querySelector(`.drawer [data-f="${k}"] [name="t"]`)?.value));flushEd();save();ui.stale=false;ui.drawer=null;ui.confirmDel=null;toast("Сохранено");return;
  case"pause":g.paused=!g.paused;if(g.paused)g.done=false;save();break;
  case"setsph":{const p=parentOf(g);if(p&&p.sid!==v)delete g.pid;if(g.sid!==v)[g,...subsOf(g)].forEach(x=>{delete x.ord;if(x===g){delete x.mo;delete x.mp}});g.sid=v;subsOf(g).forEach(x=>x.sid=v);save();break}
  case"addnum":g.num={type:"value",start:0,now:0,goal:100,unit:"",hist:[]};save();break;
@@ -791,7 +820,8 @@ document.addEventListener("click",e=>{
  case"tracker":g.tracker=!g.tracker;save();break;
  case"stoggle":{const s=g.steps.find(x=>x.id===v);s.done=!s.done;save();break}
  case"sdel":g.steps=g.steps.filter(x=>x.id!==v);save();break;
- case"gdel":if(ui.confirmDel===g.id){subsOf(g).forEach(x=>{delete x.pid});D.goals=D.goals.filter(x=>x.id!==g.id);draft("step:"+g.id,null);draft("sub:"+g.id,null);ui.drawer=null;ui.confirmDel=null;save()}else ui.confirmDel=g.id;break;
+ case"gdel":if(ui.confirmDel===g.id){const kids=subsOf(g).map(x=>x.id),ds=["step:","sub:"].map(k=>[k+g.id,DR[k+g.id]]);kids.forEach(id=>{delete G(id).pid});const at=D.goals.indexOf(g);D.goals=D.goals.filter(x=>x.id!==g.id);ds.forEach(([k])=>draft(k,null));ui.drawer=null;ui.confirmDel=null;save();
+   toast("Цель удалена",()=>{if(!G(g.id))D.goals.splice(at,0,g);kids.forEach(id=>{const x=G(id);if(x&&!x.pid)x.pid=g.id});ds.forEach(([k,t])=>draft(k,t));save()});return}ui.confirmDel=g.id;break;
  case"fsph":ui.form.sid=v;syncForm();break;
  case"fterm":ui.form.term=v;syncForm();break;
  case"ftracker":e.preventDefault();ui.form.tracker=!ui.form.tracker;syncForm();break;
@@ -812,6 +842,10 @@ document.addEventListener("click",e=>{
  }
  if(level().l>lv&&D.tab!=="map")toast(`Новый уровень ${level().l} · +${sumPts(ptsNow())-pt0} на карте целей`);else render();
 });
+function addLine(k,g,v){const t=(v||"").trim();if(!t)return false;draft(k+":"+g.id,null);
+ if(k==="step")g.steps.push({id:uid(),t,done:false});
+ else D.goals.push({id:uid(),sid:g.sid,title:t,why:"",due:g.due||`${D.year}-12-31`,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num:null,tracker:false,pid:g.id,...(g.onMap?{onMap:true,mapAt:iso(today())}:g.onMap===false?{onMap:false}:{})});
+ return true}
 function syncForm(){const f=document.querySelector('[data-f="new"]');if(!f)return;const d=new FormData(f);Object.assign(ui.form,{t:d.get("t"),why:d.get("why"),due:d.get("due")||ui.form.due,now:d.get("now"),goal:d.get("goal"),unit:d.get("unit")})}
 document.addEventListener("submit",e=>{
  e.preventDefault();const f=e.target,k=f.dataset.f,d=new FormData(f);
@@ -821,8 +855,7 @@ document.addEventListener("submit",e=>{
   const due=ui.form.term==="d"?(d.get("due")||`${D.year}-12-31`):dueFor(ui.form.term);
   D.goals.push({id:uid(),sid:ui.form.sid,title:t,why:d.get("why")||"",due,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num,tracker:!!(num&&ui.form.tracker),...(ui.form.onMap===false?{onMap:false}:{onMap:true,mapAt:iso(today())})});
   if(mobile())D.open[ui.form.sid]=true;if(D.tab!=="map")D.tab="goals";ui.form=null;draft("new",null);save();{const ng=D.goals[D.goals.length-1];toast(yearGoals().includes(ng)?"Цель добавлена":"Цель добавлена в "+ng.due.slice(0,4)+" год")}}
- if(k==="step"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){g.steps.push({id:uid(),t,done:false});draft("step:"+g.id,null);save()}}
- if(k==="sub"){const t=(d.get("t")||"").trim();const g=G(ui.drawer);if(t&&g){D.goals.push({id:uid(),sid:g.sid,title:t,why:"",due:g.due||`${D.year}-12-31`,created:iso(today()),done:false,doneAt:null,paused:false,steps:[],num:null,tracker:false,pid:g.id,...(g.onMap?{onMap:true,mapAt:iso(today())}:g.onMap===false?{onMap:false}:{})});draft("sub:"+g.id,null);save()}}
+ if(k==="step"||k==="sub"){const g=G(ui.drawer);if(g&&addLine(k,g,d.get("t")))save()}
  if(k==="edmap"){draft("map:"+ui.edMap,null);const t=(d.get("t")||"").trim();if(ui.edMap==="name"){if(t!==(mapMeta().name||"Super Mike"))setMapMeta({name:t})}else if(t!==(mapMeta().root||""))setMapMeta({root:t});ui.edMap=null}
  if(k==="wish"){const t=(d.get("t")||"").trim();if(t){D.wishes.unshift({id:uid(),t,done:false});save()}}
  if(k==="enter"){const g=G(f.dataset.v),raw=String(d.get("v")||"").replace(/\s/g,"").replace("−","-").replace(",","."),v=parseFloat(raw),minus=e.submitter&&e.submitter.value==="minus";if(!isNaN(v)){const n=g.num;const h=minus?{d:iso(today()),v:-Math.abs(v),op:"add"}:(n.type==="sum"||raw.startsWith("-")||raw.startsWith("+"))?{d:iso(today()),v,op:"add"}:{d:iso(today()),v,op:"set"};n.hist.push(h);replay(n);if(npct(n)>=100&&!g.done)toast("Цифра достигнута — можно закрыть цель");save()}}
@@ -833,7 +866,9 @@ document.addEventListener("submit",e=>{
  const nf=document.querySelector(`[data-f="${k==="sub"?"sub":"step"}"] input`);if((k==="step"||k==="sub")&&nf)nf.focus();
  const wf=document.querySelector('[data-f="wish"] input');if(k==="wish"&&wf)wf.focus();
 });
-document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.e&&flushEd()){if(PD)PDr=true;else render()}}); // нажатие ещё идёт – перерисуем после него, иначе оно пропадёт
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.e;if(!k||!flushEd())return;
+ // перерисовываем не сразу: нажатие или переход в соседнее поле ещё идут. Если уже пишут в другом поле, карточку не трогаем – обновится позже
+ setTimeout(()=>{if(PD){PDr=true;return}if(k.startsWith("n.")||!document.activeElement?.matches(".drawer input,.drawer textarea"))render()},0)});
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.h){if(d.open)ui.hist=d.dataset.h;else if(ui.hist===d.dataset.h)ui.hist=null}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ui.drawer||ui.form||ui.edSphere||ui.edMap)){ui.drawer=ui.form=ui.edSphere=ui.edMap=null;render()}});
 document.addEventListener("click",e=>{let r=false;if(ui.menu&&!e.target.closest(".menu,.brand")){ui.menu=false;r=true}
@@ -861,7 +896,7 @@ document.addEventListener("contextmenu",e=>{if(LD.st&&LD.st.touch)e.preventDefau
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LD.on)ldEnd(false)});
 window.addEventListener("click",e=>{if(e.isTrusted&&LD.end&&Date.now()-LD.end[0]<400&&Math.hypot(e.clientX-LD.end[1],e.clientY-LD.end[2])<12){e.stopImmediatePropagation();e.preventDefault()}},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="8";
+const KP_V="9";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy&&!LD.on&&!document.activeElement?.matches("input,textarea")){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
