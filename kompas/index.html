@@ -624,7 +624,7 @@ const rng=s=>()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
 const apart=(a,b)=>Math.max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3]); // зазор между прямоугольниками, меньше нуля – наезд
 const dotB=(p,r)=>[p[0]-r,p[1]-r,p[0]+r,p[1]+r];
 /* Размеры на телефоне: доля человечка, значок сферы, шрифт её подписи, точки целей (до 12, до 25 и больше). */
-const PHN={hr:.25,br:12,bf:10,r:[7,6,5],st:5,sd:3};
+const PHN={top:6,hr:.25,br:12,bf:10,r:[7,6,5],st:5,sd:3};
 function layout(cw,fh){// ровный круг с одинаковыми секторами на любом экране; на телефоне – от края до края
  const ph=mobile(),ex=1,ey=1,S=D.spheres,gs=S.map(s=>mapGoals(s.id)),N=gs.reduce((a,l)=>a+l.length,0);
  const key=JSON.stringify([ph,cw,fh,MAP.wide,S.map(s=>s.id+s.name),gs.map(l=>l.map(g=>[g.id,g.title,g.done,gParts(g)[1]])),document.fonts?document.fonts.status:""]);if(MAP.lay&&MAP.lay.key===key)return MAP.lay;
@@ -646,22 +646,23 @@ function layout(cw,fh){// ровный круг с одинаковыми сек
  return MAP.lay=L}
 /* Область сферы внутри круга: точка с запасом r и надпись b с запасом g не заходят на границу, человечка и таблички сфер.
  На телефоне название крайней цели может выйти за дугу: сверху и снизу от круга пусто (L.out – свободное место экрана). */
+const badge=(L,z)=>L.ph?Math.min(1,z):1; // отдалил на телефоне – таблички сфер мельчают вместе с кругом
 function zoneIn(L,q,z){const R=L.RO*z,H=L.HR*z,one=L.sec.length<2,e=[q.a0,q.a1].map(a=>{const v=L.pt(a,1),l=Math.hypot(...v);return[v[0]/l,v[1]/l]}),wide=q.a1-q.a0>Math.PI;
- const tb=L.sec.map(s=>[s.sp[0]*z-s.pw/2,s.sp[1]*z-s.up,s.sp[0]*z+s.pw/2,s.sp[1]*z+s.dn]),el=(x,y)=>(x/L.ex)**2+(y/L.ey)**2;
+ const bs=badge(L,z),tb=L.sec.map(s=>[s.sp[0]*z-s.pw/2*bs,s.sp[1]*z-s.up*bs,s.sp[0]*z+s.pw/2*bs,s.sp[1]*z+s.dn*bs]),el=(x,y)=>(x/L.ex)**2+(y/L.ey)**2;
  const side=(x,y,g)=>{if(one)return true;const l=e[0][0]*y-e[0][1]*x,r=e[1][1]*x-e[1][0]*y;return wide?l>g||r>g:l>g&&r>g};
  return{box:[-R*L.ex,-R*L.ey,R*L.ex,R*L.ey],
   dot:(p,r)=>el(...p)<(R-r-3)**2&&Math.hypot(...p)>H+r+4&&side(p[0],p[1],r+3)&&!tb.some(t=>apart(dotB(p,r),t)<4),
-  rect:(b,g)=>{const x=clamp(0,b[0],b[2]),y=clamp(0,b[1],b[3]);if(Math.hypot(x,y)<H+g+2)return false;for(const[u,v]of[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]])if((L.out?Math.abs(u)>L.out[0]*Math.max(1,z)-g||Math.abs(v)>L.out[1]*Math.max(1,z)-g:el(u,v)>(R-g-1)**2)||!side(u,v,g))return false;return!tb.some(t=>apart(b,t)<g+1)}}}
+  rect:(b,g)=>{const x=clamp(0,b[0],b[2]),y=clamp(0,b[1],b[3]);if(Math.hypot(x,y)<H+g+2)return false;for(const[u,v]of[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]])if((L.out?Math.abs(u)>(z<1?R:L.out[0]*z)-g||Math.abs(v)>L.out[1]*Math.max(1,z)-g:el(u,v)>(R-g-1)**2)||!side(u,v,g))return false;return!tb.some(t=>apart(b,t)<g+1)}}}
 /* Виды названия: целиком в 1–3 строки, и только если не вышло – с многоточием. */
 const WR={};function wraps(t,fs,ph){const k=[t,fs,ph,document.fonts&&document.fonts.status].join("|");if(WR[k])return WR[k];const f="600 "+fs+"px",o=[],cut=[];
- for(const[mw,mx]of ph?[[58,2],[70,2],[84,2],[104,2],[70,3],[84,3]]:[[96,2],[124,2],[156,2],[116,3]]){const l=[];let c="",bad=false,hard=0;for(let w of t.trim().replace(/(\d) (?=\d{3}(?!\d)|[₽%$€])/g,"$1\u00a0").replace(/(^| )([вскуоияВСКУОИЯ]) /g,"$1$2\u00a0").split(/[ \t\n]+/)){if(txtW(w,f)>mw){bad=true;hard=1;while(w.length>2&&txtW(w+"…",f)>mw)w=w.slice(0,-1);w+="…"}const n=c?c+" "+w:w;if(!c||txtW(n,f)<=mw)c=n;else{l.push(c);c=w}}l.push(c);
+ for(const[mw,mx]of ph?[[58,2],[70,2],[84,2],[104,2],[58,3],[70,3],[84,3]]:[[96,2],[124,2],[156,2],[116,3]]){const l=[];let c="",bad=false,hard=0;for(let w of t.trim().replace(/(\d) (?=\d{3}(?!\d)|[₽%$€])/g,"$1\u00a0").replace(/(^| )([вскуоияВСКУОИЯ]) /g,"$1$2\u00a0").split(/[ \t\n]+/)){if(txtW(w,f)>mw){bad=true;hard=1;while(w.length>2&&txtW(w+"…",f)>mw)w=w.slice(0,-1);w+="…"}const n=c?c+" "+w:w;if(!c||txtW(n,f)<=mw)c=n;else{l.push(c);c=w}}l.push(c);
   if(l.length>mx){bad=true;l.length=mx;let z=l[mx-1];while(txtW(z+"…",f)>mw&&/\s/.test(z))z=z.replace(/\s+\S*$/,"");while(z.length>2&&txtW(z+"…",f)>mw){z=z.slice(0,-1);hard=1}l[mx-1]=z.replace(/[\s,.:…]+$/,"").replace(/\s\S{1,2}$/,"")+"…"}
   const v={l,w:Math.ceil(Math.max(...l.map(x=>txtW(x,f))))+2,h:Math.ceil(l.length*fs*1.16)+1,cut:bad,hard};(bad?cut:o).push(v)}
  const u=o.filter((v,i)=>o.findIndex(x=>x.l.join("|")===v.l.join("|"))===i).sort((a,b)=>a.w*a.h-b.w*b.h);return WR[k]=[...u,...cut.sort((a,b)=>a.hard-b.hard||b.l.join("").length-a.l.join("").length).filter((v,i,a)=>!i||v.l.join()!==a[i-1].l.join()).slice(0,5)]}
 const LG=1.6; // наименьший запас вокруг точки и названия: на столько цель всегда может покачиваться
-function nameAt(it,p,Z,fs,ph,boxes,dots,any){const r=it.r+2,W=wraps(it.t,fs,ph);for(const o of W){if(o.cut&&!any&&!W[0].cut)break;const{w,h}=o;for(const[dx,dy,al]of[[-w/2,r,"center"],[r+2,-h/2,"left"],[-w-r-2,-h/2,"right"],[-w/2,-r-h,"center"],[-w*.25,r,"center"],[-w*.75,r,"center"],[-w*.25,-r-h,"center"],[-w*.75,-r-h,"center"],[r*.6,r*.6,"left"],[-w-r*.6,r*.6,"right"]]){
+function nameAt(it,p,Z,fs,ph,boxes,dots,any){let W=wraps(it.t,fs,ph);const r=it.r+2;if(any===2)W=W.filter(o=>!o.hard).sort((a,b)=>a.w*a.h-b.w*b.h);for(const o of W){if(o.cut&&!any&&!W[0].cut)break;const{w,h}=o;for(const[dx,dy,al]of[[-w/2,r,"center"],[r+2,-h/2,"left"],[-w-r-2,-h/2,"right"],[-w/2,-r-h,"center"],[-w*.25,r,"center"],[-w*.75,r,"center"],[-w*.25,-r-h,"center"],[-w*.75,-r-h,"center"],[r*.6,r*.6,"left"],[-w-r*.6,r*.6,"right"]]){
   const b=[p[0]+dx,p[1]+dy,p[0]+dx+w,p[1]+dy+h];if(!Z.rect(b,LG)||boxes.some(x=>x&&apart(b,x)<2*LG)||dots.some(d=>apart(b,d)<2*LG))continue;return{o,dx,dy,al,b}}}return null}
-function names(P,I,Z,fs,ph,last,lab=I.map(()=>null)){const D_=P.map((p,i)=>dotB(p,I[i].r)),bx=lab.map(l=>l&&l.b);for(const any of last?[0,1]:[0])I.forEach((it,i)=>{if(lab[i])return;const l=nameAt(it,P[i],Z,fs,ph,bx,D_.filter((_,j)=>j!==i),any);if(l){lab[i]=l;bx[i]=l.b}});return lab}
+function names(P,I,Z,fs,ph,last,lab=I.map(()=>null)){const D_=P.map((p,i)=>dotB(p,I[i].r)),bx=lab.map(l=>l&&l.b);for(const any of last===2?[2]:last?[0,1]:[0])I.forEach((it,i)=>{if(lab[i])return;const l=nameAt(it,P[i],Z,fs,ph,bx,D_.filter((_,j)=>j!==i),any);if(l){lab[i]=l;bx[i]=l.b}});return lab}
 const worth=lab=>lab.reduce((a,l)=>a+(l?l.o.hard?.3:l.o.cut?.6:1:0),0); // целое название ценнее сокращённого
 /* Места целей одной сферы. Z – разрешённая область, I – цели. Ищем раскладку, где названий видно больше всего. */
 function placeGoals(Z,I,fs,ph,an,seed){const st=ph?PHN.st:10,C=[],n=I.length,rm=Math.max(...I.map(x=>x.r),6);
@@ -672,12 +673,14 @@ function placeGoals(Z,I,fs,ph,an,seed){const st=ph?PHN.st:10,C=[],n=I.length,rm=
  const spread=(K,kx,rd)=>{const d=(a,b)=>((a[0]-b[0])/kx)**2+(a[1]-b[1])**2,near=m=>{let b=K[0],v=1e18;for(const c of K){const q=d(c,m);if(q<v){v=q;b=c}}return b};let P=[near(an)];while(P.length<n){let bd=-1,bp;for(const c of K){let m=1e18;for(const p of P)m=Math.min(m,d(c,p));m*=.7+rd()*.6;if(m>bd){bd=m;bp=c}}P.push(bp)}
   for(let k=0;k<10;k++){const s=P.map(()=>[0,0,0]);for(const c of K){let b=0,v=1e18;for(let i=0;i<n;i++){const q=d(c,P[i]);if(q<v){v=q;b=i}}s[b][0]+=c[0];s[b][1]+=c[1];s[b][2]++}P=P.map((p,i)=>s[i][2]?near([s[i][0]/s[i][2],s[i][1]/s[i][2]]):p)}
   return P.map(p=>[p[0],p[1]]).sort((a,b)=>Math.hypot(a[0]-an[0],a[1]-an[1])-Math.hypot(b[0]-an[0],b[1]-an[1]))};
- const all=[];for(const K of[F,C])if(K.length>=n*2)for(const kx of[1.5,1,2.2])for(let v=0;v<(ph?PHN.sd:n>12?2:3);v++){const P=spread(K,kx,rng(seed+v*77+n)),lab=names(P,I,Z,fs,ph);let gap=1e9;P.forEach((p,i)=>P.slice(i+1).forEach((q,j)=>gap=Math.min(gap,Math.hypot(p[0]-q[0],p[1]-q[1])-I[i].r-I[i+1+j].r)));if(gap<4&&n>1)continue;all.push({P,lab,n:worth(lab),gap})}
+ const all=[];for(const K of[F,C])if(K.length>=n*2)for(const kx of[1.5,1,2.2])for(let v=0;v<(ph?PHN.sd:n>12?2:3);v++){const P=spread(K,kx,rng(seed+v*77+n)),lab=names(P,I,Z,fs,ph);let gap=1e9;P.forEach((p,i)=>P.slice(i+1).forEach((q,j)=>gap=Math.min(gap,Math.hypot(p[0]-q[0],p[1]-q[1])-I[i].r-I[i+1+j].r)));if(gap<4&&n>1)continue;all.push({P,lab,n:worth(lab),gap});
+  // тесно и имена длинные: вторая попытка сразу с короткими видами названий, на телефоне
+  if(ph&&n>5&&lab.filter(Boolean).length<n){const l2=names(P,I,Z,fs,ph,2);all.push({P:P.map(p=>[...p]),lab:l2,n:worth(l2),gap})}}
  if(!all.length){const P=[],G_=[...C].sort((a,b)=>Math.hypot(a[0]-an[0],a[1]-an[1])-Math.hypot(b[0]-an[0],b[1]-an[1]));for(let g=6;P.length<n&&g>-14;g-=2){P.length=0;for(const c of G_){if(P.length>=n)break;if(P.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1])>2*rm+g))P.push([...c])}}while(P.length<n)P.push([...G_[P.length%G_.length]]);const lab=names(P,I,Z,fs,ph);all.push({P,lab,n:worth(lab),gap:0})}
  all.sort((a,b)=>b.n-a.n||b.gap-a.gap);
  // безымянным ищем место, где название встаёт целиком; кому не нашлось – сокращаем
- for(const c of all.slice(0,3)){for(const any of[0,0,1]){if(any)names(c.P,I,Z,fs,ph,true,c.lab);for(let i=0;i<n;i++)if(!c.lab[i]){const ds=c.P.map((p,j)=>dotB(p,I[j].r)).filter((_,j)=>j!==i),bx=c.lab.map(l=>l&&l.b);for(const p of C){const me=dotB(p,I[i].r);if(ds.some(d=>apart(me,d)<5)||bx.some(b=>b&&apart(me,b)<2*LG))continue;const l=nameAt(I[i],p,Z,fs,ph,bx,ds,any);if(l){c.P[i]=[...p];c.lab[i]=l;break}}}}c.n=worth(c.lab);if(c.n===n)break}
- return all.slice(0,3).sort((a,b)=>b.n-a.n)[0]}
+ for(const c of all.slice(0,ph?PHN.top:3)){for(const any of ph&&n>5?[0,0,2,1]:[0,0,1]){if(any)names(c.P,I,Z,fs,ph,true,c.lab);for(let i=0;i<n;i++)if(!c.lab[i]){const ds=c.P.map((p,j)=>dotB(p,I[j].r)).filter((_,j)=>j!==i),bx=c.lab.map(l=>l&&l.b);for(const p of C){const me=dotB(p,I[i].r);if(ds.some(d=>apart(me,d)<5)||bx.some(b=>b&&apart(me,b)<2*LG))continue;const l=nameAt(I[i],p,Z,fs,ph,bx,ds,any);if(l){c.P[i]=[...p];c.lab[i]=l;break}}}}c.n=worth(c.lab);if(c.n===n)break}
+ return all.slice(0,ph?PHN.top:3).sort((a,b)=>b.n-a.n)[0]}
 /* Насколько каждая цель может покачиваться вбок (ax) и вверх-вниз (ay), чтобы никто ни на кого не наехал. */
 function swing(L,z){const A=[],mx=L.ph?6:10,lo=LG*.8;L.sec.forEach(q=>{const Z=zoneIn(L,q,z);q.its.forEach(it=>{const n=MAP.nd.get(it.id);if(!n)return;const p=[n.h[0]*z,n.h[1]*z],b=[dotB(p,n.r)];if(n.lab)b.push(n.lab.b);
   const ok=(x,y)=>[[x,y],[-x,y],[x,-y],[-x,-y]].every(([u,v])=>Z.dot([p[0]+u,p[1]+v],n.r-2))&&(!n.lab||Z.rect([n.lab.b[0]-x,n.lab.b[1]-y,n.lab.b[2]+x,n.lab.b[3]+y],0));let x=lo,y=lo;for(let g=true;g;){g=false;if(x<mx&&ok(x+.4,y)){x+=.4;g=true}if(y<mx&&ok(x,y+.4)){y+=.4;g=true}}n.ax=x;n.ay=y;A.push([n,b])})});
@@ -753,13 +756,13 @@ function frame(t){GR.raf=0;if(!document.getElementById("gl")||!MAP.nd||document.
 const bez=(a,b,k)=>[(a[0]+b[0])/2-(b[1]-a[1])*k,(a[1]+b[1])/2+(b[0]-a[0])*k],onBez=(a,m,b,t)=>{const u=1-t;return[u*u*a[0]+2*u*t*m[0]+t*t*b[0],u*u*a[1]+2*u*t*m[1]+t*t*b[1]]};
 function grCanvas(id){const c=document.getElementById(id),cv=document.getElementById("cv"),k=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*k),h=Math.round(cv.clientHeight*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width=cv.clientWidth+"px";c.style.height=cv.clientHeight+"px"}const x=c.getContext("2d");x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,cv.clientWidth,cv.clientHeight);return x}
 function grPaint(){const wd=document.getElementById("wd"),wb=document.getElementById("wb"),L=MAP.lay,v=MAP.v;if(!wd||!L||!MAP.nd||!v)return;const ph=L.ph,ht=MAP.hov&&MAP.nd.get(MAP.hov);
- wb.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;wd.style.transform=`translate(${v.x}px,${v.y}px)`;if(wd.dataset.z!==String(v.z)){wd.dataset.z=v.z;wd.querySelector(".hub").style.transform=`scale(${v.z})`;MAP.el.forEach(([e,p])=>e.style.transform=`translate(${r1(p[0]*v.z)}px,${r1(p[1]*v.z)}px)`);wd.classList.toggle("hfar",v.z*L.HR<100)}
+ wb.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;wd.style.transform=`translate(${v.x}px,${v.y}px)`;if(wd.dataset.z!==String(v.z)){wd.dataset.z=v.z;wd.querySelector(".hub").style.transform=`scale(${v.z})`;MAP.el.forEach(([e,p])=>e.style.transform=`translate(${r1(p[0]*v.z)}px,${r1(p[1]*v.z)}px)${badge(L,v.z)<1&&e.matches(".fi,.add5")?` scale(${badge(L,v.z).toFixed(3)})`:""}`);wd.classList.toggle("hfar",v.z*L.HR<100)}
  const x=grCanvas("gl"),line=(a,b,k,c,al,w)=>{const m=bez(a,b,k);x.globalAlpha=al;x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(...a);x.quadraticCurveTo(...m,...b);x.stroke()},run=(y,a,m,b,s)=>{if(RM.matches)return;y.fillStyle=D.dark?"#fff":"#1B1B2A";for(let i=0;i<3;i++){const t=(GR.tm*.5+i/3)%1,p=onBez(a,m,b,t);y.globalAlpha=Math.sin(t*Math.PI);y.beginPath();y.arc(p[0],p[1],s,0,7);y.fill()}};
  for(const q of L.sec)q.at=[q.sp[0]*v.z+v.x,q.sp[1]*v.z+v.y];
  for(const n of MAP.nd.values()){const ax=n.ax||0,ay=n.ay||0,f=n.f,p=[n.h[0]*v.z+(Math.sin(f[0])*.7+Math.sin(f[2])*.3)*ax+n.ex+n.gx,n.h[1]*v.z+(Math.cos(f[1])*.7+Math.sin(f[2]*1.3+1)*.3)*ay+n.ey+n.gy];n.p=p;n.s=[p[0]+v.x,p[1]+v.y];n.el.style.transform=`translate3d(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px,0)`;if(n!==ht)line(n.s,n.q.at,n.bd,n.c,ht?.1:.42,ph?1.1:1.5)}
  x.setLineDash([3,6]);L.sec.forEach(q=>{if(!q.its.length)line(q.slots[0].map((c,i)=>c*v.z+(i?v.y:v.x)),q.at,0,P(q.s).br,ht?.15:.7,2)});x.setLineDash([]);
  if(ht){line(ht.s,ht.q.at,ht.bd,ht.c,1,ph?2.6:3.4);run(x,ht.s,bez(ht.s,ht.q.at,ht.bd),ht.q.at,ph?2:2.8);
-  const y=grCanvas("gh"),far=v.z*L.HR<100,R=L.HR*v.z,k=R*(far?.007:.0067),m=[v.x+ht.q.man[0]*k,v.y-R*.2+ht.q.man[1]*k],s=ht.q.at,d=Math.hypot(m[0]-s[0],m[1]-s[1])||1,ux=(m[0]-s[0])/d,uy=(m[1]-s[1])/d,out=uy>0?Math.max(L.br+3,Math.min((ht.q.dn+1)/uy,ux?(ht.q.pw/2+1)/Math.abs(ux):1e9)):L.br+3,b=[s[0]+ux*out,s[1]+uy*out],c=[(b[0]+m[0])/2,(b[1]+m[1])/2];GR.hi=true;
+  const y=grCanvas("gh"),far=v.z*L.HR<100,R=L.HR*v.z,k=R*(far?.007:.0067),m=[v.x+ht.q.man[0]*k,v.y-R*.2+ht.q.man[1]*k],s=ht.q.at,d=Math.hypot(m[0]-s[0],m[1]-s[1])||1,bs=badge(L,v.z),ux=(m[0]-s[0])/d,uy=(m[1]-s[1])/d,out=uy>0?Math.max(L.br+3,Math.min((ht.q.dn+1)*bs/uy,ux?(ht.q.pw/2+1)*bs/Math.abs(ux):1e9)):(L.br+3)*bs,b=[s[0]+ux*out,s[1]+uy*out],c=[(b[0]+m[0])/2,(b[1]+m[1])/2];GR.hi=true;
   y.strokeStyle=ht.c;y.lineWidth=ph?2.6:3.4;y.beginPath();y.moveTo(...b);y.lineTo(...m);y.stroke();run(y,b,c,m,ph?2:2.8);y.globalAlpha=1;y.beginPath();y.arc(...m,ph?4:5.5,0,7);y.fillStyle=ht.c;y.fill();y.lineWidth=1.8;y.strokeStyle="#fff";y.stroke()}
  else if(GR.hi){GR.hi=false;grCanvas("gh")}}
 /* --- подсветка: откуда цель идёт, срок и что делать --- */
@@ -833,12 +836,14 @@ function endPtr(e){if(!MAP.ptr.has(e.pointerId))return;MAP.ptr.delete(e.pointerI
  if(s&&s.mode==="pinch"&&MAP.ptr.size===1){const[id,p]=[...MAP.ptr.entries()][0];MAP.st={id,mode:"pan",touch:true,x:p[0],y:p[1],ox:MAP.x,oy:MAP.y}}
  if(!MAP.ptr.size){MAP.st=null;MAP.busy=false;if(c)c.classList.remove("grab");if(MAP.pend)setTimeout(()=>{if(!MAP.busy&&MAP.pend)render()},40);
   // касание засчитываем сами: Safari не всегда присылает click для кружков; его запоздалый click гасим ниже
-  if(s&&s.mode==="wait"&&s.touch&&e.type==="pointerup"){MAP.tap=[Date.now(),e.clientX,e.clientY];
+  if(s&&s.mode==="wait"&&s.touch&&e.type==="pointerup"){MAP.tap=[Date.now()];
    // первое касание показывает, откуда цель и что делать; второе открывает карточку; мимо – гасит
    if(s.g&&MAP.nd.has(s.g)&&MAP.hov!==s.g){setHov(s.g);return}if(!s.g&&MAP.hov&&!(s.a&&s.a.closest(".add5"))){setHov(null);return}
    if(s.a&&s.a.isConnected)s.a.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}))}}}
 document.addEventListener("pointerup",endPtr);document.addEventListener("pointercancel",endPtr);
-window.addEventListener("click",e=>{if(e.isTrusted&&MAP.tap&&Date.now()-MAP.tap[0]<600&&Math.hypot(e.clientX-MAP.tap[1],e.clientY-MAP.tap[2])<12){MAP.tap=null;e.stopImmediatePropagation();e.preventDefault();return}
+// Safari притягивает запоздалый click к ближайшей кнопке (хоть в уже открытой карточке) – гасим его в любом месте, пока не началось новое касание
+window.addEventListener("pointerdown",()=>{MAP.tap=null},true);
+window.addEventListener("click",e=>{if(e.isTrusted&&MAP.tap&&Date.now()-MAP.tap[0]<600){MAP.tap=null;e.stopImmediatePropagation();e.preventDefault();return}
  if(MAP.moved&&Date.now()-MAP.moved<500&&e.target.closest&&e.target.closest("#cv")&&!e.target.closest(".tl,#tip")){e.stopImmediatePropagation();e.preventDefault();MAP.moved=0;return}
  // мышь: щелчок достаётся ближайшей цели, даже если курсор на её названии или рядом
  if(e.isTrusted&&MAP.nd&&e.target.closest&&e.target.closest("#cv")&&!e.target.closest(".tl,#tip,.fi,.add5,.b5")){const g=nearG(e.clientX,e.clientY);if(g&&e.target.closest("[data-g]")?.dataset.g!==g){e.stopImmediatePropagation();e.preventDefault();MAP.nd.get(g).el.click()}}},true);
