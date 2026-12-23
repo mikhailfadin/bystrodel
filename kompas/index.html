@@ -213,7 +213,7 @@ body.dark .cv{background-image:radial-gradient(#2B2D3A 1.2px,transparent 1.3px)}
 @media(min-width:861px){.onmap .toast:not(.up){left:auto;right:24px;transform:none;top:90px;bottom:auto;max-width:300px}.onmap .hint{left:auto;right:24px;transform:none;max-width:300px}}
 @media(min-width:861px) and (max-width:1330px){.tabs button{padding:8px 10px;gap:5px;font-size:13px}.top{gap:8px}}
 @media(min-width:861px) and (max-width:1120px){.tabs button svg{display:none}.tabs button{padding:8px 7px;font-size:12.5px}.top .newb{padding:0 14px;font-size:0;gap:0}.yr{font-size:30px;padding:0 4px}.brand i{display:none}}
-@media(max-width:860px){.add5{font-size:11px;gap:0}#tip{width:auto;padding:11px 14px 12px;border-radius:22px}#tip b{font-size:16px;-webkit-line-clamp:2;margin:3px 0 7px}#tip .d{padding:7px 7px 7px 12px;border-radius:16px}#tip.on button{display:block;pointer-events:auto;height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--onink);font-weight:700;font-size:14px;flex:none}#tip button span{display:none}.nav{padding-left:8px;padding-right:8px}.nav button{width:auto;flex:1;font-size:10.5px}.main5{padding:8px 14px;border-radius:18px}.main5 b{font-size:14px;-webkit-line-clamp:2}.tl .pl{padding:0 13px}.tl .zm{padding:0}.drawer .hd .rb{width:44px;height:44px}
+@media(max-width:860px){.add5{font-size:11px;gap:0}#tip{width:auto;padding:11px 14px 12px;border-radius:22px}#tip b{font-size:16px;-webkit-line-clamp:2;margin:3px 0 7px}#tip .d{padding:7px 7px 7px 12px;border-radius:16px}#tip.side .d{flex-direction:column;align-items:stretch;gap:7px;padding:0;background:none}#tip.side .d>div{flex:none}#tip.side i{-webkit-line-clamp:1}#tip.side small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tip.tight b{-webkit-line-clamp:1}#tip.on button{display:block;pointer-events:auto;height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--onink);font-weight:700;font-size:14px;flex:none}#tip button span{display:none}.nav{padding-left:8px;padding-right:8px}.nav button{width:auto;flex:1;font-size:10.5px}.main5{padding:8px 14px;border-radius:18px}.main5 b{font-size:14px;-webkit-line-clamp:2}.tl .pl{padding:0 13px}.tl .zm{padding:0}.drawer .hd .rb{width:44px;height:44px}
  .onmap .toast{top:calc(74px + env(safe-area-inset-top));bottom:auto}.toast.up{top:calc(8px + env(safe-area-inset-top));bottom:auto}.toast button{padding:12px 6px;margin:-12px -6px -12px 8px}}
 </style>
 </head>
@@ -623,32 +623,35 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hsh=s=>{let h=2166136261;for(cons
 const rng=s=>()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
 const apart=(a,b)=>Math.max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3]); // зазор между прямоугольниками, меньше нуля – наезд
 const dotB=(p,r)=>[p[0]-r,p[1]-r,p[0]+r,p[1]+r];
-function layout(cw,fh){// телефон (окно до 860) – вытянутая форма, секторы шире там, где целей больше; компьютер – ровный круг, секторы одинаковые
- const ph=mobile(),asp=cw/Math.max(200,fh),ex=ph&&asp>=1?Math.min(1.6,asp):1,ey=!ph||asp>=1?1:Math.min(1.45,1/asp),S=D.spheres,gs=S.map(s=>mapGoals(s.id)),N=gs.reduce((a,l)=>a+l.length,0);
- const key=JSON.stringify([ph,cw,fh,S.map(s=>s.id+s.name),gs.map(l=>l.map(g=>[g.id,g.title,g.done,gParts(g)[1]])),document.fonts?document.fonts.status:""]);if(MAP.lay&&MAP.lay.key===key)return MAP.lay;
- const RO=Math.min((cw-(ph?12:36))/(2*ex),fh/(2*ey)),HR=ph?clamp(RO*.31,44,64):Math.min(146,RO*.37),pt=(t,r)=>[Math.cos(t)*r*ex,Math.sin(t)*r*ey],br=ph?15:RO<270?17:21,bf=ph?11:13;
- const wt=gs.map(l=>ph?1.5+Math.min(l.length,9)**.75:1),sm=wt.reduce((a,b)=>a+b,0);let L;
+/* Размеры на телефоне: доля человечка, значок сферы, шрифт её подписи, точки целей (до 12, до 25 и больше). */
+const PHN={hr:.25,br:12,bf:10,r:[7,6,5],st:5,sd:3};
+function layout(cw,fh){// ровный круг с одинаковыми секторами на любом экране; на телефоне – от края до края
+ const ph=mobile(),ex=1,ey=1,S=D.spheres,gs=S.map(s=>mapGoals(s.id)),N=gs.reduce((a,l)=>a+l.length,0);
+ const key=JSON.stringify([ph,cw,fh,MAP.wide,S.map(s=>s.id+s.name),gs.map(l=>l.map(g=>[g.id,g.title,g.done,gParts(g)[1]])),document.fonts?document.fonts.status:""]);if(MAP.lay&&MAP.lay.key===key)return MAP.lay;
+ const RO=Math.min((cw-(ph?4:36))/(2*ex),fh/(2*ey)),HR=ph?RO*PHN.hr:Math.min(146,RO*.37),pt=(t,r)=>[Math.cos(t)*r*ex,Math.sin(t)*r*ey],br=ph?PHN.br:RO<270?17:21,bf=ph?PHN.bf:13;
+ const wt=gs.map(()=>1),sm=wt.reduce((a,b)=>a+b,0);let L;
  for(const pc of ph?[false]:[true,false]){const pls=[];let a=-Math.PI/2-(wt[0]||0)/(sm||1)*Math.PI;
   const sec=S.map((s,i)=>{const w=wt[i]/sm*2*Math.PI,gap=S.length>1?.014:0,a0=a+gap,a1=a+w-gap,m=a+w/2;a+=w;
-   const u=pt(m,1),h=Math.hypot(...u),c=[u[0]/h,u[1]/h],nm=short(s),pw=Math.max(2*br+6,txtW(nm+(pc?" 100%":""),"700 "+bf+"px")+14),up=br+3,dn=br+(ph?19:23);
+   const u=pt(m,1),h=Math.hypot(...u),c=[u[0]/h,u[1]/h],nm=short(s),pw=Math.max(2*br+6,txtW(nm+(pc?" 100%":""),"700 "+bf+"px")+14),up=br+(ph?2:3),dn=br+(ph?PHN.bf*1.36+3:23);
    const v0=pt(a0,1),v1=pt(a1,1),inSec=o=>S.length<2||[[-1,-1],[1,-1],[-1,1],[1,1]].every(([x,y])=>{const k=[o[0]+x*(pw/2+2),o[1]+(y<0?-up:dn)];return Math.hypot(...k)<RO-3&&(a1-a0>3||v0[0]*k[1]-v0[1]*k[0]>0&&v1[0]*k[1]-v1[1]*k[0]<0)});
    // значок сферы: ближе всего к человечку, где он не задевает соседей и край экрана; на телефоне можно сдвинуть вбок внутри сектора
    let sp=null,alt=null;for(let q=HR;q<RO*1.5&&!sp;q+=2)for(const o of ph?[0,.2,-.2,.4,-.4]:[0]){const v=pt(m+o*w*.5,1),l=Math.hypot(...v),k=[v[0]/l*q,v[1]/l*q],dx=Math.max(Math.abs(k[0])-pw/2,0),dy=k[1]-up>0?k[1]-up:k[1]+dn<0?-(k[1]+dn):0;if(Math.hypot(dx,dy)<=HR+4||pls.some(b=>Math.abs(b[0]-k[0])<(b[2]+pw)/2+6&&k[1]-up<b[1]+b[4]+5&&b[1]-b[3]<k[1]+dn+5))continue;alt=alt||k;if(ph?Math.abs(k[0])+pw/2<cw/2-4:inSec(k)){sp=k;break}if(!ph&&q>RO*.8){sp=alt;break}}
    sp=sp||alt||[c[0]*HR*1.6,c[1]*HR*1.6];
    pls.push([...sp,pw,up,dn]);return{s,a0,a1,m,sp,pw,up,dn,nm,pc,pin:ph||inSec(sp)}});
-  L={key,ph,ex,ey,RO,HR,fz:1,br,bf,pt,sec,N};if(sec.every(q=>q.pin))break}
- L.R0=ph?(N<=12?9:N<=25?8:6.5):(N<=12?14:N<=25?11.5:9)*(RO<270?.8:1);
+  L={key,ph,ex,ey,RO,HR,fz:1,br,bf,pt,sec,N,out:ph&&[Math.min(cw/2-3,RO+(MAP.wide?2:99)),fh/2-3]};if(sec.every(q=>q.pin))break}
+ L.R0=ph?(N<=12?PHN.r[0]:N<=25?PHN.r[1]:PHN.r[2]):(N<=12?14:N<=25?11.5:9)*(RO<270?.8:1);
  const its=gs.map(l=>l.map(g=>({id:g.id,t:g.title,r:r1(L.R0*(.94+.045*Math.min(6,gParts(g)[1])))})));
  let best=null;for(const fs of ph?(N>30?[10.5]:[12,11,10.5]):N>30?[12]:[13,12]){const pl=L.sec.map((q,i)=>placeGoals(zoneIn(L,q,1),its[i],fs,ph,q.sp,hsh(q.s.id))),n=pl.reduce((a,p)=>a+p.n,0);if(!best||n>best.n)best={n,fs,pl};if(n===N)break}
  L.fs=best.fs;L.named=best.pl.reduce((a,p)=>a+p.lab.filter(Boolean).length,0);L.sec.forEach((q,i)=>{const p=best.pl[i];q.slots=p.P;q.its=its[i];q.lab=p.lab;q.D=its[i].length?2*L.R0:p.D});
  return MAP.lay=L}
-/* Область сферы внутри круга: точка с запасом r и надпись b с запасом g не заходят на границу, человечка и таблички сфер. */
+/* Область сферы внутри круга: точка с запасом r и надпись b с запасом g не заходят на границу, человечка и таблички сфер.
+ На телефоне название крайней цели может выйти за дугу: сверху и снизу от круга пусто (L.out – свободное место экрана). */
 function zoneIn(L,q,z){const R=L.RO*z,H=L.HR*z,one=L.sec.length<2,e=[q.a0,q.a1].map(a=>{const v=L.pt(a,1),l=Math.hypot(...v);return[v[0]/l,v[1]/l]}),wide=q.a1-q.a0>Math.PI;
  const tb=L.sec.map(s=>[s.sp[0]*z-s.pw/2,s.sp[1]*z-s.up,s.sp[0]*z+s.pw/2,s.sp[1]*z+s.dn]),el=(x,y)=>(x/L.ex)**2+(y/L.ey)**2;
  const side=(x,y,g)=>{if(one)return true;const l=e[0][0]*y-e[0][1]*x,r=e[1][1]*x-e[1][0]*y;return wide?l>g||r>g:l>g&&r>g};
  return{box:[-R*L.ex,-R*L.ey,R*L.ex,R*L.ey],
   dot:(p,r)=>el(...p)<(R-r-3)**2&&Math.hypot(...p)>H+r+4&&side(p[0],p[1],r+3)&&!tb.some(t=>apart(dotB(p,r),t)<4),
-  rect:(b,g)=>{const x=clamp(0,b[0],b[2]),y=clamp(0,b[1],b[3]);if(Math.hypot(x,y)<H+g+2)return false;for(const[u,v]of[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]])if(el(u,v)>(R-g-1)**2||!side(u,v,g))return false;return!tb.some(t=>apart(b,t)<g+1)}}}
+  rect:(b,g)=>{const x=clamp(0,b[0],b[2]),y=clamp(0,b[1],b[3]);if(Math.hypot(x,y)<H+g+2)return false;for(const[u,v]of[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]])if((L.out?Math.abs(u)>L.out[0]*Math.max(1,z)-g||Math.abs(v)>L.out[1]*Math.max(1,z)-g:el(u,v)>(R-g-1)**2)||!side(u,v,g))return false;return!tb.some(t=>apart(b,t)<g+1)}}}
 /* Виды названия: целиком в 1–3 строки, и только если не вышло – с многоточием. */
 const WR={};function wraps(t,fs,ph){const k=[t,fs,ph,document.fonts&&document.fonts.status].join("|");if(WR[k])return WR[k];const f="600 "+fs+"px",o=[],cut=[];
  for(const[mw,mx]of ph?[[58,2],[70,2],[84,2],[104,2],[70,3],[84,3]]:[[96,2],[124,2],[156,2],[116,3]]){const l=[];let c="",bad=false,hard=0;for(let w of t.trim().replace(/(\d) (?=\d{3}(?!\d)|[₽%$€])/g,"$1\u00a0").replace(/(^| )([вскуоияВСКУОИЯ]) /g,"$1$2\u00a0").split(/[ \t\n]+/)){if(txtW(w,f)>mw){bad=true;hard=1;while(w.length>2&&txtW(w+"…",f)>mw)w=w.slice(0,-1);w+="…"}const n=c?c+" "+w:w;if(!c||txtW(n,f)<=mw)c=n;else{l.push(c);c=w}}l.push(c);
@@ -661,7 +664,7 @@ function nameAt(it,p,Z,fs,ph,boxes,dots,any){const r=it.r+2,W=wraps(it.t,fs,ph);
 function names(P,I,Z,fs,ph,last,lab=I.map(()=>null)){const D_=P.map((p,i)=>dotB(p,I[i].r)),bx=lab.map(l=>l&&l.b);for(const any of last?[0,1]:[0])I.forEach((it,i)=>{if(lab[i])return;const l=nameAt(it,P[i],Z,fs,ph,bx,D_.filter((_,j)=>j!==i),any);if(l){lab[i]=l;bx[i]=l.b}});return lab}
 const worth=lab=>lab.reduce((a,l)=>a+(l?l.o.hard?.3:l.o.cut?.6:1:0),0); // целое название ценнее сокращённого
 /* Места целей одной сферы. Z – разрешённая область, I – цели. Ищем раскладку, где названий видно больше всего. */
-function placeGoals(Z,I,fs,ph,an,seed){const st=ph?6:10,C=[],n=I.length,rm=Math.max(...I.map(x=>x.r),6);
+function placeGoals(Z,I,fs,ph,an,seed){const st=ph?PHN.st:10,C=[],n=I.length,rm=Math.max(...I.map(x=>x.r),6);
  if(!n){for(let d=ph?54:84;d>=30;d-=4){let b=null,bd=1e9;for(let y=Z.box[1];y<=Z.box[3];y+=st)for(let x=Z.box[0];x<=Z.box[2];x+=st)if(Z.dot([x,y],d/2+2)){const v=Math.hypot(x-an[0]*1.75,y-an[1]*1.75);if(v<bd){bd=v;b=[x,y]}}if(b)return{P:[b],lab:[],n:0,D:d}}return{P:[an.map(v=>v*1.7)],lab:[],n:0,D:30}}
  for(let y=Z.box[1];y<=Z.box[3];y+=st)for(let x=Z.box[0];x<=Z.box[2];x+=st)if(Z.dot([x,y],rm))C.push([x,y]);if(!C.length)return{P:I.map((_,i)=>[an[0]*(1.6+i*.02),an[1]*1.6]),lab:I.map(()=>null),n:0};
  // места, где рядом поместится обычное название
@@ -669,7 +672,7 @@ function placeGoals(Z,I,fs,ph,an,seed){const st=ph?6:10,C=[],n=I.length,rm=Math.
  const spread=(K,kx,rd)=>{const d=(a,b)=>((a[0]-b[0])/kx)**2+(a[1]-b[1])**2,near=m=>{let b=K[0],v=1e18;for(const c of K){const q=d(c,m);if(q<v){v=q;b=c}}return b};let P=[near(an)];while(P.length<n){let bd=-1,bp;for(const c of K){let m=1e18;for(const p of P)m=Math.min(m,d(c,p));m*=.7+rd()*.6;if(m>bd){bd=m;bp=c}}P.push(bp)}
   for(let k=0;k<10;k++){const s=P.map(()=>[0,0,0]);for(const c of K){let b=0,v=1e18;for(let i=0;i<n;i++){const q=d(c,P[i]);if(q<v){v=q;b=i}}s[b][0]+=c[0];s[b][1]+=c[1];s[b][2]++}P=P.map((p,i)=>s[i][2]?near([s[i][0]/s[i][2],s[i][1]/s[i][2]]):p)}
   return P.map(p=>[p[0],p[1]]).sort((a,b)=>Math.hypot(a[0]-an[0],a[1]-an[1])-Math.hypot(b[0]-an[0],b[1]-an[1]))};
- const all=[];for(const K of[F,C])if(K.length>=n*2)for(const kx of[1.5,1,2.2])for(let v=0;v<(n>12?2:3);v++){const P=spread(K,kx,rng(seed+v*77+n)),lab=names(P,I,Z,fs,ph);let gap=1e9;P.forEach((p,i)=>P.slice(i+1).forEach((q,j)=>gap=Math.min(gap,Math.hypot(p[0]-q[0],p[1]-q[1])-I[i].r-I[i+1+j].r)));if(gap<4&&n>1)continue;all.push({P,lab,n:worth(lab),gap})}
+ const all=[];for(const K of[F,C])if(K.length>=n*2)for(const kx of[1.5,1,2.2])for(let v=0;v<(ph?PHN.sd:n>12?2:3);v++){const P=spread(K,kx,rng(seed+v*77+n)),lab=names(P,I,Z,fs,ph);let gap=1e9;P.forEach((p,i)=>P.slice(i+1).forEach((q,j)=>gap=Math.min(gap,Math.hypot(p[0]-q[0],p[1]-q[1])-I[i].r-I[i+1+j].r)));if(gap<4&&n>1)continue;all.push({P,lab,n:worth(lab),gap})}
  if(!all.length){const P=[],G_=[...C].sort((a,b)=>Math.hypot(a[0]-an[0],a[1]-an[1])-Math.hypot(b[0]-an[0],b[1]-an[1]));for(let g=6;P.length<n&&g>-14;g-=2){P.length=0;for(const c of G_){if(P.length>=n)break;if(P.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1])>2*rm+g))P.push([...c])}}while(P.length<n)P.push([...G_[P.length%G_.length]]);const lab=names(P,I,Z,fs,ph);all.push({P,lab,n:worth(lab),gap:0})}
  all.sort((a,b)=>b.n-a.n||b.gap-a.gap);
  // безымянным ищем место, где название встаёт целиком; кому не нашлось – сокращаем
@@ -710,23 +713,23 @@ function mapMount(){const cv=document.getElementById("cv");if(!cv)return;if(!ui.
  const bt=ph?34:18,tr=n?`<button class="pl dk ${empty?"new5":""}" data-a="mall">${ic("inn",18,"currentColor",2.2)}Перенести в карту целей <em>${n}</em></button>`:"";
  const mg=`<button class="main5 ${mm.root?"":"e"}" data-a="mroot" style="width:100%"><small>Моя главная цель</small><b>${mm.root?esc(mm.root):ph?"Нажми и напиши её":"Нажми и напиши: ради чего всё это?"}</b></button>`;
  const zm=`<span class="pl zm"><button data-a="mz" data-v="-1" title="Отдалить">${ic("minus",18)}</button><b id="mzp"></b><button data-a="mz" data-v="1" title="Приблизить">${ic("plus",18)}</button></span><button class="pl" data-a="mfit">${ic("fit",18)}${ph?"Всё":"Показать всё"}</button>`;
- MAP.pad=ph?{t:(n?62:8)+66,b:bt+54,l:0,r:0}:{t:16,b:16,l:0,r:0};
- const cw=cv.clientWidth,ch=cv.clientHeight;
+ const cw=cv.clientWidth,ch=cv.clientHeight,wide=ph&&ch<420&&cw>ch*1.3; // телефон лежит на боку: круг во всю высоту, кнопки и подсказка по бокам
+ MAP.wide=wide;MAP.pad=wide?{t:6,b:26,l:0,r:0}:ph?{t:(n?62:8)+66,b:bt+54,l:0,r:0}:{t:16,b:16,l:0,r:0};const sw=wide?Math.min(260,Math.round(cw/2-(ch-32)/2-30)):0;
  if(!D.spheres.length){MAP.lay=MAP.nd=MAP.hov=null;cv.innerHTML=`<div class="empty" style="max-width:420px;margin:60px auto">Карта строится по сферам. Добавь первую сферу в разделе «Цели».</div>`;return}
- cv.innerHTML=`<div class="wd" id="wb"></div><canvas id="gl"></canvas><div class="wd" id="wd"></div><canvas id="gh"></canvas><div class="hint" id="mhint"></div>`+(ph?`${tr?`<div class="tl" style="left:14px;top:6px">${tr}</div>`:""}<div class="tl" style="left:14px;right:14px;top:${n?62:6}px">${mg}</div><div class="tl" style="left:14px;right:14px;bottom:${bt}px">${zm}<span style="flex:1;pointer-events:none"></span><button class="pl dk" data-a="mnew" title="Новая цель" style="height:50px;border-radius:25px">${ic("plus",18,"currentColor",2.6)}Цель</button></div>`
+ cv.innerHTML=`<div class="wd" id="wb"></div><canvas id="gl"></canvas><div class="wd" id="wd"></div><canvas id="gh"></canvas><div class="hint" id="mhint"></div>`+(ph?`${tr?`<div class="tl" style="left:14px;top:6px">${tr}</div>`:""}<div class="tl" style="left:14px;${wide?`width:${sw}px`:"right:14px"};top:${n?62:6}px">${mg}</div><div class="tl" style="left:14px;right:14px;bottom:${bt}px">${zm}<span style="flex:1;pointer-events:none"></span><button class="pl dk" data-a="mnew" title="Новая цель" style="height:50px;border-radius:25px">${ic("plus",18,"currentColor",2.6)}Цель</button></div>`
   :`<div class="tl" style="left:24px;top:14px;flex-direction:column;align-items:flex-start;gap:12px">${tr}<div style="width:226px">${mg}</div></div><div class="tl" style="left:24px;bottom:${bt}px">${zm}</div><div class="tl" style="right:24px;bottom:${bt}px"><button class="pl dk" data-a="mnew">${ic("plus",18,"currentColor",2.5)}Цель</button></div>`)+`<div id="tip"></div>`;
  let fh=ch-MAP.pad.t-MAP.pad.b;
  if(!ph){const b=cv.getBoundingClientRect(),cx=cw/2,cy=ch/2;let r=Math.min(fh/2,cw/2-18);cv.querySelectorAll(".tl>*").forEach(e=>{const q=e.getBoundingClientRect(),dx=Math.max(q.left-b.left-cx,0,cx-(q.right-b.left)),dy=Math.max(q.top-b.top-cy,0,cy-(q.bottom-b.top));r=Math.min(r,Math.hypot(dx,dy)-10)});fh=Math.max(240,Math.floor(r*2))}
  if(MAP.lay&&MAP.lay.ph!==ph)MAP.fit=true;
- const L=layout(cw,fh);if(MAP.fit)fitAll();MAP.va=null;MAP.v={x:MAP.x,y:MAP.y,z:MAP.z};mapWorld(L);applyView();
+ const L=layout(cw,fh);MAP.cx=wide?Math.max(cw/2,240+L.RO):cw/2;if(MAP.fit)fitAll();MAP.va=null;MAP.v={x:MAP.x,y:MAP.y,z:MAP.z};mapWorld(L);applyView();
  const h=MAP.hov;MAP.hov=null;if(h&&MAP.nd.has(h)&&!ui.drawer&&!ui.form&&!ui.edMap)setHov(h);grWake()}
-function fitAll(){const cv=document.getElementById("cv"),L=MAP.lay;MAP.fit=true;MAP.sph=null;MAP.z=L.fz;MAP.x=cv.clientWidth/2;MAP.y=MAP.pad.t+(cv.clientHeight-MAP.pad.t-MAP.pad.b)/2}
+function fitAll(){const cv=document.getElementById("cv"),L=MAP.lay;MAP.fit=true;MAP.sph=null;MAP.z=L.fz;MAP.x=MAP.cx;MAP.y=MAP.pad.t+(cv.clientHeight-MAP.pad.t-MAP.pad.b)/2}
 function applyView(anim){const L=MAP.lay,cv=document.getElementById("cv");if(!document.getElementById("wd")||!L)return;const mx=L.RO*L.ex*MAP.z,my=L.RO*L.ey*MAP.z,cw=cv.clientWidth,ch=cv.clientHeight;
  MAP.x=clamp(MAP.x,90-mx,cw-90+mx);MAP.y=clamp(MAP.y,90-my,ch-90+my);
  if(anim&&!RM.matches)MAP.va={...MAP.v,t:0};else{MAP.va=null;MAP.v={x:MAP.x,y:MAP.y,z:MAP.z}}
  const p=document.getElementById("mzp");if(p)p.textContent=Math.round(MAP.z/L.fz*100)+"%";
  clearTimeout(MAP.rl);if(Math.abs(Math.log(MAP.z/(MAP.lz||1)))>=.04)MAP.rl=setTimeout(settle,anim&&!RM.matches?300:130);grPaint();kick()}
-function settle(){if(!document.getElementById("wd")||!MAP.nd)return;relabel();if(MAP.hov)placeTip();GR.dirty=true;kick()}
+function settle(){if(!document.getElementById("wd")||!MAP.nd)return;if(MAP.va&&!document.hidden){clearTimeout(MAP.rl);MAP.rl=setTimeout(settle,60);return}relabel();if(MAP.hov)placeTip();GR.dirty=true;kick()}
 function zoomAt(k,x,y,anim){const L=MAP.lay;if(!L)return;const z=clamp(MAP.z*k,L.fz*.6,3.2);k=z/MAP.z;MAP.x=x-(x-MAP.x)*k;MAP.y=y-(y-MAP.y)*k;MAP.z=z;MAP.fit=false;applyView(anim)}
 function zoomSph(id){const L=MAP.lay,q=L.sec.find(s=>s.s.id===id);if(!q)return;const cv=document.getElementById("cv"),pts=[...q.full,[q.sp[0]-q.pw/2,q.sp[1]-q.up],[q.sp[0]+q.pw/2,q.sp[1]+q.dn]],x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1])),W=cv.clientWidth-16,H=cv.clientHeight-MAP.pad.t-MAP.pad.b-10;
  MAP.z=clamp(Math.min(W/(x1-x0+16),H/(y1-y0+16)),1.35,2.8);MAP.x=cv.clientWidth/2-(x0+x1)/2*MAP.z;MAP.y=MAP.pad.t+5+H/2-(y0+y1)/2*MAP.z;MAP.fit=false;MAP.sph=id;setHov(null);applyView(true)}
@@ -769,6 +772,8 @@ function tipHtml(g){const s=sph(g.sid),[a,b]=gParts(g),nx=g.steps.find(x=>!x.don
 function setHov(id){const wd=document.getElementById("wd"),n=id&&MAP.nd&&MAP.nd.get(id);id=n?id:null;if(!wd||id===MAP.hov)return;MAP.hov=id;["wd","wb"].forEach(k=>document.getElementById(k).classList.toggle("hv",!!id));
  wd.querySelectorAll(".hov").forEach(e=>e.classList.remove("hov"));const tip=document.getElementById("tip");if(n){n.el.classList.add("hov");wd.querySelector(`.fi[data-v="${n.q.s.id}"]`)?.classList.add("hov");tip.innerHTML=tipHtml(G(id));placeTip()}else tip.className="";GR.dirty=true;kick()}
 function placeTip(){const tip=document.getElementById("tip"),n=MAP.nd&&MAP.nd.get(MAP.hov),L=MAP.lay,cv=document.getElementById("cv");if(!tip||!n)return;tip.className="on";const W=cv.clientWidth,H=cv.clientHeight,c=cv.getBoundingClientRect(),z=MAP.z,p=[n.h[0]*z+MAP.x,n.h[1]*z+MAP.y],h=tip.offsetHeight,w=tip.offsetWidth,r=n.r+9;
+ if(MAP.wide){// на боку: панель справа от круга, над кнопкой «+ Цель»
+  tip.classList.add("side");const x=Math.max(MAP.cx+L.RO+12,W-304);tip.style.cssText=`left:${Math.round(x)}px;right:14px;top:6px`;tip.classList.toggle("tight",tip.offsetHeight>H-96);const d=x-10-r-p[0];if(d<0&&!GR.mouse){MAP.x+=d;MAP.fit=false;applyView(true)}return}
  if(L.ph){// панель снизу или сверху, между кнопками; если цель не обойти – сдвигаем карту
   const t=MAP.pad.t-2,b=H-MAP.pad.b+2-h,y=p[1]+r<b-6?b:p[1]-r>t+h+6?t:p[1]>(t+b+h)/2?t:b;tip.style.cssText=`left:14px;right:14px;top:${Math.round(y)}px`;const d=y===b?Math.min(0,b-10-r-p[1]):Math.max(0,t+h+10+r-p[1]);if(d&&!GR.mouse){MAP.y+=d;MAP.fit=false;applyView(true)}return}
  const obs=[...cv.querySelectorAll(".tl>*")].map(e=>{const q=e.getBoundingClientRect();return[q.left-c.left,q.top-c.top,q.right-c.left,q.bottom-c.top]}),hb=dotB([MAP.x,MAP.y],L.HR*z),sb=dotB([n.q.sp[0]*z+MAP.x,n.q.sp[1]*z+MAP.y],L.br+8),me=dotB(p,r),lb=n.lab&&[p[0]+n.lab.dx,p[1]+n.lab.dy,p[0]+n.lab.dx+n.lab.o.w,p[1]+n.lab.dy+n.lab.o.h];
@@ -987,7 +992,7 @@ document.addEventListener("contextmenu",e=>{if(LD.st&&LD.st.touch)e.preventDefau
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LD.on)ldEnd(false)});
 window.addEventListener("click",e=>{if(e.isTrusted&&LD.end&&Date.now()-LD.end[0]<400&&Math.hypot(e.clientX-LD.end[1],e.clientY-LD.end[2])<12){e.stopImmediatePropagation();e.preventDefault()}},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="10";
+const KP_V="11";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy&&!LD.on&&!document.activeElement?.matches("input,textarea")){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
