@@ -102,6 +102,18 @@ a{color:inherit;text-decoration:none}
 .dh{flex:1;min-width:0;text-align:center;padding:6px 0;border-left:1px solid var(--line);cursor:pointer}
 .dh b{display:block;font-size:17px;font-weight:600}.dh span{font-size:11px;color:var(--dim);text-transform:uppercase}
 .dh.today b{background:var(--accent);color:var(--on-accent);border-radius:50%;width:28px;height:28px;line-height:28px;margin:0 auto}
+/* отметка дня: своя полоса под датой, отдельная от нажатия на дату */
+.dh{display:flex;flex-direction:column;padding-bottom:0}.dh.nodm{padding-bottom:24px}
+.dh .dm{display:block;position:relative;width:100%;height:24px;margin-top:auto;touch-action:manipulation;border-radius:0 0 8px 8px}
+.dm i{position:absolute;left:50%;top:3px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--k)}
+.dm svg{position:absolute;left:50%;top:9px;width:14px;height:12px;margin-left:-7px;color:var(--mute);opacity:.8}
+@media(hover:hover){.dm:hover{background:var(--accent-soft)}.dm:hover svg{color:var(--accent);opacity:1}}.dm.on svg{color:var(--accent);opacity:1}
+.k-g{--k:#2FB56A}.k-s{--k:#A1A6B6}.k-r{--k:#E8716B}
+.dmbg{position:fixed;inset:0;z-index:70}.dmp{position:fixed;width:54px;padding:4px;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:27px;box-shadow:var(--shadow);animation:dmp .14s ease-out;transform-origin:50% 0}
+.dmp button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.dmp i{width:28px;height:28px;border-radius:50%;background:var(--k)}
+.dmp .on i{box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--k)}.dmp .no{color:var(--dim);font-size:22px;line-height:1}@media(hover:hover){.dmp button:hover{background:var(--accent-soft)}}
+@keyframes dmp{from{opacity:0;transform:translateY(-8px) scaleY(.7)}}@media(prefers-reduced-motion:reduce){.dmp{animation:none}}
+@media(max-width:760px){.dh.nodm{padding-bottom:38px}.dh .dm{height:38px}.dm i{top:7px}.dm svg{top:16px}}
 .allday{position:relative;border-top:1px solid var(--line)}
 .allday .gut{font-size:9px;line-height:1.1;color:var(--mute);padding:5px 4px 0;text-align:right}
 .adbar{position:absolute;height:22px;border-radius:5px;background:var(--c);color:var(--fg);font-size:12px;font-weight:600;padding:0 6px;white-space:nowrap;overflow:hidden;cursor:pointer;display:flex;align-items:center;gap:5px}
@@ -368,7 +380,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 const REPS=[["","Не повторять"],["daily","Каждый день"],["weekdays","По будням"],["weekly","Каждую неделю"],["monthly","Каждый месяц"],["yearly","Каждый год"]];
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const TODAY=iso(new Date());
+let TODAY=iso(new Date());
 const mobile=()=>matchMedia("(max-width:760px)").matches;
 const uid=()=>"h"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const nowIso=()=>new Date().toISOString();
@@ -381,6 +393,45 @@ function fgFor(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255
 /* ===== данные и синхронизация ===== */
 let items=[],days={},dirtyI=new Set(),dirtyD=new Set(),sb=null,user=null,pushing=false,pushT=null;
 let projects=[],projDirty=false,lastPull=0;
+/* Отметки дней: g активный, s обычный, r скучный, null снята. Живут в таблице Компаса compass_items: id d:ГГГГ-ММ-ДД, kind meta
+ (другой вид старые вкладки Компаса сотрут). Очередь своя. at – время правки, srv – строка в облаке уже есть. */
+let marks={},dirtyM=new Set();
+const MKIND={g:"Активный",s:"Обычный",r:"Скучный"},mkV=v=>v&&MKIND[v]?v:null,mkT=m=>m?Date.parse(m.at)||0:0;
+function readMarks(){try{const x=JSON.parse(lsGet("hz-marks-v1","{}"));return{m:x.m||{},d:x.d||[]}}catch{return{m:{},d:[]}}}
+function saveMarks(sent=[]){if(DEMO)return;const o=readMarks(); // вторая вкладка могла записать своё: по каждому дню берём более позднее
+  for(const[d,x]of Object.entries(o.m))if(mkT(x)>mkT(marks[d]))marks[d]=x;
+  o.d.forEach(d=>{if(!sent.includes(d))dirtyM.add(d)});
+  lsSet("hz-marks-v1",JSON.stringify({m:marks,d:[...dirtyM]}))}
+function setMark(d,v){const o=marks[d];marks[d]={v:mkV(v),at:new Date(Math.max(Date.now(),mkT(o)+1)).toISOString(),srv:!!(o&&o.srv)};dirtyM.add(d);saveMarks();paintMarks();schedulePush()}
+function takeMark(r){const d=r.id.slice(2),x={v:r.deleted?null:mkV(r.data&&r.data.v),at:r.updated_at,srv:true},o=marks[d];
+  if(o&&mkT(o)>mkT(x))return false;marks[d]=x;return !o||o.v!==x.v}
+/* Побеждает более поздняя правка, и решает это база одним запросом: обновить, только если там старее; нет строки – добавить. */
+async function pushMarks(){for(const d of[...dirtyM]){const m=marks[d];if(!m){dirtyM.delete(d);continue}
+  const id="d:"+d,row={kind:"meta",data:{v:m.v},deleted:false,updated_at:m.at},T=()=>sb.from("compass_items");
+  const upd=async()=>{const{data,error}=await T().update(row).eq("user_id",user.id).eq("id",id).lt("updated_at",m.at).select("id");if(error)throw error;return data.length>0};
+  const ins=async()=>{const{data,error}=await T().upsert([{user_id:user.id,id,...row}],{onConflict:"user_id,id",ignoreDuplicates:true}).select("id");if(error)throw error;return data.length>0};
+  const ok=m.srv?await upd()||await ins():await ins()||await upd();
+  let other=null;if(!ok){const{data,error}=await T().select("id,data,deleted,updated_at").eq("user_id",user.id).eq("id",id);if(error)throw error;other=data[0]}
+  if(marks[d]!==m){marks[d].srv=true;saveMarks();continue} // пока отправляли, отметку поменяли ещё раз
+  m.srv=true;dirtyM.delete(d);if(other)takeMark(other);saveMarks([d]);paintMarks()}}
+async function pullMarks(){let ch=false;for(let from=0;;from+=1000){const{data,error}=await sb.from("compass_items").select("id,data,deleted,updated_at").like("id","d:%").order("id",{ascending:true}).range(from,from+999);
+  if(error)throw error;data.forEach(r=>{if(!dirtyM.has(r.id.slice(2))&&takeMark(r))ch=true});if(data.length<1000)break}saveMarks();if(ch)paintMarks()}
+const dmIn=d=>{const v=marks[d]&&marks[d].v;return`${v?`<i class="k-${v}"></i>`:""}<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4 4-4"/></svg>`};
+const dmLbl=d=>{const v=marks[d]&&marks[d].v,p=P(d);return`${p.getDate()} ${MG[p.getMonth()]}: ${v?MKIND[v].toLowerCase()+" день":"отметить день"}`};
+const dmHTML=d=>d>TODAY?"":`<button class="dm" data-dm="${d}" aria-label="${dmLbl(d)}" title="${dmLbl(d)}">${dmIn(d)}</button>`;
+function paintMarks(){document.querySelectorAll(".dm").forEach(e=>{const d=e.dataset.dm;e.innerHTML=dmIn(d);e.title=dmLbl(d);e.setAttribute("aria-label",e.title)})}
+function closeMark(){if(!$("dmbg"))return;$("layer").innerHTML="";document.querySelectorAll(".dm.on").forEach(e=>e.classList.remove("on"))}
+function openMark(d){const b=document.querySelector(`.dm[data-dm="${d}"]`);if(!b)return;const v=marks[d]&&marks[d].v,r=b.getBoundingClientRect(),L=$("layer");L.onclick=null;
+  // прозрачная подложка: нажатие мимо только закрывает кружки и не заводит новое дело
+  L.innerHTML=`<div class="dmbg" id="dmbg" data-close="1"><div class="dmp" role="menu" style="left:${Math.max(4,Math.min(innerWidth-58,r.left+r.width/2-27))}px;top:${r.bottom+2}px">${Object.keys(MKIND).map(k=>`<button class="k-${k}${v===k?" on":""}" data-k="${k}" role="menuitemradio" aria-checked="${v===k}" aria-label="${MKIND[k]}" title="${MKIND[k]}"><i></i></button>`).join("")}${v?`<button class="no" data-k="" aria-label="Снять отметку" title="Снять отметку">×</button>`:""}</div></div>`;
+  b.classList.add("on");
+  $("dmbg").onclick=e=>{e.stopPropagation();const k=e.target.closest("[data-k]");
+    if(k){const n=k.dataset.k===v?null:k.dataset.k||null;closeMark();setMark(d,n);if(!n)toast("Отметка снята",()=>setMark(d,v));return}
+    if(e.target.closest(".dmp"))return;
+    closeMark();const o=e.clientX||e.clientY?document.elementFromPoint(e.clientX,e.clientY):null,t=o&&o.closest(".dm");if(t&&t.dataset.dm!==d)openMark(t.dataset.dm)}}
+window.addEventListener("resize",closeMark);
+// после полуночи открытая вкладка сама переходит на новый день; просматриваемая дата не меняется
+function rollDay(){const n=iso(new Date());if(n===TODAY||$("layer").innerHTML||DL.v||/input|textarea/i.test(document.activeElement?.tagName||""))return;TODAY=n;render()}
 function seedProjects(){projects=DEF_PROJECTS.map(([name,color])=>({id:uid(),name,color}))}
 const projOf=it=>projects.find(p=>p.id===it.project||p.name===it.project);
 const colorOf=it=>(projOf(it)||{}).color||NOPROJ;
@@ -388,7 +439,7 @@ const ritOf=it=>!!(it&&(projOf(it)||{}).ritual);
 const cvars=(it,done,fail)=>{const r=ritOf(it),c=fail?RIT_RED:r&&done?RIT_GREEN:colorOf(it);return`--c:${c};--fg:${fgFor(c)}`};
 const doneCls=o=>o.failed?"rit-fail":o.done?(ritOf(o.it)?"it-done rit-done":"it-done"):"";
 const dotOf=o=>o.failed?RIT_RED:o.done&&ritOf(o.it)?RIT_GREEN:colorOf(o.it);
-function loadLocal(){try{items=JSON.parse(lsGet("hz-items-v1","[]"));days=JSON.parse(lsGet("hz-days-v1","{}"));const d=JSON.parse(lsGet("hz-dirty-v1","{}"));dirtyI=new Set(d.i||[]);dirtyD=new Set(d.d||[]);projDirty=!!d.p;const p=JSON.parse(lsGet("hz-projects-v1","null"));if(p)projects=p}catch{}if(!projects.length)seedProjects()}
+function loadLocal(){{const x=readMarks();marks=x.m;dirtyM=new Set(x.d)}try{items=JSON.parse(lsGet("hz-items-v1","[]"));days=JSON.parse(lsGet("hz-days-v1","{}"));const d=JSON.parse(lsGet("hz-dirty-v1","{}"));dirtyI=new Set(d.i||[]);dirtyD=new Set(d.d||[]);projDirty=!!d.p;const p=JSON.parse(lsGet("hz-projects-v1","null"));if(p)projects=p}catch{}if(!projects.length)seedProjects()}
 function persist(){if(DEMO)return;lsSet("hz-items-v1",JSON.stringify(items));lsSet("hz-days-v1",JSON.stringify(days));lsSet("hz-projects-v1",JSON.stringify(projects));lsSet("hz-dirty-v1",JSON.stringify({i:[...dirtyI],d:[...dirtyD],p:projDirty}))}
 const fromRow=r=>({id:r.id,title:r.title,date:r.date,dateTo:r.date_to||"",allDay:!!r.all_day,time:r.time||"",timeTo:r.time_to||"",note:r.note||"",done:!!r.done,doneAt:r.done_at,failed:!!r.failed,repeat:r.repeat||"",repeatUntil:r.repeat_until||"",project:r.project||"",deleted:!!r.deleted,updatedAt:r.updated_at});
 const toRow=x=>(x.updatedAt||(x.updatedAt=nowIso()),{id:x.id,user_id:user.id,title:x.title,kind:"task",date:x.date,date_to:x.dateTo||"",all_day:!!x.allDay,time:x.time||"",time_to:x.timeTo||"",note:x.note||"",done:!!x.done,done_at:x.doneAt||null,failed:!!x.failed,repeat:x.repeat||"",repeat_until:x.repeatUntil||"",sphere:"",project:x.project||"",deleted:!!x.deleted,updated_at:x.updatedAt||nowIso()});
@@ -402,16 +453,17 @@ function setSync(s){const e=$("sync");e.className="sync"+(s==="error"?" err":"")
 function schedulePush(){clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
   if(DEMO||!sb||!user||pushing||!navigator.onLine){if(sb&&user&&!navigator.onLine)setSync("offline");return}
-  const ii=[...dirtyI],dd=[...dirtyD];if(!ii.length&&!dd.length&&!projDirty){setSync("ok");return}
+  const ii=[...dirtyI],dd=[...dirtyD];if(!ii.length&&!dd.length&&!projDirty&&!dirtyM.size){setSync("ok");return}
   pushing=true;
   try{
     // снимаем «грязную» метку, только если за время отправки дело не поменяли ещё раз — иначе новая правка терялась
     if(ii.length){const rows=items.filter(x=>ii.includes(x.id)).map(toRow);const{error}=await sb.from("hz_items").upsert(rows,{onConflict:"id"});if(error)throw error;rows.forEach(r=>{const x=items.find(k=>k.id===r.id);if(!x||x.updatedAt===r.updated_at)dirtyI.delete(r.id)})}
     if(dd.length){const rows=dd.map(k=>days[k]).filter(Boolean).map(dayToRow);const{error}=await sb.from("task_days").upsert(rows,{onConflict:"id"});if(error)throw error;rows.forEach(r=>{const x=days[r.id];if(!x||x.updatedAt===r.updated_at)dirtyD.delete(r.id)})}
     if(projDirty){const{error}=await sb.from("horizont_lists").upsert({user_id:user.id,projects,updated_at:nowIso()},{onConflict:"user_id"});if(error)throw error;projDirty=false}
+    if(dirtyM.size)await pushMarks();
     persist();setSync("ok");
   }catch(e){console.warn("горизонт: отправка",e);setSync("error")}
-  pushing=false;if(dirtyI.size||dirtyD.size||projDirty)setTimeout(schedulePush,5000);
+  pushing=false;if(dirtyI.size||dirtyD.size||projDirty||dirtyM.size)setTimeout(schedulePush,5000);
 }
 async function pullAll(){
   if(DEMO||!sb||!user||!navigator.onLine)return;
@@ -436,6 +488,7 @@ async function pullAll(){
       else saveProjects(); // в облаке ещё нет проектов: отправляем стартовый набор
     }
     persist();setSync("ok");lastPull=Date.now();
+    try{await pullMarks()}catch(e){console.warn("горизонт: отметки дней",e)}
     if(changed&&!$("layer").innerHTML)render();
     return true;
   }catch(e){console.warn("горизонт: загрузка",e);setSync("error");return false}
@@ -771,7 +824,7 @@ function weekView(fixHH){
   HH=zoom||(mobile()?44:(fixHH||Math.max(34,Math.floor(($("stage").clientHeight-64-adH)/(H1-H0)))));
   const total=(H1-H0)*HH;
   $("stage").innerHTML=`<div class="wk"><div class="wk-scroll" id="sc"><div id="zoomBox" style="--hh:${HH}px">
-   <div class="wk-head"><div class="wk-row"><div class="gut"></div><div class="cols">${ds.map(d=>`<div class="dh ${d===TODAY?"today":""}" data-day="${d}"><span>${WD[(P(d).getDay()+6)%7]}</span><b>${P(d).getDate()}</b></div>`).join("")}</div></div>
+   <div class="wk-head"><div class="wk-row"><div class="gut"></div><div class="cols">${ds.map(d=>`<div class="dh ${d===TODAY?"today":d>TODAY?"nodm":""}" data-day="${d}"><span>${WD[(P(d).getDay()+6)%7]}</span><b>${P(d).getDate()}</b>${dmHTML(d)}</div>`).join("")}</div></div>
    <div class="wk-row allday" style="height:${adH}px"><div class="gut">весь<br>день</div><div class="cols" style="position:relative">
    ${placed.map(p=>`<div class="adbar ${doneCls(p.x)}" data-key="${esc(p.x.key)}" style="${cvars(p.x.it,p.x.done,p.x.failed)};left:${p.s/N*100}%;width:calc(${(p.e-p.s+1)/N*100}% - 3px);top:${4+p.l*25}px;margin-left:1px">${cbHTML(p.x)}<span class="tt">${esc(p.x.title)}${p.x.rep?" ↻":""}</span></div>`).join("")}</div></div></div>
    <div class="body" style="height:calc(var(--hh)*${H1-H0})"><div class="hrs">${[...Array(H1-H0)].map((_,i)=>`<div>${pad(H0+i)}:00</div>`).join("")}</div>
@@ -784,6 +837,7 @@ function weekView(fixHH){
 function bindWeek(){
   document.querySelectorAll(".adbar").forEach(e=>e.onclick=ev=>{const o=occMap[e.dataset.key];if(ev.target.closest("[data-cb]"))toggleDone(o);else openSheet(o)});
   document.querySelectorAll(".dh").forEach(e=>e.onclick=()=>{cur=e.dataset.day;mode="day";render()});
+  document.querySelectorAll(".dm").forEach(e=>e.onclick=ev=>{ev.stopPropagation();openMark(e.dataset.dm)});
   const ad=document.querySelector(".allday .cols");if(ad)ad.onclick=e=>{if(e.target.closest(".adbar"))return;const r=ad.getBoundingClientRect(),ds=weekDays(),d=ds[Math.min(ds.length-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*ds.length)))];openSheet({it:null,d,d2:d,title:"",allDay:true})};
   document.querySelectorAll(".dc").forEach(col=>{
     col.addEventListener("pointerdown",e=>{
@@ -1176,7 +1230,8 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
   d.onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;document.documentElement.dataset.theme=b.dataset.t;lsSet("hz-theme",b.dataset.t);document.querySelector('meta[name="theme-color"]').content=THEMES.find(x=>x[0]===b.dataset.t)[2];d.remove()}};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
-const HZ_V="14";
+setInterval(rollDay,30e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollDay()});
+const HZ_V="15";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
