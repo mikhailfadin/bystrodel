@@ -95,6 +95,13 @@ svg{flex:none}
 /* аналитика */
 .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 14px}
 .tile{border-radius:26px;padding:16px 18px;color:#1B1B2A}.tile b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em}.tile span{font-size:13px;font-weight:600;opacity:.7}
+.yd{margin-bottom:12px}.yd i{font-style:normal}.yd h3 em{text-align:right}.ydb{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:28px;align-items:start}
+.ydg{display:grid;grid-template-columns:74px repeat(31,minmax(0,1fr));gap:4px}.ydg .q{height:25px}.ydg.ph{grid-template-columns:20px repeat(12,minmax(0,1fr));gap:3px}.ydg.ph .q{height:16px;border-radius:5px}
+.yn{text-align:center;font-size:11.5px;font-weight:600;color:var(--dim)}.yl{align-self:center;font-size:13px;font-weight:700;color:var(--dim)}.yl.on{color:#7A5CF0}.dark .yl.on{color:#A893FF}.ph .yn{align-self:center;text-align:right;padding-right:4px;font-size:10.5px}.ph .yl{text-align:center;font-size:10.5px}
+.q{display:block;border-radius:7px}.q.g{background:#2FB56A}.q.s{background:#A1A6B6}.q.r{background:#E8716B}.q.e{border:1.5px dashed #969BB0}.q.fu{border:1.3px solid #ECEEF5}.q.td{outline:2.5px solid #7A5CF0;outline-offset:1.5px}
+.dark .q.g{background:#35C274}.dark .q.s{background:#757A8D}.dark .q.r{background:#E5726C}.dark .q.e{border-color:#8E93AB}.dark .q.fu{border-color:#292B38}
+.ydc{display:grid;gap:10px}.ydc div{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:18px;padding:12px 15px;font-weight:600;font-size:14.5px}.ydc b{margin-left:auto;font-size:23px;font-weight:800;letter-spacing:-.02em}.ydc .q{width:22px;height:22px;flex:none}.ydh{font-size:13px;font-weight:600;color:var(--dim);margin:14px 4px 0}
+.ynav{display:inline-flex;gap:4px}.ynav button{width:44px;height:44px;margin:-9px 0;border-radius:50%;background:var(--bg);display:grid;place-items:center}.ynav button:disabled{opacity:.35}
 .acard{background:var(--card);border-radius:28px;padding:20px 22px}
 .acard h3{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}.acard h3 em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--dim);font-weight:600}
 .a2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
@@ -155,6 +162,7 @@ svg{flex:none}
  .trow .tname{min-width:0}
  .tic{width:40px;height:40px}
  .bar{height:28px}
+ .acard.yd{padding:18px 14px}.yd h3{flex-wrap:wrap}.yd h3 em{margin:0;width:100%;text-align:left;font-size:13px}.ydb{grid-template-columns:minmax(0,1fr);gap:16px}.ydb>:last-child{order:-1;display:contents}.ydc{order:-1;grid-template-columns:1fr 1fr}.ydc div{padding:11px 10px;font-size:13px;gap:8px}.ydc b{font-size:21px}.ydg.ph{grid-template-columns:18px repeat(12,minmax(0,1fr))}.ph .yl{letter-spacing:-.03em;font-size:min(10.5px,2.7vw)}.ydh{margin:0;order:2}
  .agrid{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px 14px;border-radius:22px}.tile b{font-size:26px}
  .a2{grid-template-columns:minmax(0,1fr)}
  .rate{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}.rate .rn{grid-column:1/-1;margin-top:6px}
@@ -243,6 +251,7 @@ const ICONS={biz:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8
 const ic=(n,sz=20,c="currentColor",w=1.9)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${n==="star"&&c==="fill"?"#E8A400":"none"}" stroke="${c==="fill"?"#E8A400":c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||ICONS.dot}</svg>`;
 const LOGO=`<img class="lg" src="logo.png" alt="Компас">`;
 const MN=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+const MNG=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const MNF=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const iso=d=>d.toISOString().slice(0,10);
@@ -264,11 +273,13 @@ const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let rows=ls("kp-rows-v1",{}),dirty=new Set(ls("kp-dirty-v1",[])),sb=null,user=null,pushing=false,pushT=null,syncSt="",ready=Object.keys(rows).length>0;
 const UI0={year:new Date().getFullYear(),open:{},shut:{},tab:"goals",dark:matchMedia("(prefers-color-scheme: dark)").matches};
-let D={...UI0,...ls("kp-ui-v1",{}),spheres:[],goals:[],wishes:[],scores:{}};
+let D={...UI0,...ls("kp-ui-v1",{}),spheres:[],goals:[],wishes:[],scores:{},days:{}};
 function setRow(id,kind,data){rows[id]={kind,data,deleted:false,updated_at:nowIso()};dirty.add(id)}
 function fromRows(){const L=k=>Object.entries(rows).filter(([,r])=>r.kind===k&&!r.deleted).map(([,r])=>JSON.parse(JSON.stringify(r.data)));
  D.spheres=L("sphere").sort((a,b)=>a.pos-b.pos).map(({pos,...x})=>x);
  D.goals=L("goal");D.wishes=L("wish").sort((a,b)=>a.pos-b.pos).map(({pos,...x})=>x);
+ // отметки дней ставит Горизонт: строка d:ГГГГ-ММ-ДД вида meta, v = g активный, s обычный, r скучный, null снята. Компас их только читает
+ D.days={};for(const[id,r]of Object.entries(rows))if(!r.deleted&&r.kind==="meta"&&/^d:\d{4}-\d\d-\d\d$/.test(id)&&r.data&&"gsr".includes(r.data.v||"-"))D.days[id.slice(2)]=r.data.v;
  D.scores={};L("score").forEach(x=>D.scores[x.ym]=x.v)}
 function toRows(){const o={};D.spheres.forEach((x,i)=>o["s:"+x.id]=["sphere",{...x,pos:i}]);D.goals.forEach(x=>o["g:"+x.id]=["goal",x]);
  D.wishes.forEach((x,i)=>o["w:"+x.id]=["wish",{...x,pos:i}]);Object.entries(D.scores).forEach(([ym,v])=>o["c:"+ym]=["score",{ym,v}]);return o}
@@ -289,28 +300,46 @@ async function push(){
   up.forEach(r=>{if(!rows[r.id]||rows[r.id].updated_at===r.updated_at)dirty.delete(r.id)});persist();setSync(dirty.size?"syncing":"ok");
  }catch(e){console.warn("компас: отправка",e);setSync("error")}
  pushing=false;if(dirty.size)setTimeout(schedulePush,5000)}
-async function pull(){
- if(!sb||!user||!navigator.onLine)return false;
- try{let changed=false,meta=false;
-  for(let from=0;;from+=1000){const{data,error}=await sb.from("compass_items").select("id,kind,data,deleted,updated_at").order("id",{ascending:true}).range(from,from+999);if(error)throw error;
-   for(const r of data){if(r.kind==="meta")meta=true;if(dirty.has(r.id))continue;const l=rows[r.id];
-    if(l&&Date.parse(l.updated_at)>Date.parse(r.updated_at))continue;
-    const n={kind:r.kind,data:r.data,deleted:!!r.deleted,updated_at:r.updated_at};if(JSON.stringify(l)!==JSON.stringify(n)){rows[r.id]=n;changed=true}}
-   if(data.length<1000)break}
-  if(!meta&&!rows["m:meta"]){seedRows();changed=true;schedulePush()}
-  ready=true;persist();if(changed){fromRows();if(!ui.drawer&&!ui.form&&!ui.edSphere&&!ui.edMap&&!document.activeElement?.matches("input,textarea"))render();else ui.stale=true}
-  setSync(dirty.size?"syncing":"ok");return true}
- catch(e){console.warn("компас: загрузка",e);setSync("error");return false}}
+/* Загрузка. pull – вся таблица: при открытии. pullNew – раз в минуту, только строки новее последней виденной.
+ Время правки ставит устройство, поэтому правка без сети приходит со старым временем и мимо pullNew.
+ Её ловят живой канал (pullIds по номеру строки) и pullCheck: номера и время всех строк без содержимого, докачка различий –
+ после обрыва связи и раз в полчаса. */
+const COLS="id,kind,data,deleted,updated_at",CHECK_EVERY=30*60e3,OVERLAP=10*60e3;
+let seenAt=0,checkAt=0;
+const own=(id,kind)=>id==="m:meta"||kind!=="meta"; // строка самого Компаса, а не отметка дня из Горизонта
+function take(r){const t=Date.parse(r.updated_at);if(t>seenAt)seenAt=t;if(dirty.has(r.id))return false;const l=rows[r.id];
+ if(l&&Date.parse(l.updated_at)>t)return false;
+ const n={kind:r.kind,data:r.data,deleted:!!r.deleted,updated_at:r.updated_at};if(JSON.stringify(l)===JSON.stringify(n))return false;rows[r.id]=n;return true}
+async function eachRow(cols,since,fn){for(let from=0;;from+=1000){let q=sb.from("compass_items").select(cols);if(since)q=q.gt("updated_at",since);
+ const{data,error}=await q.order("id",{ascending:true}).range(from,from+999);if(error)throw error;data.forEach(fn);if(data.length<1000)break}}
+function pulled(changed){persist();if(changed){fromRows();if(!ui.drawer&&!ui.form&&!ui.edSphere&&!ui.edMap&&!document.activeElement?.matches("input,textarea"))render();else ui.stale=true}
+ setSync(dirty.size?"syncing":"ok");return true}
+async function loading(fn){if(!sb||!user||!navigator.onLine)return false;try{return await fn()}catch(e){console.warn("компас: загрузка",e);setSync("error");return false}}
+const pull=()=>loading(async()=>{let changed=false,mine=false;
+ await eachRow(COLS,null,r=>{if(own(r.id,r.kind))mine=true;if(take(r))changed=true});
+ if(!mine&&!Object.entries(rows).some(([id,r])=>own(id,r.kind))){seedRows();changed=true;schedulePush()}
+ ready=true;checkAt=Date.now();return pulled(changed)});
+const pullNew=()=>!ready||!seenAt?pull():loading(async()=>{let changed=false;
+ await eachRow(COLS,new Date(Math.min(seenAt,Date.now())-OVERLAP).toISOString(),r=>{if(take(r))changed=true});return pulled(changed)});
+async function getIds(ids){let changed=false;for(let i=0;i<ids.length;i+=100){const{data,error}=await sb.from("compass_items").select(COLS).in("id",ids.slice(i,i+100));if(error)throw error;data.forEach(r=>{if(take(r))changed=true})}return pulled(changed)}
+const pullCheck=()=>!ready||!seenAt?pull():loading(async()=>{const need=[];
+ await eachRow("id,updated_at",null,r=>{const l=rows[r.id];if(!dirty.has(r.id)&&(!l||Date.parse(r.updated_at)>Date.parse(l.updated_at)))need.push(r.id)});
+ const ok=await getIds(need);checkAt=Date.now();return ok});
+const pullTick=()=>Date.now()-checkAt>CHECK_EVERY?pullCheck():pullNew();
+let evIds=new Set(),evT=null;
+function onLive(p){const r=p&&p.new,l=r&&rows[r.id];if(!r||!r.id){pullNew();return}
+ if(l&&Date.parse(l.updated_at)===Date.parse(r.updated_at))return; // своя же правка вернулась
+ evIds.add(r.id);clearTimeout(evT);evT=setTimeout(()=>{const ids=[...evIds];evIds.clear();loading(()=>getIds(ids))},250)}
 async function initCloud(){
  if(!window.supabase){setSync("error");return}
  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const{data}=await sb.auth.getSession();user=data.session?.user||null;
  if(!user){setSync("auth");ui.noauth=true;render();sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)location.reload()});return}
- const ok=await pull();await push();render();if(ok)moveYear();
- sb.channel("kp-live").on("postgres_changes",{event:"*",schema:"public",table:"compass_items",filter:`user_id=eq.${user.id}`},()=>pull()).subscribe();
- addEventListener("online",()=>{push();pull()});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pull()}});
- setInterval(async()=>{await push();if(await pull())moveYear()},60e3)}
+ const ok=await pull();await push();render();if(ok)moveYear();let live=false;
+ sb.channel("kp-live").on("postgres_changes",{event:"*",schema:"public",table:"compass_items",filter:`user_id=eq.${user.id}`},onLive).subscribe(st=>{if(st==="SUBSCRIBED"){if(live)pullCheck();live=true}});
+ addEventListener("online",()=>{push();pullCheck()});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pullTick()}});
+ setInterval(async()=>{await push();if(await pullTick())moveYear()},60e3)}
 // шаг цели → входящие Быстродела (таблица tasks, как перенос из Горизонта)
 // шаг цели → входящие Горизонта (таблица hz_items); из Горизонта Майк сам переносит в Быстродел
 const HZ_PROJ={biz:"Бизнес",health:"Здоровье",family:"Семья и отношения",growth:"Развитие",bright:"Яркая жизнь"};
@@ -484,12 +513,26 @@ function radar(size){const S=D.spheres,n=S.length;if(n<3)return"";const c=size/2
  S.forEach((s,i)=>{const v=mk(cur)[s.id]||0,p=pt(i,v);if(v)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${P(s).br}"/>`;const a=-Math.PI/2+i*2*Math.PI/n,x=c+Math.cos(a)*(r+24),y=c+Math.sin(a)*(r+24);g+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="600" fill="${D.dark?"#9EA1B8":"#717590"}">${esc(s.name.split(" ")[0])} ${v||"–"}</text>`});
  return `<svg viewBox="0 0 ${size} ${size}" style="width:100%;max-width:${size}px">${g}</svg>`}
 function donut(f,f2,p){const r=42,C=2*Math.PI*r,a=f*C,b2=f2*C;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${D.dark?"#2B2D3A":"#ECEEF5"}" stroke-width="11"/>${f2?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${p.br}" stroke-opacity=".38" stroke-width="11" stroke-linecap="round" stroke-dasharray="${b2} ${C}" stroke-dashoffset="${-a}" transform="rotate(-90 50 50)"/>`:""}${f?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${p.br}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${a} ${C}" transform="rotate(-90 50 50)"/>`:""}</svg>`}
+/* Год по дням. Дата местная: iso() берёт её по Гринвичу и ночью в Москве показала бы вчера.
+ Дни до самой первой отметки пропущенными не считаются. */
+const dayKey=(y,m,d)=>`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,DKIND={g:["активный","Активные"],s:["обычный","Обычные"],r:["скучный","Скучные"]};
+function yearDaysHtml(){const ks=Object.keys(D.days).sort();if(!ks.length)return"";
+ const t=today(),now=dayKey(t.getFullYear(),t.getMonth(),t.getDate()),ys=[...new Set([...ks.map(k=>+k.slice(0,4)),t.getFullYear()])].sort(),y=ys.includes(ui.dyr)?ui.dyr:t.getFullYear(),i=ys.indexOf(y),ph=mobile();
+ const n={g:0,s:0,r:0,e:0},cls={},first=ks[0];let all=0;
+ for(let m=0;m<12;m++)for(let d=1,k=new Date(y,m+1,0).getDate();d<=k;d++){const id=dayKey(y,m,d),v=D.days[id];all++;if(v)n[v]++;else if(id<=now&&id>=first)n.e++;cls[id]=(v||(id<=now&&id>=first?"e":"fu"))+(id===now?" td":"")}
+ const past=n.g+n.s+n.r+n.e,got=past-n.e,from=first.slice(0,4)===String(y)&&first.slice(5)!=="01-01"?` с ${+first.slice(8)} ${MNG[+first.slice(5,7)-1]}`:"";
+ const cell=(m,d)=>{const id=dayKey(y,m,d),c=cls[id];if(!c)return"<i></i>";const v=D.days[id];return `<i class="q ${c}"${id<=now||v?` title="${d} ${MNG[m]}: ${v?DKIND[v][0]:"без отметки"}"`:""}></i>`};
+ const cm=y===t.getFullYear()?t.getMonth():-1,M=Array.from({length:12},(_,m)=>m),DD=Array.from({length:31},(_,d)=>d+1);
+ const grid=ph?`<div class="ydg ph"><i></i>${M.map(m=>`<i class="yl${m===cm?" on":""}">${MN[m]}</i>`).join("")}${DD.map(d=>`<i class="yn">${d===1||d%5===0?d:""}</i>${M.map(m=>cell(m,d)).join("")}`).join("")}</div>`
+  :`<div class="ydg"><i></i>${DD.map(d=>`<i class="yn">${d}</i>`).join("")}${M.map(m=>`<i class="yl${m===cm?" on":""}">${MNF[m][0].toUpperCase()+MNF[m].slice(1)}</i>${DD.map(d=>cell(m,d)).join("")}`).join("")}</div>`;
+ const nav=ys.length>1?`<span class="ynav"><button data-a="dyr" data-v="${ys[i-1]||""}" aria-label="Предыдущий год"${i?"":" disabled"}>${ic("back",16)}</button><button data-a="dyr" data-v="${ys[i+1]||""}" aria-label="Следующий год"${i<ys.length-1?"":" disabled"}>${ic("fwd",16)}</button></span>`:"";
+ return `<div class="acard yd"><h3>${all} ${plural(all,"день","дня","дней")} ${y}${nav}<em>отмечено ${got} из ${past} ${plural(past,"дня","дней","дней")}${from}</em></h3><div class="ydb">${grid}<div><div class="ydc">${["g","s","r"].map(k=>`<div><i class="q ${k}"></i>${DKIND[k][1]}<b>${n[k]}</b></div>`).join("")}<div><i class="q e"></i>Без отметки<b>${n.e}</b></div></div><div class="ydh">Отмечать дни – в Горизонте</div></div></div></div>`}
 function statsHtml(){
  const yg=yearGoals(),c=counts(yg),act=c.all-c.pause,t=today(),ym=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`,sc=D.scores[ym]||{};
  const byM=Array(12).fill(0),m0=t.getFullYear()*12+t.getMonth()-11;D.goals.forEach(g=>{const i=g.done&&g.doneAt?g.doneAt.slice(0,4)*12+ +g.doneAt.slice(5,7)-1-m0:-1;if(i>=0&&i<12)byM[i]++});const mx=Math.max(1,...byM);
  return `<div class="h1row"><span class="h1">Аналитика</span></div>
  <div class="agrid"><div class="tile" style="background:#FFD54A"><b>${c.all}</b><span>поставлено</span></div><div class="tile" style="background:#9AA6FF"><b>${c.go}</b><span>в процессе</span></div><div class="tile" style="background:#5FD893;cursor:pointer" data-a="doneview"><b>${c.done}</b><span>выполнено →</span></div><div class="tile" style="background:#FF9E6E"><b>${act?Math.round(c.done/act*100):0}%</b><span>выполнения${c.pause?` · ${c.pause} отложено`:""}</span></div></div>
- <div class="a2"><div class="acard"><h3>% выполнения по сферам<em>яркое — выполнено, бледное — в процессе</em></h3><div class="rings">${D.spheres.map(s=>{const p=P(s),g=yg.filter(x=>x.sid===s.id&&!x.paused),d=g.filter(x=>x.done).length,gg=g.filter(x=>status(x)==="go").length,pc=g.length?Math.round(d/g.length*100):0;return `<div class="sring"><div class="dn">${donut(g.length?d/g.length:0,g.length?gg/g.length:0,p)}<b style="color:${IK(p)}">${pc}%</b></div><span>${esc(s.name)}</span><small>${d} из ${g.length}</small></div>`}).join("")}</div></div>
+ ${yearDaysHtml()}<div class="a2"><div class="acard"><h3>% выполнения по сферам<em>яркое — выполнено, бледное — в процессе</em></h3><div class="rings">${D.spheres.map(s=>{const p=P(s),g=yg.filter(x=>x.sid===s.id&&!x.paused),d=g.filter(x=>x.done).length,gg=g.filter(x=>status(x)==="go").length,pc=g.length?Math.round(d/g.length*100):0;return `<div class="sring"><div class="dn">${donut(g.length?d/g.length:0,g.length?gg/g.length:0,p)}<b style="color:${IK(p)}">${pc}%</b></div><span>${esc(s.name)}</span><small>${d} из ${g.length}</small></div>`}).join("")}</div></div>
  <div class="acard" style="position:relative"><h3>Закрытые цели по месяцам<em>последние 12 месяцев</em></h3>${byM.some(Boolean)?"":`<div style="position:absolute;left:0;right:0;top:110px;text-align:center;color:var(--mute);font-weight:600;font-size:14px">Пока ничего не закрыто</div>`}<div style="display:flex;align-items:flex-end;gap:6px;height:190px">${byM.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%"><b style="font-size:13px">${v||""}</b><i style="display:block;width:100%;height:${v?Math.max(10,v/mx*140):4}px;border-radius:8px;background:${v?"#5B6CF0":"var(--bg)"}"></i><span style="font-size:11px;color:var(--mute);font-weight:600">${MN[(m0+i)%12]}</span></div>`).join("")}</div></div></div>
  <div class="a2"><div class="acard" style="display:flex;flex-direction:column;align-items:center"><h3 style="align-self:stretch">Колесо баланса<em>${MNF[t.getMonth()]} · пунктир — прошлый месяц</em></h3>${radar(380)}</div>
  <div class="acard"><h3>Оценка месяца · ${MNF[t.getMonth()]}<em>нажми цифру</em></h3>${D.spheres.map(s=>`<div class="rate"><span class="rn" style="display:flex;align-items:center;gap:8px">${ic(s.icon,15,IK(P(s)),2.2)}${esc(s.name)}</span>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${sc[s.id]===n?"on":""}" style="${sc[s.id]===n?`background:${P(s).br}`:""}" data-a="rate" data-v="${s.id}" data-n="${n}">${n}</button>`).join("")}</div>`).join("")}</div></div>`;
@@ -930,7 +973,8 @@ document.addEventListener("click",e=>{
  case"wdel":D.wishes=D.wishes.filter(x=>x.id!==v);save();break;
  case"wup":{const i=D.wishes.findIndex(x=>x.id===v);if(i>0){const [w]=D.wishes.splice(i,1);D.wishes.splice(i-1,0,w);save()}break}
  case"rate":{const t=today(),ym=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`;(D.scores[ym]=D.scores[ym]||{})[v]=+el.dataset.n;save();break}
- case"doneview":ui.doneView=true;ui.menu=false;scrollTo(0,0);break;
+ case"dyr":ui.dyr=+v;break;
+  case"doneview":ui.doneView=true;ui.menu=false;scrollTo(0,0);break;
  case"doneback":ui.doneView=false;break;
  case"theme":D.dark=!D.dark;save();applyTheme();break;
  case"wpin":{const w=D.wishes.find(x=>x.id===v);w.pin=!w.pin;save();break}
@@ -997,7 +1041,7 @@ document.addEventListener("contextmenu",e=>{if(LD.st&&LD.st.touch)e.preventDefau
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LD.on)ldEnd(false)});
 window.addEventListener("click",e=>{if(e.isTrusted&&LD.end&&Date.now()-LD.end[0]<400&&Math.hypot(e.clientX-LD.end[1],e.clientY-LD.end[2])<12){e.stopImmediatePropagation();e.preventDefault()}},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="11";
+const KP_V="12";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy&&!LD.on&&!document.activeElement?.matches("input,textarea")){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
