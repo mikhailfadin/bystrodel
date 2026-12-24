@@ -100,20 +100,33 @@ a{color:inherit;text-decoration:none}
 .gut{width:46px;flex:none}
 .cols{display:flex;flex:1;min-width:0}
 .dh{flex:1;min-width:0;text-align:center;padding:6px 0;border-left:1px solid var(--line);cursor:pointer}
-.dh b{display:block;font-size:17px;font-weight:600}.dh span{font-size:11px;color:var(--dim);text-transform:uppercase}
-.dh.today b{background:var(--accent);color:var(--on-accent);border-radius:50%;width:28px;height:28px;line-height:28px;margin:0 auto}
+.dh b{display:block;position:relative;isolation:isolate;width:28px;height:28px;line-height:28px;margin:4px auto 0;border-radius:50%;font-size:17px;font-weight:600}.dh span{font-size:11px;color:var(--dim);text-transform:uppercase}
+.dh.today b{background:var(--accent);color:var(--on-accent)}
 /* отметка дня: своя полоса под датой, отдельная от нажатия на дату */
-.dh{display:flex;flex-direction:column;padding-bottom:0}.dh.nodm{padding-bottom:24px}
+.dh{display:flex;flex-direction:column;padding:4px 0 0}.dh.nodm{padding-bottom:24px}
 .dh .dm{display:block;position:relative;width:100%;height:24px;margin-top:auto;touch-action:manipulation;border-radius:0 0 8px 8px}
-.dm i{position:absolute;left:50%;top:3px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--k)}
-.dm svg{position:absolute;left:50%;top:9px;width:14px;height:12px;margin-left:-7px;color:var(--mute);opacity:.8}
+.dm svg{position:absolute;left:50%;top:6px;width:14px;height:12px;margin-left:-7px;color:var(--mute);opacity:.8}
 @media(hover:hover){.dm:hover{background:var(--accent-soft)}.dm:hover svg{color:var(--accent);opacity:1}}.dm.on svg{color:var(--accent);opacity:1}
-.k-g{--k:#2FB56A}.k-s{--k:#A1A6B6}.k-r{--k:#E8716B}
+/* цвета отметок: в светлой теме число белое на густом кружке, в тёмных – тёмное на ярком */
+:root{--mg:#1B8449;--ms:#6B7183;--mr:#C9453E;--mt:#fff}:root[data-theme="ugol"],:root[data-theme="mocha"]{--mg:#3CCB7F;--ms:#A9AFC0;--mr:#F28780;--mt:#12161A}
+.k-g{--k:var(--mg)}.k-s{--k:var(--ms)}.k-r{--k:var(--mr)}
+.dh.dmk b{color:var(--mt);background:none}.dh.dmk b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:var(--k)}
+.dh.dmk.today b{box-shadow:0 0 0 1.5px var(--surface),0 0 0 3.5px var(--accent)}
+/* радость в момент отметки: заливка растёт под числом, само число стоит на месте */
+@media(prefers-reduced-motion:no-preference){
+.dh.dpop b{background:var(--was);animation:mkt .45s linear}.dh.dpop b::before{animation:mks .38s ease-out}
+.dh.dpop.k-g b::before{animation:mkg .45s ease-out}.dh.dpop.k-r b::before{animation:mkr .42s cubic-bezier(.3,.6,.3,1)}
+.dh.dpop.k-g b::after{content:"";position:absolute;left:12px;top:12px;width:4px;height:4px;border-radius:50%;opacity:0;pointer-events:none;color:var(--k);box-shadow:0 -22px,15.5px -15.5px,22px 0,15.5px 15.5px,0 22px,-15.5px 15.5px,-22px 0,-15.5px -15.5px;animation:mkz .5s .06s ease-out}}
+@keyframes mkt{0%{color:var(--wast)}35%,100%{color:var(--mt)}}
+@keyframes mkg{0%{transform:scale(0);box-shadow:0 0 0 0 var(--k)}50%{transform:scale(1.2)}74%{transform:scale(.93)}100%{transform:none;box-shadow:0 0 0 9px transparent}}
+@keyframes mks{0%{transform:scale(0)}62%{transform:scale(1.09)}100%{transform:none}}
+@keyframes mkr{0%{transform:scale(0)}100%{transform:none}}
+@keyframes mkz{0%{transform:scale(.55);opacity:0}30%{opacity:1}100%{transform:scale(1.02);opacity:0}}
 .dmbg{position:fixed;inset:0;z-index:70}.dmp{position:fixed;width:54px;padding:4px;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:27px;box-shadow:var(--shadow);animation:dmp .14s ease-out;transform-origin:50% 0}
 .dmp button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.dmp i{width:28px;height:28px;border-radius:50%;background:var(--k)}
 .dmp .on i{box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--k)}.dmp .no{color:var(--dim);font-size:22px;line-height:1}@media(hover:hover){.dmp button:hover{background:var(--accent-soft)}}
 @keyframes dmp{from{opacity:0;transform:translateY(-8px) scaleY(.7)}}@media(prefers-reduced-motion:reduce){.dmp{animation:none}}
-@media(max-width:760px){.dh.nodm{padding-bottom:38px}.dh .dm{height:38px}.dm i{top:7px}.dm svg{top:16px}}
+@media(max-width:760px){.dh.nodm{padding-bottom:38px}.dh{padding-top:2px}.dh span{line-height:12px}.dh .dm{height:38px}.dm svg{top:11px}}
 .allday{position:relative;border-top:1px solid var(--line)}
 .allday .gut{font-size:9px;line-height:1.1;color:var(--mute);padding:5px 4px 0;text-align:right}
 .adbar{position:absolute;height:22px;border-radius:5px;background:var(--c);color:var(--fg);font-size:12px;font-weight:600;padding:0 6px;white-space:nowrap;overflow:hidden;cursor:pointer;display:flex;align-items:center;gap:5px}
@@ -416,17 +429,23 @@ async function pushMarks(){for(const d of[...dirtyM]){const m=marks[d];if(!m){di
   m.srv=true;dirtyM.delete(d);if(other)takeMark(other);saveMarks([d]);paintMarks()}}
 async function pullMarks(){let ch=false;for(let from=0;;from+=1000){const{data,error}=await sb.from("compass_items").select("id,data,deleted,updated_at").like("id","d:%").order("id",{ascending:true}).range(from,from+999);
   if(error)throw error;data.forEach(r=>{if(!dirtyM.has(r.id.slice(2))&&takeMark(r))ch=true});if(data.length<1000)break}saveMarks();if(ch)paintMarks()}
-const dmIn=d=>{const v=marks[d]&&marks[d].v;return`${v?`<i class="k-${v}"></i>`:""}<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4 4-4"/></svg>`};
+const DMSVG=`<svg viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4 4 4 4-4"/></svg>`;
+const mkCls=d=>{const v=marks[d]&&marks[d].v;return v?`dmk k-${v}`:""};
 const dmLbl=d=>{const v=marks[d]&&marks[d].v,p=P(d);return`${p.getDate()} ${MG[p.getMonth()]}: ${v?MKIND[v].toLowerCase()+" день":"отметить день"}`};
-const dmHTML=d=>d>TODAY?"":`<button class="dm" data-dm="${d}" aria-label="${dmLbl(d)}" title="${dmLbl(d)}">${dmIn(d)}</button>`;
-function paintMarks(){document.querySelectorAll(".dm").forEach(e=>{const d=e.dataset.dm;e.innerHTML=dmIn(d);e.title=dmLbl(d);e.setAttribute("aria-label",e.title)})}
+const dmHTML=d=>d>TODAY?"":`<button class="dm" data-dm="${d}" aria-label="${dmLbl(d)}" title="${dmLbl(d)}">${DMSVG}</button>`;
+function paintMarks(){document.querySelectorAll(".dm").forEach(e=>{const d=e.dataset.dm,h=e.parentNode;e.title=dmLbl(d);e.setAttribute("aria-label",e.title);h.classList.remove("dmk","k-g","k-s","k-r","dpop");const c=mkCls(d);if(c)h.classList.add(...c.split(" "))})}
+// только по нажатию на кружок: загрузка, перерисовка и синхронизация сюда не заходят
+function popMark(d,v){const h=()=>document.querySelector(`.dm[data-dm="${d}"]`)?.parentNode,a=h();if(!a){setMark(d,v);return}
+  const b=a.querySelector("b"),was=a.classList.contains("dmk")?getComputedStyle(b,"::before").backgroundColor:getComputedStyle(b).backgroundColor,wast=getComputedStyle(b).color;
+  setMark(d,v);const e=h();if(!e)return;e.style.setProperty("--was",was);e.style.setProperty("--wast",wast);e.classList.add("dpop");
+  clearTimeout(e._p);e._p=setTimeout(()=>e.classList.remove("dpop"),600)}
 function closeMark(){if(!$("dmbg"))return;$("layer").innerHTML="";document.querySelectorAll(".dm.on").forEach(e=>e.classList.remove("on"))}
 function openMark(d){const b=document.querySelector(`.dm[data-dm="${d}"]`);if(!b)return;const v=marks[d]&&marks[d].v,r=b.getBoundingClientRect(),L=$("layer");L.onclick=null;
   // прозрачная подложка: нажатие мимо только закрывает кружки и не заводит новое дело
   L.innerHTML=`<div class="dmbg" id="dmbg" data-close="1"><div class="dmp" role="menu" style="left:${Math.max(4,Math.min(innerWidth-58,r.left+r.width/2-27))}px;top:${r.bottom+2}px">${Object.keys(MKIND).map(k=>`<button class="k-${k}${v===k?" on":""}" data-k="${k}" role="menuitemradio" aria-checked="${v===k}" aria-label="${MKIND[k]}" title="${MKIND[k]}"><i></i></button>`).join("")}${v?`<button class="no" data-k="" aria-label="Снять отметку" title="Снять отметку">×</button>`:""}</div></div>`;
   b.classList.add("on");
   $("dmbg").onclick=e=>{e.stopPropagation();const k=e.target.closest("[data-k]");
-    if(k){const n=k.dataset.k===v?null:k.dataset.k||null;closeMark();setMark(d,n);if(!n)toast("Отметка снята",()=>setMark(d,v));return}
+    if(k){const n=k.dataset.k===v?null:k.dataset.k||null;closeMark();if(n)popMark(d,n);else setMark(d,n);if(!n)toast("Отметка снята",()=>setMark(d,v));return}
     if(e.target.closest(".dmp"))return;
     closeMark();const o=e.clientX||e.clientY?document.elementFromPoint(e.clientX,e.clientY):null,t=o&&o.closest(".dm");if(t&&t.dataset.dm!==d)openMark(t.dataset.dm)}}
 window.addEventListener("resize",closeMark);
@@ -824,7 +843,7 @@ function weekView(fixHH){
   HH=zoom||(mobile()?44:(fixHH||Math.max(34,Math.floor(($("stage").clientHeight-64-adH)/(H1-H0)))));
   const total=(H1-H0)*HH;
   $("stage").innerHTML=`<div class="wk"><div class="wk-scroll" id="sc"><div id="zoomBox" style="--hh:${HH}px">
-   <div class="wk-head"><div class="wk-row"><div class="gut"></div><div class="cols">${ds.map(d=>`<div class="dh ${d===TODAY?"today":d>TODAY?"nodm":""}" data-day="${d}"><span>${WD[(P(d).getDay()+6)%7]}</span><b>${P(d).getDate()}</b>${dmHTML(d)}</div>`).join("")}</div></div>
+   <div class="wk-head"><div class="wk-row"><div class="gut"></div><div class="cols">${ds.map(d=>`<div class="dh ${d===TODAY?"today":d>TODAY?"nodm":""} ${mkCls(d)}" data-day="${d}"><span>${WD[(P(d).getDay()+6)%7]}</span><b>${P(d).getDate()}</b>${dmHTML(d)}</div>`).join("")}</div></div>
    <div class="wk-row allday" style="height:${adH}px"><div class="gut">весь<br>день</div><div class="cols" style="position:relative">
    ${placed.map(p=>`<div class="adbar ${doneCls(p.x)}" data-key="${esc(p.x.key)}" style="${cvars(p.x.it,p.x.done,p.x.failed)};left:${p.s/N*100}%;width:calc(${(p.e-p.s+1)/N*100}% - 3px);top:${4+p.l*25}px;margin-left:1px">${cbHTML(p.x)}<span class="tt">${esc(p.x.title)}${p.x.rep?" ↻":""}</span></div>`).join("")}</div></div></div>
    <div class="body" style="height:calc(var(--hh)*${H1-H0})"><div class="hrs">${[...Array(H1-H0)].map((_,i)=>`<div>${pad(H0+i)}:00</div>`).join("")}</div>
@@ -1231,7 +1250,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
 setInterval(rollDay,30e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollDay()});
-const HZ_V="15";
+const HZ_V="16";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
