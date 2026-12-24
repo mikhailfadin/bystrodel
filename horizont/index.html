@@ -103,7 +103,7 @@ a{color:inherit;text-decoration:none}
 .dh b{display:block;position:relative;isolation:isolate;width:28px;height:28px;line-height:28px;margin:4px auto 0;border-radius:50%;font-size:17px;font-weight:600}.dh span{font-size:11px;color:var(--dim);text-transform:uppercase}
 .dh.today b{background:var(--accent);color:var(--on-accent)}
 /* отметка дня: своя полоса под датой, отдельная от нажатия на дату */
-.dh{display:flex;flex-direction:column;padding:4px 0 0}.dh.nodm{padding-bottom:24px}
+.dh{position:relative;display:flex;flex-direction:column;padding:4px 0 0}.dh.nodm{padding-bottom:24px}
 .dh .dm{display:block;position:relative;width:100%;height:24px;margin-top:auto;touch-action:manipulation;border-radius:0 0 8px 8px}
 .dm svg{position:absolute;left:50%;top:6px;width:14px;height:12px;margin-left:-7px;color:var(--mute);opacity:.8}
 @media(hover:hover){.dm:hover{background:var(--accent-soft)}.dm:hover svg{color:var(--accent);opacity:1}}.dm.on svg{color:var(--accent);opacity:1}
@@ -115,13 +115,15 @@ a{color:inherit;text-decoration:none}
 /* радость в момент отметки: заливка растёт под числом, само число стоит на месте */
 @media(prefers-reduced-motion:no-preference){
 .dh.dpop b{background:var(--was);animation:mkt .45s linear}.dh.dpop b::before{animation:mks .38s ease-out}
-.dh.dpop.k-g b::before{animation:mkg .45s ease-out}.dh.dpop.k-r b::before{animation:mkr .42s cubic-bezier(.3,.6,.3,1)}
-.dh.dpop.k-g b::after{content:"";position:absolute;left:12px;top:12px;width:4px;height:4px;border-radius:50%;opacity:0;pointer-events:none;color:var(--k);box-shadow:0 -22px,15.5px -15.5px,22px 0,15.5px 15.5px,0 22px,-15.5px 15.5px,-22px 0,-15.5px -15.5px;animation:mkz .5s .06s ease-out}}
+.dh.dpop.k-g b::before{animation:mkg .62s ease-out}.dh.dpop.k-r b::before{animation:mkr .42s cubic-bezier(.3,.6,.3,1)}
+.dh.dpop.k-g{z-index:2;--kz:color-mix(in srgb,var(--k) 18%,#FFC02E)}
+.dh.dpop.k-g b::after,.dh.dpop.k-g::after{content:"";position:absolute;left:12px;top:12px;width:4px;height:4px;border-radius:50%;opacity:0;pointer-events:none;color:var(--k);box-shadow:calc(0.0px*var(--sx,1)) -27.0px 0 1px,calc(19.1px*var(--sx,1)) -19.1px 0 0.5px var(--kz),calc(27.0px*var(--sx,1)) -0.0px 0 1px,calc(19.1px*var(--sx,1)) 19.1px 0 0.5px,calc(0.0px*var(--sx,1)) 27.0px 0 1px var(--kz),calc(-19.1px*var(--sx,1)) 19.1px 0 0.5px,calc(-27.0px*var(--sx,1)) 0.0px 0 1px,calc(-19.1px*var(--sx,1)) -19.1px 0 0.5px var(--kz);animation:mkz .72s .07s cubic-bezier(.15,.7,.35,1)}
+.dh.dpop.k-g::after{left:calc(50% - 2px);top:var(--cy);box-shadow:calc(11.6px*var(--sx,1)) -26.9px 0 -0.5px,calc(31.5px*var(--sx,1)) -10.9px 0 0px var(--kz),calc(30.4px*var(--sx,1)) 12.9px 0 -0.5px,calc(12.4px*var(--sx,1)) 30.6px 0 0px var(--kz),calc(-12.4px*var(--sx,1)) 30.6px 0 -0.5px,calc(-30.4px*var(--sx,1)) 12.9px 0 0px var(--kz),calc(-31.5px*var(--sx,1)) -10.9px 0 -0.5px,calc(-11.6px*var(--sx,1)) -26.9px 0 0px var(--kz);animation:mkz .74s .12s cubic-bezier(.15,.7,.35,1)}}
 @keyframes mkt{0%{color:var(--wast)}35%,100%{color:var(--mt)}}
-@keyframes mkg{0%{transform:scale(0);box-shadow:0 0 0 0 var(--k)}50%{transform:scale(1.2)}74%{transform:scale(.93)}100%{transform:none;box-shadow:0 0 0 9px transparent}}
+@keyframes mkg{0%{transform:scale(0);box-shadow:0 0 0 0 var(--k)}36%{transform:scale(1.22);box-shadow:0 0 0 var(--w0,3px) color-mix(in srgb,var(--k) 75%,transparent)}56%{transform:scale(.93)}74%{transform:scale(1.04)}100%{transform:none;box-shadow:0 0 0 var(--wv,14px) transparent}}
 @keyframes mks{0%{transform:scale(0)}62%{transform:scale(1.09)}100%{transform:none}}
 @keyframes mkr{0%{transform:scale(0)}100%{transform:none}}
-@keyframes mkz{0%{transform:scale(.55);opacity:0}30%{opacity:1}100%{transform:scale(1.02);opacity:0}}
+@keyframes mkz{0%{transform:scale(.45);opacity:0}22%{opacity:1}62%{opacity:1}100%{transform:none;opacity:0}}
 .dmbg{position:fixed;inset:0;z-index:70}.dmp{position:fixed;width:54px;padding:4px;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:27px;box-shadow:var(--shadow);animation:dmp .14s ease-out;transform-origin:50% 0}
 .dmp button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.dmp i{width:28px;height:28px;border-radius:50%;background:var(--k)}
 .dmp .on i{box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--k)}.dmp .no{color:var(--dim);font-size:22px;line-height:1}@media(hover:hover){.dmp button:hover{background:var(--accent-soft)}}
@@ -437,8 +439,11 @@ function paintMarks(){document.querySelectorAll(".dm").forEach(e=>{const d=e.dat
 // только по нажатию на кружок: загрузка, перерисовка и синхронизация сюда не заходят
 function popMark(d,v){const h=()=>document.querySelector(`.dm[data-dm="${d}"]`)?.parentNode,a=h();if(!a){setMark(d,v);return}
   const b=a.querySelector("b"),was=a.classList.contains("dmk")?getComputedStyle(b,"::before").backgroundColor:getComputedStyle(b).backgroundColor,wast=getComputedStyle(b).color;
-  setMark(d,v);const e=h();if(!e)return;e.style.setProperty("--was",was);e.style.setProperty("--wast",wast);e.classList.add("dpop");
-  clearTimeout(e._p);e._p=setTimeout(()=>e.classList.remove("dpop"),600)}
+  setMark(d,v);const e=h();if(!e)return;e.style.setProperty("--was",was);e.style.setProperty("--wast",wast);
+  {const q=e.querySelector("b"),r=q.getBoundingClientRect(),c=r.left+14,edge=Math.min(c,document.documentElement.clientWidth-c)-1; // у края экрана искры и волна летят ближе
+    e.style.setProperty("--cy",q.offsetTop+12+"px");e.style.setProperty("--sx",Math.min(1,(edge-3)/34).toFixed(2));e.style.setProperty("--wv",Math.max(0,Math.min(14,edge-15))+"px");e.style.setProperty("--w0",Math.max(0,Math.min(3,(edge-18)/1.3))+"px")}
+  e.classList.add("dpop");
+  clearTimeout(e._p);e._p=setTimeout(()=>e.classList.remove("dpop"),v==="g"?1000:600)}
 function closeMark(){if(!$("dmbg"))return;$("layer").innerHTML="";document.querySelectorAll(".dm.on").forEach(e=>e.classList.remove("on"))}
 function openMark(d){const b=document.querySelector(`.dm[data-dm="${d}"]`);if(!b)return;const v=marks[d]&&marks[d].v,r=b.getBoundingClientRect(),L=$("layer");L.onclick=null;
   // прозрачная подложка: нажатие мимо только закрывает кружки и не заводит новое дело
@@ -1250,7 +1255,7 @@ $("themeBtn").onclick=e=>{e.stopPropagation();const o=$("thm");if(o){o.remove();
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#thm,#themeBtn"))$("thm")?.remove()});
 // автообновление: новая версия на сайте — страница перезагружается сама (как в Быстроделе)
 setInterval(rollDay,30e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollDay()});
-const HZ_V="16";
+const HZ_V="17";
 async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==HZ_V&&!$("layer").innerHTML){const k="hz-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch{}}
 if(!DEMO){checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3)}
 initCloud();
