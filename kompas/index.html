@@ -92,6 +92,22 @@ svg{flex:none}
 .wish:hover .x{opacity:1}
 .wadd{display:flex;gap:8px;margin:18px 0 16px}
 .wadd input{border-radius:26px;height:56px;padding:0 20px;font-size:16px;border-color:transparent}
+/* коллаж в «Хотелках» */
+.ftg{margin-left:auto;align-self:center;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:24px;padding:8px 10px 8px 16px;font-weight:600;font-size:15px;height:46px}
+.clg{position:relative;margin:min(52px,8vw) 0 0}.clg .cf{position:absolute;background:#fff;border-radius:5px;box-shadow:0 8px 22px rgba(20,20,40,.22),0 1px 3px rgba(20,20,40,.2);transition:transform .15s}
+.dark .clg .cf{background:#F1F1F6}.clg .cf svg.pp{position:absolute;left:50%;top:-13px;margin-left:-14px;width:28px;height:28px}
+.clg i,.gal i{display:block;width:100%;height:100%;overflow:hidden;background:rgba(125,130,160,.22);border-radius:2px}.clg img,.gal img{display:block;width:100%;height:100%;object-fit:cover}
+.clg i.no,.gal i.no{display:flex;align-items:center;justify-content:center;color:#8A8EA6}
+.cb2{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px 0 6px}.cb2 button{height:46px;border-radius:23px;padding:0 20px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink)}.cb2 button.p{background:var(--ink);color:var(--onink)}
+.cb2+.wadd,#phbox+.wadd{margin-top:18px}.phe{text-align:center;color:var(--dim);font-size:14px;font-weight:500;margin-top:26px}
+.gal{display:grid;gap:8px;grid-template-columns:repeat(11,minmax(0,1fr))}.gal button{aspect-ratio:1;position:relative;padding:0}.gal i{border-radius:14px}.gal b{position:absolute;right:7px;top:7px;width:26px;height:26px;border-radius:50%;background:#F2B52C;color:#3b2a00;display:flex;align-items:center;justify-content:center}
+.clg .cf:focus-visible,.gal button:focus-visible{outline:3px solid #5B6CF0;outline-offset:2px}.gal button{border-radius:14px}
+.phw{max-width:560px;margin:18px auto 0;background:var(--card);border-radius:22px;padding:14px 16px;font-size:14.5px;font-weight:600}.phw.bad{box-shadow:inset 0 0 0 2px var(--red)}.phw p{margin:0;color:var(--dim);font-weight:500;font-size:13.5px;margin-top:3px;overflow-wrap:anywhere}
+.phw .th{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.phw .th img{width:46px;height:46px;border-radius:10px;object-fit:cover}.phw .th span{align-self:center;color:var(--dim)}
+.phw .bt{display:flex;gap:8px;margin-top:12px}.phw .bt button{height:40px;border-radius:20px;padding:0 16px;font-weight:600;background:var(--bg);color:var(--ink)}.phw .bt .p{background:var(--ink);color:var(--onink)}
+.lb2{position:fixed;inset:0;background:rgba(14,14,22,.86);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.lb2 .im{background:#fff;padding:12px;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);box-sizing:content-box}.lb2 .im i{display:block;width:100%;height:100%;overflow:hidden;border-radius:3px;background:#D9DBE6}.lb2 img{display:block;width:100%;height:100%;object-fit:cover}
+.lb2 .bt{display:flex;gap:12px}.lb2 .bt button{height:54px;border-radius:27px;padding:0 26px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:9px;background:#fff;color:#1B1B2A}.lb2 .bt .del{color:#C2362B}.lb2 .bt .del.go{background:#C2362B;color:#fff}.lb2 .cl{position:absolute;right:22px;top:calc(22px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center}.lb2 .dt{color:#fff;font-weight:600;font-size:15px;opacity:.9;text-align:center;padding:0 20px}
+@media(max-width:1200px){.gal{grid-template-columns:repeat(8,minmax(0,1fr))}}@media(max-width:860px){.gal{grid-template-columns:repeat(4,minmax(0,1fr))}.lb2 .im{padding:8px}.lb2 .bt button{padding:0 20px}}
 /* аналитика */
 .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 14px}
 .tile{border-radius:26px;padding:16px 18px;color:#1B1B2A}.tile b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em}.tile span{font-size:13px;font-weight:600;opacity:.7}
@@ -297,7 +313,7 @@ async function push(){
  pushing=true;setSync("syncing");
  try{const up=ids.filter(id=>rows[id]).map(id=>({user_id:user.id,id,kind:rows[id].kind,data:rows[id].data,deleted:!!rows[id].deleted,updated_at:rows[id].updated_at}));
   const{error}=await sb.from("compass_items").upsert(up,{onConflict:"user_id,id"});if(error)throw error;
-  up.forEach(r=>{if(!rows[r.id]||rows[r.id].updated_at===r.updated_at)dirty.delete(r.id)});persist();setSync(dirty.size?"syncing":"ok");
+  up.forEach(r=>{if(!rows[r.id]||rows[r.id].updated_at===r.updated_at)dirty.delete(r.id)});persist();setSync(dirty.size?"syncing":"ok");phRun();
  }catch(e){console.warn("компас: отправка",e);setSync("error")}
  pushing=false;if(dirty.size)setTimeout(schedulePush,5000)}
 /* Загрузка. pull – вся таблица: при открытии. pullNew – раз в минуту, только строки новее последней виденной.
@@ -313,7 +329,7 @@ function take(r){const t=Date.parse(r.updated_at);if(t>seenAt)seenAt=t;if(dirty.
 async function eachRow(cols,since,fn){for(let from=0;;from+=1000){let q=sb.from("compass_items").select(cols);if(since)q=q.gt("updated_at",since);
  const{data,error}=await q.order("id",{ascending:true}).range(from,from+999);if(error)throw error;data.forEach(fn);if(data.length<1000)break}}
 function pulled(changed){persist();if(changed){fromRows();if(!ui.drawer&&!ui.form&&!ui.edSphere&&!ui.edMap&&!document.activeElement?.matches("input,textarea"))render();else ui.stale=true}
- setSync(dirty.size?"syncing":"ok");return true}
+ setSync(dirty.size?"syncing":"ok");phRun();return true}
 async function loading(fn){if(!sb||!user||!navigator.onLine)return false;try{return await fn()}catch(e){console.warn("компас: загрузка",e);setSync("error");return false}}
 const pull=()=>loading(async()=>{let changed=false,mine=false;
  await eachRow(COLS,null,r=>{if(own(r.id,r.kind))mine=true;if(take(r))changed=true});
@@ -335,7 +351,7 @@ async function initCloud(){
  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const{data}=await sb.auth.getSession();user=data.session?.user||null;
  if(!user){setSync("auth");ui.noauth=true;render();sb.auth.onAuthStateChange((_e,s)=>{if(s?.user)location.reload()});return}
- const ok=await pull();await push();render();if(ok)moveYear();let live=false;
+ const ok=await pull();await push();render();if(ok){moveYear();phSweep()}phInit();let live=false;
  sb.channel("kp-live").on("postgres_changes",{event:"*",schema:"public",table:"compass_items",filter:`user_id=eq.${user.id}`},onLive).subscribe(st=>{if(st==="SUBSCRIBED"){if(live)pullCheck();live=true}});
  addEventListener("online",()=>{push();pullCheck()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){push();pullTick()}});
@@ -442,14 +458,15 @@ function render(){
  h+=ui.noauth?`<div class="noauth"><b style="font-size:20px">Нужно войти</b><br><br>Компас использует тот же вход, что Быстродел и Горизонт.<br><a class="btn" href="../">Открыть Быстродел и войти</a></div>`:!ready?`<div class="noauth" style="color:var(--dim)">Загружаю из облака…</div>`:ui.doneView?doneHtml():tab==="goals"?goalsHtml():tab==="map"?`<div class="cv" id="cv"></div>`:tab==="tracker"?trackerHtml():tab==="wishes"?wishesHtml():statsHtml();
  h+=`<nav class="nav">${TABS.map(([k,i,t])=>`<button class="${tab===k&&!ui.doneView?"on":""}" data-a="tab" data-v="${k}">${ic(i,22)}${k==="map"?"Карта":t}</button>`).join("")}</nav>`;
  if(tab==="goals"&&!ui.doneView&&!ui.noauth&&ready)h+=`<button class="fab" data-a="new">${ic("plus",28,"currentColor",2.4)}</button>`;
- applyTheme();document.body.classList.toggle("onmap",onMap);document.getElementById("app").innerHTML=h;if(onMap)mapMount();
+ applyTheme();document.body.classList.toggle("onmap",onMap);document.getElementById("app").innerHTML=h;if(ui.ph&&!phGet(ui.ph)){ui.ph=null;ui.phDel=false}if(onMap)mapMount();
  let L="";
  if(ui.drawer)L+=`<div class="scrim" data-a="close"></div>`+(onMap?mapCardHtml():drawerHtml());
  else if(ui.form)L+=`<div class="scrim" data-a="close"></div>`+formHtml();
  else if(ui.edMap)L+=`<div class="scrim" data-a="close"></div>`+edMapHtml();
  else if(ui.edSphere)L+=`<div class="scrim" data-a="close"></div>`+sphereFormHtml();
+ else if(ui.ph)L+=phView();
  if(ui.toast)L+=`<div class="toast ${ui.drawer||ui.form||ui.edMap?"up":""}">${esc(ui.toast)}${ui.undo?`<button data-a="undo">Отменить</button>`:""}</div>`;
- document.getElementById("layer").innerHTML=L;
+ document.getElementById("layer").innerHTML=L;phMount();
  document.querySelectorAll(".ttl textarea").forEach(e=>{e.style.height="auto";e.style.height=e.scrollHeight+"px"});
  const f=document.querySelector("[data-focus]");if(!focusBack(fk)&&f){f.focus();try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
 }
@@ -494,16 +511,148 @@ function trackerHtml(){
  return h;
 }
 function wishesHtml(){
+ const on=phOn();if(on&&ui.phAll)return phAllHtml();
  const ws=D.wishes,d=ws.filter(w=>w.done).length,pn=ws.filter(w=>w.pin&&!w.done).length;
  const ord=[...ws.filter(w=>!w.done&&w.pin),...ws.filter(w=>!w.done&&!w.pin),...ws.filter(w=>w.done)];
  const row=w=>`<div class="wish ${w.done?"done":""} ${w.pin&&!w.done?"pin":""}"><span class="cbx ${w.done?"on":""}" data-a="wtoggle" data-v="${w.id}">${w.done?ic("check",16,"#fff",2.8):""}</span><span class="t">${esc(w.t)}</span>${w.done?"":`<button class="x ${w.pin?"on pn":""}" data-a="wpin" data-v="${w.id}" title="${w.pin?"Открепить":"Закрепить"}">${ic("pin",17,"currentColor",w.pin?2.4:1.9)}</button>`}<button class="x" data-a="wdel" data-v="${w.id}" title="Удалить">${ic("x",16)}</button></div>`;
  const act=ord.filter(w=>!w.done),dn=ord.filter(w=>w.done);
- return `<div class="wl"><div class="h1row"><span class="h1">Хотелки</span></div>
+ return `<div class="wl"><div class="h1row"><span class="h1">Хотелки</span><button class="ftg" data-a="phtog" role="switch" aria-checked="${on}" aria-label="Фото">${CAM(20)}Фото<i class="sw ${on?"on":""}"></i></button></div>
  <div class="wtiles"><div class="tile" style="background:#9AA6FF"><b>${ws.length}</b><span>всего</span></div><div class="tile" style="background:#5FD893"><b>${d}<small style="font-size:16px;font-weight:700;opacity:.6"> из ${ws.length}</small></b><span>выполнено${ws.length?" · "+Math.round(d/ws.length*100)+"%":""}</span></div><div class="tile" style="background:#FFD54A"><b>${pn}</b><span>закреплено</span></div></div>
+ ${on?`<div id="phbox">${phBox()}</div>`:""}
  <form class="wadd" data-f="wish"><input name="t" placeholder="Чего я хочу? Одной строкой…"><button class="btn" style="height:56px;border-radius:28px">${ic("plus",18,"currentColor",2.4)}</button></form>
  <div class="wcols"><div>${act.map((w,i)=>(i===pn&&pn?`<div style="height:10px"></div>`:"")+row(w)).join("")}</div>${dn.length?`<div class="wdone"><div class="dgroup" style="margin-top:0">Выполненные хотелки · ${dn.length}</div>${dn.map(row).join("")}</div>`:""}</div>
  ${ws.length?"":`<div class="empty">Запиши всё, чего хочешь: вещи, места, опыт. Без сроков и планов.</div>`}</div>`;
 }
+/* ---------- коллаж в «Хотелках» ----------
+ Фото уменьшается прямо в браузере, оригинал никуда не уходит. Две копии JPEG (до 1000 и до 480 точек) лежат в закрытом хранилище vault:
+ <user_id>/kompas/<id>.jpg и <id>-s.jpg. Перерисовка через canvas убирает место съёмки и прочие скрытые данные.
+ Запись о фото – строка f:<id> вида meta: {id,w,h,at,ts,pin}; тумблер – строка m:photos {on}. Прежние версии строк meta не трогают.
+ Порядок: копии в IndexedDB этого браузера (wait) → два файла в хранилище → строка → строка дошла до облака → из wait убрано. Обрыв на любом шаге продолжится с него же.
+ Удаление: строка deleted с fs:1 (файлы ещё лежат) → удалены оба файла → fs:0. Не вышло – повторит любое устройство при следующем открытии. */
+const PHB="vault",PH={wait:[],prep:null,bad:[],run:false,again:false,delErr:new Set(),url:{},el:{},miss:{},q:[],n:0,io:null,swept:false};
+const phOn=()=>{const r=rows["m:photos"];return!!(r&&!r.deleted&&r.data&&r.data.on)};
+const phList=()=>Object.entries(rows).filter(([id,r])=>id.startsWith("f:")&&r.kind==="meta"&&!r.deleted&&r.data&&r.data.id).map(([,r])=>r.data).sort((a,b)=>(b.ts||0)-(a.ts||0)||(a.id<b.id?-1:1));
+const phGet=id=>{const r=rows["f:"+id];return r&&!r.deleted?r.data:null};
+const phGone=()=>Object.entries(rows).filter(([id,r])=>id.startsWith("f:")&&r.deleted&&r.data&&r.data.fs&&!dirty.has(id)&&!PH.delErr.has(r.data.id)).map(([,r])=>r.data.id);
+const phPath=(id,s)=>`${user.id}/kompas/${id}${s?"-s":""}.jpg`;
+const phWait=()=>PH.wait.filter(w=>!rows["f:"+w.id]);
+const phBusy=()=>!!PH.prep||PH.wait.some(w=>!w.saved||w.st==="up");
+let phDb=null;
+const phOpen=()=>phDb||(phDb=new Promise((ok,no)=>{const r=indexedDB.open("kompas-photo",1);r.onupgradeneeded=()=>["wait","s","b"].forEach(x=>r.result.createObjectStore(x));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{phDb=null;throw e}));
+async function phIdb(st,mode,fn){const db=await phOpen();return new Promise((ok,no)=>{const t=db.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error||new Error("idb"))})}
+const phKeep=(st,id,buf)=>phIdb(st,"readwrite",o=>o.put(buf,id)).catch(()=>{});
+const phForget=id=>{["s","b"].forEach(k=>{phIdb(k,"readwrite",o=>o.delete(id)).catch(()=>{});const u=PH.url[k+id];if(u){delete PH.url[k+id];setTimeout(()=>URL.revokeObjectURL(u),1500)}});delete PH.el[id]};
+const phUrl=(k,id,buf)=>PH.url[k+id]||(PH.url[k+id]=URL.createObjectURL(new Blob([buf],{type:"image/jpeg"})));
+// --- уменьшение
+async function phShrink(file){const u=URL.createObjectURL(file),im=new Image();
+ try{im.src=u;try{await im.decode()}catch(e){throw Error("open")}
+  const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)throw Error("open");
+  const draw=(src,w,h,max)=>{const k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(src,0,0,c.width,c.height);return c};
+  const out=c=>new Promise((ok,no)=>c.toBlob(b=>b&&b.type==="image/jpeg"?ok(b.arrayBuffer()):no(Error("open")),"image/jpeg",.8));
+  const b=draw(im,W,H,1000),s=draw(b,b.width,b.height,480),r={w:b.width,h:b.height,big:await out(b),small:await out(s)};b.width=s.width=0;return r}
+ finally{im.src="";URL.revokeObjectURL(u)}}
+const phDay=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+async function phAdd(files){if(!files.length||!user)return;if(PH.prep){PH.prep.files.push(...files);phPaint();return}
+ const P=PH.prep={i:0,files:[...files]};let ts=Date.now()+P.files.length;PH.bad=[];phPaint();try{navigator.storage?.persist?.()}catch(e){}
+ for(;P.i<P.files.length;P.i++){const f=P.files[P.i];phPaint();
+  try{const r=await phShrink(f),w={id:uid()+Date.now().toString(36),uid:user.id,...r,at:phDay(),ts:ts--};
+   try{await phIdb("wait","readwrite",o=>o.put(w,w.id));w.saved=true}catch(e){w.saved=false}
+   w.st="new";w.n=0;PH.wait.push(w);phRun()}
+  catch(e){PH.bad.push({n:f.name||"фото",heic:/hei[cf]/i.test(f.type+" "+f.name)})}}
+ PH.prep=null;phPaint();phRun()}
+// --- отправка и удаление файлов
+const phWhy=e=>{const s=String(e&&(e.message||e.error)||e);return!navigator.onLine||/fetch|network|timeout|load failed|обрыв/i.test(s)?"net":/bucket/i.test(s)?"bucket":/security|denied|jwt|unauthor/i.test(s)?"auth":/quota|exceeded|storage limit/i.test(s)?"full":"other"};
+async function phPut(id,s,buf){const p=sb.storage.from(PHB).upload(phPath(id,s),new Blob([buf],{type:"image/jpeg"}),{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
+ // файл мог дойти уже после того, как мы перестали ждать, а фото убрали: тогда удаляем вслед
+ p.then(()=>{const r=rows["f:"+id];if(r&&r.deleted&&!r.data.fs)phTomb(id)}).catch(()=>{});let t;
+ const{error}=await Promise.race([p,new Promise((_,no)=>t=setTimeout(()=>no(Error("timeout")),90e3))]).finally(()=>clearTimeout(t));
+ if(error&&!/exist|duplicate/i.test(error.message||"")&&String(error.statusCode)!=="409")throw error}
+function phTomb(id){rows["f:"+id]={kind:"meta",data:{...(rows["f:"+id]||{}).data,id,fs:1},deleted:true,updated_at:nowIso()};dirty.add("f:"+id);PH.delErr.delete(id);persist();schedulePush()}
+const phDrop=async w=>{await phIdb("wait","readwrite",o=>o.delete(w.id)).catch(()=>{});PH.wait=PH.wait.filter(x=>x!==w)};
+async function phSend(w){const k="f:"+w.id;
+ if(rows[k]){if(!dirty.has(k))await phDrop(w);return} // запись уже есть: ждём, пока она дойдёт до облака
+ if(w.st!=="new")return;
+ if(w.saved&&!await phIdb("wait","readonly",o=>o.get(w.id)).catch(()=>1)){PH.wait=PH.wait.filter(x=>x!==w);return} // убрали в соседней вкладке
+ w.st="up";phPaint();
+ try{if(!w.tried){w.tried=true;if(w.saved)await phIdb("wait","readwrite",o=>o.put({id:w.id,uid:w.uid,w:w.w,h:w.h,big:w.big,small:w.small,at:w.at,ts:w.ts,tried:true},w.id)).catch(()=>{})}
+  await phPut(w.id,1,w.small);await phPut(w.id,0,w.big);if(rows[k])return;
+  await phKeep("s",w.id,w.small);await phKeep("b",w.id,w.big);phUrl("s",w.id,w.small);phUrl("b",w.id,w.big);if(rows[k])return;
+  setRow(k,"meta",{id:w.id,w:w.w,h:w.h,at:w.at,ts:w.ts,pin:false});persist();schedulePush();w.st="ok"}
+ catch(e){console.info("компас: фото не загрузилось",e&&e.message);w.st="err";w.n++;w.why=phWhy(e)}
+ phPaint()}
+async function phWipe(id){const l=[phPath(id),phPath(id,1)];
+ try{const{data,error}=await sb.storage.from(PHB).remove(l);if(error)throw error;
+  if((data||[]).length<2){const r=await sb.storage.from(PHB).list(user.id+"/kompas",{search:id});if(r.error)throw r.error;if((r.data||[]).length)throw Error("файлы остались")}
+  const r=rows["f:"+id];if(r&&r.deleted){rows["f:"+id]={...r,data:{id,fs:0},updated_at:nowIso()};dirty.add("f:"+id);persist();schedulePush()}phForget(id)}
+ catch(e){console.info("компас: файлы фото пока не удалены",e&&e.message);PH.delErr.add(id)}}
+async function phRun(){if(PH.run){PH.again=true;return}if(!sb||!sb.storage||!user||!ready||!PH.wait.length&&!phGone().length)return;
+ if(!navigator.onLine){PH.wait.forEach(w=>{if(w.st==="new"){w.st="err";w.why="net"}});phPaint();return}
+ PH.run=true;const work=async()=>{for(const w of[...PH.wait])await phSend(w);for(const id of phGone())await phWipe(id)};
+ try{if(navigator.locks)await navigator.locks.request("kompas-photo",work);else await work()}catch(e){console.info("компас: фото",e&&e.message)}
+ PH.run=false;phPaint();if(PH.again){PH.again=false;phRun()}}
+// повтор: сам – при появлении сети, возврате на вкладку и до пяти раз по минуте; по кнопке – всегда
+function phKick(all){PH.wait.forEach(w=>{if(w.st==="err"&&(all||w.n<6)){w.st="new";if(all)w.n=0}});if(all){PH.delErr.clear();if(Object.keys(PH.miss).length){PH.miss={};phMount()}}phRun()}
+async function phInit(){try{const l=await phIdb("wait","readonly",o=>o.getAll());l.filter(w=>w.uid===user.id&&!PH.wait.some(x=>x.id===w.id)).sort((a,b)=>b.ts-a.ts).forEach(w=>PH.wait.push({...w,saved:true,st:"new",n:0}))}catch(e){}
+ phPaint();phRun();addEventListener("online",()=>phKick(true));document.addEventListener("visibilitychange",()=>{if(!document.hidden)phKick(true)});setInterval(()=>phKick(false),60e3)}
+// копии фото, удалённых на другом устройстве, убираем и из этого браузера
+async function phSweep(){if(PH.swept)return;PH.swept=true;for(const k of["s","b"])try{for(const id of await phIdb(k,"readonly",o=>o.getAllKeys()))if(!phGet(id)&&!PH.wait.some(w=>w.id===id))phForget(id)}catch(e){}}
+addEventListener("beforeunload",e=>{if(PH.prep||PH.wait.some(w=>!w.saved&&w.st!=="ok")){e.preventDefault();e.returnValue=""}});
+// --- показ: копия из браузера, иначе один раз из хранилища
+async function phSrc(k,id){if(PH.url[k+id])return PH.url[k+id];let b=await phIdb(k,"readonly",o=>o.get(id)).catch(()=>null);
+ if(!b){if(!sb||!sb.storage||!user||!navigator.onLine)throw Error("network");const{data,error}=await sb.storage.from(PHB).download(phPath(id,k==="s"));if(error)throw error;b=await data.arrayBuffer();await phKeep(k,id,b)}
+ return phUrl(k,id,b)}
+function phNext(){while(PH.n<4&&PH.q.length){const id=PH.q.shift();PH.n++;phSrc("s",id).then(async u=>{const m=new Image();m.alt="";m.draggable=false;m.src=u;await m.decode();PH.el[id]=m;phFill(id)}).catch(()=>{PH.miss[id]=Date.now();phFill(id)}).finally(()=>{PH.n--;phNext()})}}
+function phFill(id){const s=document.querySelector(`#app [data-ph="${id}"]`);if(!s)return false;if(PH.el[id]){s.className="";s.replaceChildren(PH.el[id]);return true}
+ if(PH.miss[id]&&Date.now()-PH.miss[id]<30e3){s.className="no";s.innerHTML=CAM(26);return true}return false}
+function phMount(){PH.io?.disconnect();PH.io=null;phLay();const need=[...document.querySelectorAll("#app [data-ph]")].filter(s=>!phFill(s.dataset.ph));
+ if(need.length){PH.io=new IntersectionObserver(l=>{l.forEach(e=>{if(!e.isIntersecting)return;PH.io?.unobserve(e.target);const id=e.target.dataset.ph;if(!PH.el[id]&&!PH.q.includes(id))PH.q.push(id)});phNext()},{rootMargin:"250px"});need.forEach(s=>PH.io.observe(s))}
+ const v=document.querySelector(".lb2 [data-big]");if(v){const id=v.dataset.big,set=u=>{const m=new Image();m.alt="";m.src=u;return m.decode().then(()=>{if(v.isConnected)v.replaceChildren(m)})};
+  if(PH.url["b"+id])v.innerHTML=`<img alt="" src="${PH.url["b"+id]}">`;else{if(PH.url["s"+id])v.innerHTML=`<img alt="" src="${PH.url["s"+id]}">`;phSrc("b",id).then(set).catch(()=>{const t=document.querySelector(".lb2 .dt");if(v.isConnected&&t)t.textContent=navigator.onLine?"Не удалось открыть крупное фото, попробуй позже":"Нет сети, крупное фото откроется позже"})}}}
+function phPaint(){const b=document.getElementById("phbox");if(!b||MAP.busy||LD.on)return;b.innerHTML=phBox();phMount()}
+const CAM=n=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14.5" rx="3"/><circle cx="8.6" cy="10" r="1.7"/><path d="m4 17.5 5-4.6 3.4 3 3-2.7 5.2 4.6"/></svg>`;
+const PPIN=`<svg class="pp" viewBox="0 0 30 30"><circle cx="15" cy="13" r="9" fill="#F2B52C"/><circle cx="12" cy="10" r="3" fill="#FFE29A"/><path d="M15 22v6" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round"/></svg>`;
+const phDate=d=>{const[y,m,x]=String(d||"").split("-");return m?`${+x} ${MNG[m-1]} ${y}`:""};
+const phShow=()=>{const l=phList(),n=mobile()?9:15;return[[...l.filter(x=>x.pin),...l.filter(x=>!x.pin)].slice(0,n),l.length]};
+function phBox(){const[v,all]=phShow(),w=phWait(),er=w.filter(x=>x.st==="err"),P=PH.prep;let h="";
+ if(v.length)h+=`<div class="clg">${v.map(x=>`<button class="cf" data-a="phopen" data-v="${x.id}" aria-label="Фото, ${phDate(x.at)}${x.pin?", закреплено":""}">${x.pin?PPIN:""}<i data-ph="${x.id}"></i></button>`).join("")}</div>`;
+ else if(!w.length&&!P)h+=`<div class="phe">Добавь первое фото, и здесь начнёт собираться коллаж</div>`;
+ const go=w.length-er.length;
+ if(P||go)h+=`<div class="phw" role="status">${P&&P.i<P.files.length?`Готовлю фото: ${P.i+1} из ${P.files.length}`:`Загружаю, осталось фото: ${go}`}<p>${P?"Не закрывай страницу, пока фото готовятся":"Если закрыть страницу, загрузка продолжится при следующем открытии"}</p></div>`;
+ if(er.length){const y=er[0].why,net=er.every(x=>x.why==="net"),T={net:navigator.onLine?"Связь оборвалась. Повторю сам или нажми «Повторить».":"Нет сети. Появится сеть, загрузится само.",bucket:"Хранилище для фото не настроено.",auth:"Облако не пустило. Войди в Быстродел заново и повтори.",full:"В хранилище закончилось место.",other:"Облако не приняло файл. Попробуй ещё раз."};
+  h+=`<div class="phw bad" role="alert">Не загрузилось фото: ${er.length}<p>${T[net?"net":y]}${er.some(x=>!x.saved)?" Не закрывай страницу: этот браузер не даёт сохранить копию.":" Копии сохранены в этом браузере."}</p><div class="th">${er.slice(0,8).map(x=>`<img alt="" src="${phUrl("s",x.id,x.small)}">`).join("")}${er.length>8?`<span>и ещё ${er.length-8}</span>`:""}</div><div class="bt"><button class="p" data-a="phretry">Повторить</button><button data-a="phdrop">${ui.phDrop?"Точно убрать?":"Убрать"}</button></div></div>`}
+ if(PH.bad.length)h+=`<div class="phw bad" role="alert">Не удалось открыть: ${PH.bad.length}<p>${PH.bad.slice(0,5).map(x=>esc(x.n)).join(", ")}${PH.bad.length>5?" и другие":""}. ${PH.bad.some(x=>x.heic)?"Этот браузер не читает формат HEIC с айфона. Добавь фото с самого айфона или сохрани его как JPEG.":"Файл повреждён или это не фото."}</p><div class="bt"><button data-a="phbad">Понятно</button></div></div>`;
+ return h+`<div class="cb2"><button class="p" data-a="phadd">${ic("plus",18,"currentColor",2.4)}Добавить фото</button>${all>v.length?`<button data-a="phall">Ещё ${all-v.length}${ic("fwd",16)}</button>`:""}</div>`}
+function phAllHtml(){const l=phList(),M=new Map();l.forEach(x=>{const k=String(x.at||"").slice(0,7);M.set(k,[...(M.get(k)||[]),x])});
+ return`<div class="wl"><button class="link" data-a="phback" style="margin-bottom:14px;display:inline-flex;align-items:center;gap:4px">${ic("back",15)}Назад</button><div class="h1row"><span class="h1">Все фото</span><span class="sub">${l.length}</span></div>${[...M].sort((a,b)=>a[0]<b[0]?1:-1).map(([k,v])=>`<div class="dgroup">${k?MNF[+k.slice(5)-1]+" "+k.slice(0,4):"Без даты"} · ${v.length}</div><div class="gal">${v.map(x=>`<button data-a="phopen" data-v="${x.id}" aria-label="Фото, ${phDate(x.at)}${x.pin?", закреплено":""}"><i data-ph="${x.id}"></i>${x.pin?`<b>${ic("pin",14,"currentColor",2.4)}</b>`:""}</button>`).join("")}</div>`).join("")}</div>`}
+function phView(){const x=phGet(ui.ph),ar=(x.w||4)/(x.h||3),ph=mobile(),mw=`calc(100vw - ${ph?40:160}px)`,mh=`calc(100vh - ${ph?300:260}px)`;
+ return`<div class="lb2" data-a="phclose" role="dialog" aria-modal="true" aria-label="Фото"><button class="cl" data-a="phclose" aria-label="Закрыть">${ic("x",22)}</button><div class="im" data-a="phnone" style="width:min(${mw},calc((100vh - ${ph?300:260}px)*${ar.toFixed(4)}),${x.w||1000}px);max-height:${mh};aspect-ratio:${ar.toFixed(4)}"><i data-big="${x.id}"></i></div><div class="dt">${ui.phDel?"Точно удалить это фото? Вернуть его не получится":"Добавлено "+phDate(x.at)}</div><div class="bt">${ui.phDel?`<button class="del go" data-a="phdel">Удалить</button><button data-a="phkeep">Оставить</button>`:`<button data-a="phpin">${ic("pin",19,"#B07A00",2.2)}${x.pin?"Открепить":"Закрепить"}</button><button class="del" data-a="phdel">${ic("x",19,"currentColor",2.3)}Удалить</button>`}</div></div>`}
+// раскладка: ряды, наклон и сдвиг берутся из номера фото, поэтому соседи не прыгают при каждом показе
+const ROWS={p:[,[1],[2],[1,2],[2,2],[2,3],[3,3],[2,3,2],[3,3,2],[2,4,3]],d:[,[1],[2],[3],[4],[5],[3,3],[4,3],[4,4],[5,4],[5,5],[4,4,3],[4,4,4],[5,4,4],[5,5,4],[5,5,5]]};
+function phLay(){const c=document.querySelector("#app .clg");if(!c)return;const ph=mobile(),F=[...c.children],n=F.length,W=c.clientWidth,R=ROWS[ph?"p":"d"][n],H=ph?(n>7?[150,104,122]:R.length>1?[150,118,146]:[190]):(R.length>2?[214,196,196]:[262,250]);let y=8,k=0;
+ R.forEach((m,ri)=>{const it=F.slice(k,k+m).map(el=>{const x=phGet(el.dataset.v)||{};let z=7;for(const q of el.dataset.v)z=(z*31+q.charCodeAt(0))%2147483647;const r=()=>(z=z*16807%2147483647)/2147483647;r();const a=Math.max(.72,Math.min(1.5,(x.w||4)/(x.h||3))),h=H[ri]*(x.pin?1.06:.88+r()*.14)*(a<.9?1.06:1);return{el,a,h,w:h*a,rot:x.pin?(k%2?2.2:-2.4):(r()*2-1)*(ph?5:6),dy:(r()-.5)*(ph?10:24),pin:x.pin}});
+  const mx=ph?W-8:W-60,sum=it.reduce((s,i)=>s+i.w,0),s=Math.min(!ph&&m>2?1.2:1,mx*(m>1?1.03:.8)/sum),G=m>1?Math.min((mx-sum*s)/(m-1),ph?6:44):0,rh=Math.max(...it.map(i=>i.h*s)),top=y;let x=(W-(sum*s+G*(m-1)))/2;
+  it.forEach((i,j)=>{const w=i.w*s,h=i.h*s;i.el.style.cssText=`left:${x.toFixed(1)}px;top:${(top+(rh-h)/2+i.dy*Math.min(1,s+.2)).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;padding:${ph?5:8}px;transform:rotate(${i.rot.toFixed(1)}deg);z-index:${i.pin?5:1+(k+j)%3}`;x+=w+G});y+=rh*(ph?1.0:1.01);k+=m});
+ c.style.height=y+14+"px"}
+addEventListener("resize",phLay);
+const phIn=document.createElement("input");phIn.type="file";phIn.accept="image/*";phIn.multiple=true;phIn.id="phin";phIn.hidden=true;document.body.append(phIn);
+phIn.addEventListener("change",()=>{const l=[...phIn.files];phIn.value="";phAdd(l)});
+function phAct(a,v){if(!a.startsWith("ph"))return false;const x=ui.ph&&phGet(ui.ph);if(a!=="phdrop")ui.phDrop=false;
+ switch(a){
+ case"phtog":{const on=!phOn();setRow("m:photos","meta",{on});persist();schedulePush();ui.phAll=false;const n=phWait().length;if(!on&&n){toast(`Ещё не загружено фото: ${n}. Включи «Фото», чтобы увидеть`);return true}break}
+ case"phadd":phIn.click();return true;
+ case"phopen":ui.ph=v;ui.phDel=false;break;
+ case"phclose":ui.ph=null;ui.phDel=false;break;
+ case"phnone":return true;
+ case"phkeep":ui.phDel=false;break;
+ case"phpin":if(x){setRow("f:"+x.id,"meta",{...x,pin:!x.pin});persist();schedulePush();ui.ph=null;toast(x.pin?"Фото откреплено":"Фото закреплено");return true}break;
+ case"phdel":if(!x)break;if(!ui.phDel){ui.phDel=true;break}ui.ph=null;ui.phDel=false;phTomb(x.id);if(ui.phAll&&!phList().length)ui.phAll=false;toast(navigator.onLine?"Фото удалено":"Фото удалено, файлы уберутся, когда появится сеть");return true;
+ case"phall":ui.phY=scrollY;ui.phAll=true;render();scrollTo(0,0);return true;
+ case"phback":ui.phAll=false;render();scrollTo(0,ui.phY||0);return true;
+ case"phretry":phKick(true);break;
+ case"phbad":PH.bad=[];break;
+ case"phdrop":if(!ui.phDrop){ui.phDrop=true;break}ui.phDrop=false;PH.wait.filter(w=>w.st==="err"&&!rows["f:"+w.id]).forEach(w=>{if(w.tried)phTomb(w.id);phDrop(w)});break}
+ render();return true}
 function radar(size){const S=D.spheres,n=S.length;if(n<3)return"";const c=size/2,r=size/2-46;const mk=ym=>D.scores[ym]||{};const t=today(),cur=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}`,pd=new Date(t.getFullYear(),t.getMonth()-1,1),prev=`${pd.getFullYear()}-${String(pd.getMonth()+1).padStart(2,"0")}`;
  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*r*v/10,c+Math.sin(a)*r*v/10]};let g="";
  for(let k=2;k<=10;k+=2)g+=`<circle cx="${c}" cy="${c}" r="${r*k/10}" fill="none" stroke="${D.dark?"#2B2D3A":"#EDEFF6"}"/>`;
@@ -941,11 +1090,11 @@ function dueFor(term){const n=today(),t=n.getFullYear()<D.year?new Date(D.year,0
 document.addEventListener("click",e=>{
  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,v=el.dataset.v;
  e.stopPropagation();
- if(mapAct(a,v))return;
+ if(mapAct(a,v)||phAct(a,v))return;
  const g=ui.drawer&&G(ui.drawer),lv=level().l,pt0=sumPts(ptsNow());
  switch(a){
  case"undo":{const f=ui.undo;ui.undo=null;ui.toast="";if(f)f();break}
- case"tab":D.tab=v;ui.doneView=false;ui.menu=false;save();scrollTo(0,0);break;
+ case"tab":D.tab=v;ui.phAll=false;ui.doneView=false;ui.menu=false;save();scrollTo(0,0);break;
  case"menu":ui.menu=!ui.menu;break;
  case"new":openNew();ui.menu=false;break;
  case"qdrop":{const t=DR["q:"+v];document.activeElement?.blur();draft("q:"+v,null);ui.addIn=null;if(t){toast("Черновик стёрт",()=>draft("q:"+v,t));return}break}
@@ -1038,11 +1187,11 @@ document.addEventListener("pointerup",e=>{if(LD.st&&e.pointerId===LD.st.id){if(L
 document.addEventListener("pointercancel",e=>{if(LD.st&&e.pointerId===LD.st.id)ldEnd(false)});addEventListener("blur",()=>ldEnd(false));
 document.addEventListener("touchmove",e=>{if(LD.on&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener("contextmenu",e=>{if(LD.st&&LD.st.touch)e.preventDefault()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LD.on)ldEnd(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LD.on)ldEnd(false);else if(e.key==="Escape"&&ui.ph){if(ui.phDel)ui.phDel=false;else ui.ph=null;render()}});
 window.addEventListener("click",e=>{if(e.isTrusted&&LD.end&&Date.now()-LD.end[0]<400&&Math.hypot(e.clientX-LD.end[1],e.clientY-LD.end[2])<12){e.stopImmediatePropagation();e.preventDefault()}},true);
 let lastM=mobile();addEventListener("resize",()=>{if(mobile()!==lastM){lastM=mobile();render()}});
-const KP_V="12";
-async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!MAP.busy&&!LD.on&&!document.activeElement?.matches("input,textarea")){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
+const KP_V="13";
+async function checkVer(){try{const r=await fetch("version.json?"+Date.now(),{cache:"no-store"});const{v}=await r.json();if(v&&v!==KP_V&&!ui.drawer&&!ui.form&&!ui.edMap&&!ui.ph&&!phBusy()&&!MAP.busy&&!LD.on&&!document.activeElement?.matches("input,textarea")){const k="kp-rl-"+v,t=+sessionStorage.getItem(k)||0;if(Date.now()-t<120e3)return;sessionStorage.setItem(k,Date.now());push();setTimeout(()=>location.replace(location.pathname+"?v="+v+location.hash),300)}}catch(e){}}
 checkVer();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});setInterval(checkVer,5*60e3);
 render();initCloud();
 </script>
